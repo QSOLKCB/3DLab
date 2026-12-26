@@ -100,7 +100,7 @@ function touchControls(){
 function hud(){
   const meter=$('metrics');
   if(meter?.parentElement.open){
-    const values=[['Triangles',gl.info.render.triangles.toLocaleString('en-AU')],['Draw calls',gl.info.render.calls]];
+    const values=[['Renderer',gl.software?'Software':'WebGL 2'],['Triangles',gl.info.render.triangles.toLocaleString('en-AU')],['Draw calls',gl.info.render.calls]];
     if(id!=='studio')values.push(['Simulation tick',state.tick],['Elapsed',(state.tick*dt).toFixed(2)+' s']);
     if(id==='road')values.push(['Grip used',Math.round(state.grip*100)+'%'],['Lateral speed',state.vx.toFixed(2)+' m/s']);
     if(id==='sky')values.push(['Airspeed',Math.hypot(...state.plane.velocity).toFixed(2)+' m/s']);
@@ -173,10 +173,14 @@ async function load(newScene=true){
   if(id==='editor')return;
   try{
     gl??=renderer(screen);
+    if(gl.software){
+      const shadow=document.querySelector('[data-key=shadow]');
+      if(shadow)shadow.parentNode.innerHTML='Renderer <output title="WebGL 2 unavailable">Software</output>';
+    }
     const next=await createView(gl,id,state,o);
     if(token!==epoch){next.dispose();view?.effects();return;}
     view=next;dirty=true;
-  }catch(e){console.error(e);notify('Scene unavailable. Check WebGL 2 and reload. '+e.message,0);}
+  }catch(e){console.error(e);notify('Scene unavailable. '+e.message,0);}
 }
 $('defaults').onclick=()=>{
   if(id==='editor'){resetMap();return;}

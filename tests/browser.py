@@ -37,11 +37,21 @@ with serve() as base, sync_playwright() as p:
     page.on('console',lambda m:errors.append(m.text) if m.type=='error' or 'effects unavailable' in m.text else None)
     if base.startswith('file:'):
         page.context.set_offline(True)
+    software = bool(os.getenv('SOFTWARE'))
+    if software:
+        page.add_init_script("""const get=HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext=function(k,...args){
+            return k==='webgl2'?null:get.call(this,k,...args)
+          };""")
     page.goto(base)
     click=page.locator
     def ready():
         page.wait_for_function('''() => {
-          const c=document.querySelector('#screen'),gl=c.getContext('webgl2');
+          const c=document.querySelector('#screen');
+          if(c.dataset.renderer==='software'){
+            return c.width>310&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[0]>0;
+          }
+          const gl=c.getContext('webgl2');
           if(!gl||c.width<310)return false;
           const px=new Uint8Array(4);
           gl.readPixels(c.width/2,c.height/2,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
@@ -68,6 +78,7 @@ with serve() as base, sync_playwright() as p:
         print(path.name,len(raw),flush=True)
         return path
     ready()
+    assert click('#screen').get_attribute('data-renderer')==('software' if software else 'webgl2')
     assert click('#title').inner_text()=='Copper Run'
     click('#play').click()
     page.keyboard.down('w')

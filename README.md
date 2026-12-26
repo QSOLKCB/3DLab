@@ -25,7 +25,7 @@ Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz t
 
 ## Run locally
 
-Three.js r169, Demolab, fonts, meshes and thumbnails ship locally. A modern browser with WebGL 2 is required. No package installation or external asset service is needed for play.
+Three.js r169, Demolab, fonts, meshes and thumbnails ship locally. WebGL 2 provides the full renderer. When unavailable, a Canvas 2D software renderer draws the same 3D geometry and simulation with flat shading, a smaller buffer during play and no dynamic shadows. The Inspector shows which renderer is active under Live measurements. No package installation or external asset service is needed for play.
 
 ```sh
 uv run --offline --no-project python -m http.server 8000 --directory site --bind 127.0.0.1
@@ -60,6 +60,7 @@ The optional browser checks require Playwright Python and Chromium with WebGL 2.
 
 ```sh
 python3 tests/browser.py
+SOFTWARE=1 python3 tests/browser.py
 python3 tests/browser.py "file://$PWD/build/3DLab.html"
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb
 godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"

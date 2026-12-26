@@ -82,7 +82,7 @@ function chassis(data){
   }
   return g;
 }
-export function car(root,o){
+export function car(root,o,software=false){
   const rig=group(root,'Outruin'),wheels=[];
   const shell=chassis(body(o.model,Number('0x'+paints[o.paint].slice(1))));
   rig.add(shell);shell.rotation.y=Math.PI;
@@ -90,6 +90,14 @@ export function car(root,o){
   for(const sign of [-1,1])for(const z of [-1.46,1.46]){
     const w=tyre.clone();w.position.set(sign*1.012,.427,z);w.rotation.y=sign<0?Math.PI:0;
     rig.add(w);wheels.push(w);
+  }
+  if(software){
+    for(let i=0;i<5;i++){
+      const shade=solid(rig,new T.CircleGeometry(1,36),[0x33313a,0x2a2931,0x23202a,0x181820,0x101017][i],0,.016+.002*i,0,false);
+      shade.scale.set(1.66-i*.12,2.99-i*.17,1);
+      shade.rotation.x=-Math.PI/2;
+    }
+    return {rig,wheels,shell};
   }
   const shade=solid(rig,new T.PlaneGeometry(3.6,6.2),0x0e0c12,0,.018,0,false);
   shade.rotation.x=-Math.PI/2;

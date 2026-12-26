@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {Software} from './software.js';
 import {GLTFExporter} from '../vendor/three/exporters/GLTFExporter.js';
 import {car,weapon,asset,dispose,solid,group,vec} from './art.js';
 import {landscape,illuminate} from './landscape.js';
@@ -6,7 +7,11 @@ import {flagArena,range} from './arena.js';
 import {course,slope} from './sim.js';
 
 export function renderer(canvas){
-  const gl=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+  const options={antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'};
+  const context=canvas.getContext('webgl2',options);
+  if(!context)return new Software(canvas);
+  const gl=new T.WebGLRenderer({canvas,context,...options});
+  canvas.dataset.renderer='webgl2';
   gl.shadowMap.type=T.PCFSoftShadowMap;
   gl.setPixelRatio(Math.min(devicePixelRatio,1.6));return gl;
 }
@@ -26,7 +31,7 @@ export async function createView(gl,id,a,o){
     scene.background=new T.Color(0x202637);
     scene.children.find(n=>n.material?.isShaderMaterial).visible=false;
   }else if(id==='road'){
-    markers=landscape(root,false);vehicle=car(root,o);
+    markers=landscape(root,false);vehicle=car(root,o,gl.software);
   }else if(id==='sky'){
     markers=landscape(root,true);model=await asset('kite.glb');root.add(model);
   }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o);
@@ -47,7 +52,8 @@ export async function createView(gl,id,a,o){
   function render(state,playing){
     const w=gl.domElement.clientWidth,h=gl.domElement.clientHeight;
     if(!w||!h)return;
-    if(w!==Math.round(gl.domElement.width/gl.getPixelRatio())||h!==Math.round(gl.domElement.height/gl.getPixelRatio()))gl.setSize(w,h,false);
+    if(gl.software)gl.playing=playing;
+    if(gl.software||w!==Math.round(gl.domElement.width/gl.getPixelRatio())||h!==Math.round(gl.domElement.height/gl.getPixelRatio()))gl.setSize(w,h,false);
     cam.aspect=w/h;
     cam.fov=fp?(state.ads?46:74):studio?33:52;
     const narrow=Math.max(1,1.36/cam.aspect);
