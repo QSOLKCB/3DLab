@@ -1,0 +1,23 @@
+3D Lab · QSOL-IMC
+Copyright 2026 Trent Slade and contributors. Apache License 2.0.
+
+Original code, level design and Kite artwork by QSOL-IMC. Selected source
+material from the following QSOLKCB projects is included under Apache 2.0.
+Full revisions and scope are recorded in docs/SOURCES.md in the source tree.
+
+GameTricks   Tyre grip kernel extracted from src/grip.js and wired to VANILLAJS.
+Demolab      Sound engine and compressed Rust module via Outruin3D. The payload
+             has an ES export. See vendor/Demolab-NOTICE.txt for all notices.
+PhaseOne     Original Driver, Tender and Runner meshes in foundry.glb.
+BlackSector  Whole-rig occlusion test.
+Outruin3D    Car bodies, wheels and mesh builder extracted as ES modules.
+Level-Edit   Validation and map compiler with ES export.
+WEAPON-MODEL-FOUNDRY   Swift S6 generated from WMF-002B with Blender.
+VANILLAJS    Math, flight and collision modules, QSOL-IMC / Trent Slade.
+Vehicular-Warfare   120 Hz simulation clock.
+CorpoWars3d  Closed-form jump physics, QSOL-IMC / Trent Slade and contributors.
+QwakeTF      Flag run timer with local storage prefix changed.
+2DLab        Offline packaging approach adapted to nested modules and binary assets.
+
+Three.js r169 and addons are MIT licensed. See vendor/three/LICENSE.
+Space Grotesk is distributed under SIL OFL 1.1. See vendor/Space-OFL.txt.

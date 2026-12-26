@@ -1,0 +1,15 @@
+; Open with Godot 4.5+ or run godot --path godot
+config_version=5
+
+[application]
+config/name="3D Lab • Model viewer"
+run/main_scene="res://viewer.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

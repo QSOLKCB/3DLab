@@ -1,0 +1,99 @@
+import * as T from 'three';
+import {GLTFExporter} from '../vendor/three/exporters/GLTFExporter.js';
+import {car,weapon,asset,dispose,solid,group,vec} from './art.js';
+import {landscape,illuminate} from './landscape.js';
+import {flagArena,range} from './arena.js';
+import {course,slope} from './sim.js';
+
+export function renderer(canvas){
+  const gl=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+  gl.shadowMap.type=T.PCFSoftShadowMap;
+  gl.setPixelRatio(Math.min(devicePixelRatio,1.6));return gl;
+}
+export async function createView(gl,id,a,o){
+  const scene=new T.Scene(),root=group(scene,'3DLab'),cam=new T.PerspectiveCamera(54,1,.025,1800);
+  scene.add(cam);
+  const studio=id==='studio',fp=id==='range'||id==='flag';
+  const light=illuminate(scene,o,id==='range'||studio);
+  let model,vehicle,update,markers,zoom=1,angle=0,elevation=0,mode=0;
+  if(studio){
+    model=await weapon(o);root.add(model);
+    const bounds=new T.Box3().setFromObject(model);
+    model.position.sub(bounds.getCenter(vec()));
+    const base=solid(scene,new T.CylinderGeometry(1.5,1.55,.1,64),0x273042,0,-.36,0);
+    base.castShadow=false;
+    const grid=new T.GridHelper(10,100,0x526379,0x374458);grid.position.y=-.305;scene.add(grid);
+    scene.background=new T.Color(0x202637);
+    scene.children.find(n=>n.material?.isShaderMaterial).visible=false;
+  }else if(id==='road'){
+    markers=landscape(root,false);vehicle=car(root,o);
+  }else if(id==='sky'){
+    markers=landscape(root,true);model=await asset('kite.glb');root.add(model);
+  }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o);
+  function effects(){
+    gl.shadowMap.enabled=o.shadow;light.apply();
+    scene.traverse(n=>{
+      if(n.isMesh&&!n.material.isShaderMaterial){
+        n.material.wireframe=o.wire;n.material.needsUpdate=true;
+      }
+    });
+  }
+  effects();
+  function orbit(target,d,h,rot,pitch=0){
+    const phi=rot+angle,tilt=elevation+pitch;
+    const off=vec(d*Math.sin(phi)*Math.cos(tilt),Math.max(.31,h+d*Math.sin(tilt)),d*Math.cos(phi)*Math.cos(tilt));
+    cam.position.copy(target).addScaledVector(off,zoom);
+  }
+  function render(state,playing){
+    const w=gl.domElement.clientWidth,h=gl.domElement.clientHeight;
+    if(!w||!h)return;
+    if(w!==Math.round(gl.domElement.width/gl.getPixelRatio())||h!==Math.round(gl.domElement.height/gl.getPixelRatio()))gl.setSize(w,h,false);
+    cam.aspect=w/h;
+    cam.fov=fp?(state.ads?46:74):studio?33:52;
+    const narrow=Math.max(1,1.36/cam.aspect);
+    let focus=vec();
+    if(id==='road'){
+      const {s,offset,vx,speed}=state,x=course(s)+offset,yaw=-Math.atan(slope(s));
+      markers.sections.forEach((m,i)=>{m.visible=Math.abs(i*80-40-s)<220;});
+      vehicle.rig.position.set(x,0,-s);
+      vehicle.rig.rotation.y=yaw-Math.atan2(vx,12+speed);
+      vehicle.shell.rotation.z=-vx*.011;
+      vehicle.wheels.forEach(t=>t.rotation.x=-s/.425);
+      focus.set(x,.78,-s);
+      if(!playing&&!state.tick&&mode===0){
+        orbit(focus,7.35*narrow,1.47,yaw-.63);
+        cam.lookAt(x+.29,1.48,-s-1.8);
+      }else if(mode===1){
+        cam.position.set(x,1.82,-s-.53);
+        cam.lookAt(x+slope(s)*7,1.31,-s-7);
+      }else{
+        orbit(focus,mode===2?11:7.2,mode===2?8.7:2.36,yaw);
+        cam.lookAt(course(s+9)+offset*.78,.64,-s-9);
+      }
+    }else if(id==='sky'){
+      const [x,y,z]=state.plane.position;
+      focus.set(x,y,z);model.position.copy(focus);
+      model.rotation.set(state.plane.velocity[1]*.018,0,-state.plane.velocity[0]*.039);
+      orbit(focus,(mode?19:12)*narrow,mode?8:3,!playing&&!state.tick?-.37:0);
+      cam.lookAt(x,y+1,z-4);
+    }else if(studio){
+      const distance=(o.gun==='Swift S6'?1.04:1.46)*narrow;
+      orbit(focus,distance,.17,mode===1?0:mode===2?Math.PI/2:1.08);
+      cam.lookAt(focus);
+    }else{
+      cam.position.set(state.x,state.y+1.7,state.z);
+      cam.rotation.set(state.pitch,state.yaw,0,'YXZ');
+      update(state);
+      focus.copy(cam.position);
+    }
+    if(markers)markers.forEach((m,i)=>m.visible=i>=state.passed);
+    light.follow(cam,focus.x,focus.y,focus.z);
+    cam.updateProjectionMatrix();
+    gl.render(scene,cam);
+  }
+  return {render,effects,dispose:()=>dispose(scene),
+    cycle(){mode=(mode+1)%(id==='sky'?2:3);angle=0;elevation=0;zoom=1;},
+    drag(x,y){angle-=x*.006;elevation=T.MathUtils.clamp(elevation+y*.006,-.16,1.14);},
+    zoom(delta){zoom=T.MathUtils.clamp(zoom+delta*.001,.65,1.65);},
+    export:()=>new GLTFExporter().parseAsync(root,{binary:true,onlyVisible:true,trs:true})};
+}
