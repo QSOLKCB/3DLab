@@ -134,3 +134,33 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 .playing:not(.turntable) #transport .primary{height:33px;min-width:0;font-size:13px;padding:0 12px;background:transparent;color:white}
 }
 #metrics output{font-variant-numeric:tabular-nums;color:#fff}#metrics .field+.field{margin-top:9px}
+#sound{font-size:13px;padding:0 8px;white-space:nowrap}#sound svg{color:var(--hot)}
+#soundPanel{width:min(540px,95vw);padding:26px}
+#soundPanel .eyebrow{font-size:11px;color:var(--mute)}
+#soundPanel h2{font-size:27px;margin:4px 0 18px}
+.exit{position:absolute;top:12px;right:12px}
+.fx-grid,.fx-row{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+.fx-row label{font-size:13px;color:#bec2ca}
+.fx-row select{display:block;width:100%;margin-top:7px}
+.fx-grid .slider+.slider{margin:0}
+#wave{width:100%;display:block;background:#101216;border-radius:6px;margin-top:18px}
+#soundInfo{font-size:13px;color:#abb4bf;margin:8px 0 20px;font-variant-numeric:tabular-nums}
+.fx-buttons{display:flex;gap:9px;margin:22px 0 15px}
+.fx-buttons button{background:var(--low);border:1px solid #42434b;padding-inline:11px;font-size:13px}
+#defaultSound{margin-left:auto}
+#soundPanel .primary{height:41px;font-size:14px}
+#menu a{display:flex;justify-content:start;padding:10px;border-radius:6px}
+#menu hr{border:0;border-top:1px solid var(--line);margin:5px}
+@media(max-width:1150px){#sound span{display:none}}
+@media(max-width:910px) and (min-width:851px){#export svg:last-child{display:none}.brand{font-size:21px}nav a{padding:0 5px}.actions{gap:0}}
+@media(max-width:480px){
+#soundPanel{padding:18px}.fx-buttons{gap:4px}.fx-buttons button{padding-inline:6px;font-size:12px}
+.fx-grid,.fx-row{gap:14px 10px}.fx-grid .field{font-size:12px;flex-wrap:wrap}.fx-grid output{padding:2px 4px}
+#soundInfo{font-size:12px}.actions #export{margin-left:2px}.actions button{min-width:30px}
+}
+#intro{max-width:calc(100% - 155px)}#title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu{max-height:calc(100svh - 76px);overflow:auto}
+#dimensions{font-variant-numeric:tabular-nums}
+@media(min-width:851px){
+  aside{max-height:max(655px,calc(100svh - 71px - 2 * var(--gap)));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#42454c transparent}
+}

@@ -39,6 +39,7 @@ export const gates=Array.from({length:10},(_,i)=>({s:90+i*95,x:[0,-3.8,3.8,0][i%
 export const rings=Array.from({length:10},(_,i)=>({s:80+i*68,x:18*Math.sin(i*1.44),y:32+9*Math.sin(i*.92)}));
 export const defaults={model:0,paint:0,grip:110,power:100,speed:100,response:100,
   time:'Sunset',haze:55,shadow:true,wire:false,gun:'Swift S6',coat:0,sight:'Blade',stock:'Loop',
+  asset:'Loadout',sun:100,fill:100,resolution:100,mass:100,thrust:100,jump:100,
   sens:100,invert:false,walk:100,strafe:100,cull:true};
 export function fresh(id,map=initialMap) {
   const g=Level.world(map),flag=id==='flag';
@@ -61,7 +62,7 @@ function checkpoints(a,list,hit,audio) {
   else say(a,'Missed gate',audio,'bump');
 }
 function drive(a,k,o,sound) {
-  const mass=[1.15,1,1.48][o.model];
+  const mass=[1.15,1,1.48][o.model]*o.mass/100;
   const force=tyreGrip({longitudinal:(k.forward>0?10*o.power/100*k.forward:16*k.forward)-(k.brake?7:0),
     lateral:k.side*14-a.vx*(k.brake?1.2:2.4),load:mass*9.81,mu:o.grip/100});
   a.grip=force.delivered/force.limit;
@@ -81,7 +82,7 @@ function drive(a,k,o,sound) {
   if(a.s>=finish)end(a,'Finish line',sound);
 }
 function fly(a,k,o,sound){
-  const cfg=flightConfig({assisted:true,acceleration:52,response:o.response*.033,maxSpeed:28*o.speed/100});
+  const cfg=flightConfig({assisted:true,acceleration:52*o.thrust/100,response:o.response*.033,maxSpeed:28*o.speed/100});
   stepFlight(a.plane,{thrust:[k.side*.75,k.forward*.65,-(k.brake?.4:1)]},dt,cfg);
   const p=a.plane.position;
   p[0]=clamp(p[0],-35,35);p[1]=clamp(p[1],9,58);
@@ -104,7 +105,7 @@ function walk(a,k,o,sound){
   };
   if(safe(x,a.z))a.x=x;
   if(safe(a.x,z))a.z=z;
-  if(k.jump&&a.y===0)a.vy=JUMP_IMPULSE;
+  if(k.jump&&a.y===0)a.vy=JUMP_IMPULSE*o.jump/100;
   const step=ballisticStep(a.y,a.vy,dt);
   a.y=step.elevation;a.vy=step.velocity;
   if(flag){

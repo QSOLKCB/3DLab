@@ -3,13 +3,18 @@ import {renderer,createView} from './view.js';
 import {icon,button} from './icons.js';
 import {source} from './art.js';
 import {inspector} from './inspector.js';
-import {current,valid,resetMap,draw,minimap} from './editor.js';
+import {current,valid,resetMap,draw,minimap,replace} from './editor.js';
 import {Clock} from '../vendor/clock.js';
 import {runTime} from '../vendor/flag-run.js';
 import {clamp} from '../vendor/modules/math/index.js';
-import {cue,unlock,mix,engine} from './audio.js';
+import {cue,unlock,mix,engine,replaceSound} from './audio.js';
 
-const $=id=>document.getElementById(id),screen=$('screen'),vp=$('viewport'),clock=new Clock();
+import {modelName,openModel} from './model.js';
+import {setupSoundPanel} from './sound-panel.js';
+import {opts,project,readProject} from './project.js';
+
+let screen=document.getElementById('screen'),forceSoftware=false,importId=0;
+const $=id=>document.getElementById(id),vp=$('viewport'),clock=new Clock();
 const keys=new Set(),touchKeys=new Map(),config={};
 const hints={
   road:[['W S','Throttle / brake'],['A D','Steer'],['Space','Drift'],['R','Restart']],
@@ -50,7 +55,8 @@ function sceneUI(){
   const edit=id==='editor',studio=id==='studio',s=scenes[id];
   $('editor').hidden=!edit;screen.hidden=edit;document.querySelector('.overlay').hidden=edit;
   $('intro').hidden=playing||!!state.done;
-  $('title').textContent=studio?o.gun:s?.name;
+  $('title').textContent=studio?modelName(o):s?.name;
+  $('title').title=$('title').textContent;
   $('type').textContent=studio?'Model studio':s?.genre;
   $('tools').innerHTML=(!edit&&!fp()?button('camera','Change camera (C)','camera'):'')+
     button('fullscreen','Toggle fullscreen','full');
@@ -141,20 +147,48 @@ function toggle(){
   if(fp())lock();
   unlock(audio);mix(audio,id);
 }
-const opts=id=>({...defaults,time:id==='sky'?'Daylight':id==='flag'?'Twilight':'Sunset'});
+function replaceCanvas(){
+  const previous=screen;
+  screen=previous.cloneNode(false);
+  delete screen.dataset.renderer;
+  previous.replaceWith(screen);
+  bindCanvas();
+}
+function changeRenderer(software){
+  forceSoftware=software;
+  const old=gl;
+  gl=null;
+  replaceCanvas();
+  load(false);
+  if(old&&!old.software){
+    const context=old.getContext();
+    old.dispose();
+    if(!context.isContextLost())old.forceContextLoss();
+  }
+}
 function settings(){
   inspector(id,o,key=>{
+    if(key==='asset'){load(false);return;}
     if(['gun','coat','sight','stock','model','paint'].includes(key)){
       if(id==='studio'||id==='range'){
         const other=id==='studio'?'range':'studio';
         config[other]??=opts(other);config[other][key]=o[key];
+        if(other==='studio')config.studio.asset='Loadout';
       }
       load(false);
     }else{if(key!=='metrics')view?.effects();dirty=true;}
   });
+  if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
+  if($('openGLB'))$('openGLB').onclick=()=>$('importGLB').click();
+  if($('rendererMode')){
+    $('rendererMode').value=forceSoftware?'Software':'Auto';
+    $('rendererMode').onchange=e=>changeRenderer(e.target.value==='Software');
+  }
 }
 async function load(newScene=true){
   const token=++epoch;
+  importId++;
+  delete screen.dataset.scene;
   if(id)pause();
   view?.dispose();view=null;
   const key=location.hash.slice(1);
@@ -172,14 +206,22 @@ async function load(newScene=true){
   sceneUI();settings();dirty=true;
   if(id==='editor')return;
   try{
-    gl??=renderer(screen);
+    if(!gl){
+      try{gl=renderer(screen,forceSoftware);}
+      catch(e){
+        if(forceSoftware)throw e;
+        replaceCanvas();
+        gl=renderer(screen,true);
+      }
+    }
     if(gl.software){
       const shadow=document.querySelector('[data-key=shadow]');
-      if(shadow)shadow.parentNode.innerHTML='Renderer <output title="WebGL 2 unavailable">Software</output>';
+      if(shadow)shadow.parentNode.innerHTML='Renderer <output title="CPU rasteriser · shadows unavailable">Software</output>';
     }
     const next=await createView(gl,id,state,o);
     if(token!==epoch){next.dispose();view?.effects();return;}
     view=next;dirty=true;
+    if($('dimensions'))$('dimensions').textContent='X × Y × Z   ·   '+view.dimensions;
   }catch(e){console.error(e);notify('Scene unavailable. '+e.message,0);}
 }
 $('defaults').onclick=()=>{
@@ -196,6 +238,8 @@ $('audio').onclick=()=>{
   $('audio').title=audio?'Mute sound':'Enable sound';$('audio').setAttribute('aria-label',$('audio').title);
   $('audio').innerHTML=icon(audio?'volume':'mute');
 };
+const showSound=setupSoundPanel(download);
+$('sound').onclick=()=>{menu(false);pause();showSound(id);};
 $('help').onclick=()=>{pause();$('guide').showModal();};
 $('close').onclick=()=>$('guide').close();
 function menu(open){
@@ -205,13 +249,56 @@ function download(name,bytes,mime){
   const link=document.createElement('a');link.download=name;
   link.href=URL.createObjectURL(new Blob([bytes],{type:mime}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
+async function openGLB(file){
+  if(!file)return;
+  const request=++importId;
+  pause();menu(false);
+  try{
+    if(!await openModel(file,()=>request===importId))return;
+    config.studio??=opts('studio');
+    config.studio.asset='Imported GLB';
+    if(id==='studio')load(false);else location.hash='studio';
+  }catch(e){if(request===importId)notify('Import failed · '+e.message,6000);}
+}
+$('importGLB').onchange=e=>{openGLB(e.target.files[0]);e.target.value='';};
+vp.ondragover=e=>e.preventDefault();
+vp.ondrop=e=>{e.preventDefault();openGLB(e.dataTransfer.files[0]);};
+$('importProject').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    if(file.size>262144)throw Error('Project exceeds 256 KiB.');
+    const data=readProject(JSON.parse(await file.text()));
+    replace(data.map);
+    Object.assign(config,data.config);
+    for(const [key,value] of Object.entries(data.sounds))replaceSound(key,value);
+    if(id===data.scene)load();else location.hash=data.scene;
+  }catch(e){notify('Import failed · '+e.message,6000);}
+};
 $('export').onclick=()=>{
   if(!$('menu').hidden){menu(false);return;}
   if(playing)pause();
   const edit=id==='editor';
   $('menu').innerHTML=(edit?'':button('glb','Export GLB','cube',id==='studio'?'Model GLB':'Scene GLB')+
     button('png','Export PNG','camera','Viewport PNG'))+button('json','Export map','grid','Level-Edit JSON');
+  $('menu').insertAdjacentHTML('beforeend','<hr>'+button('projectJSON','Save project JSON','save','Save project JSON')+
+    button('openProject','Open project JSON','layers','Open project…')+'<hr>'+
+    '<a id="blender" download="Kite.blend">'+icon('plane')+'Blender source</a>'+
+    '<a id="godot" download="3DLab-Godot.zip">'+icon('cube')+'Godot viewer ZIP</a>');
+  for(const name of ['blender','godot']){
+    const link=$(name);
+    link.href=source(link.download);
+    link.onclick=()=>menu(false);
+  }
+  $('openProject').onclick=()=>{menu(false);$('importProject').click();};
+  $('projectJSON').onclick=()=>{
+    menu(false);
+    try{
+      download('3DLab-project.json',JSON.stringify(project(id,current(),config),null,2),'application/json');
+      if(config.studio?.asset==='Imported GLB')notify('Keep the GLB separately and reopen it in Model studio.');
+    }catch(e){notify('Project needs a playable map · '+e.message);}
+  };
   if(!edit){
+    $('glb').disabled=$('png').disabled=!view;
     $('glb').onclick=async()=>{
       if(!view)return;
       const name=id;menu(false);
@@ -221,7 +308,12 @@ $('export').onclick=()=>{
     $('png').onclick=()=>{
       if(!view)return;
       view.render(state,false);
-      const name=id;screen.toBlob(blob=>download('3DLab-'+name+'.png',blob,'image/png'));menu(false);
+      const name=id;
+      screen.toBlob(blob=>{
+        if(blob)download('3DLab-'+name+'.png',blob,'image/png');
+        else notify('PNG export failed. Try a lower render scale.');
+      });
+      menu(false);
     };
   }
   $('json').onclick=()=>{menu(false);download('Signal-Rush.json',JSON.stringify(current(),null,2),'application/json');};
@@ -233,30 +325,39 @@ function look(dx,dy){
   state.yaw-=dx*sensitivity;
   state.pitch=clamp(state.pitch-dy*sensitivity*(o.invert?-1:1),-1.37,1.37);dirty=true;
 }
-screen.oncontextmenu=e=>e.preventDefault();
-screen.onpointerdown=e=>{
-  if(!view)return;
-  if(fp()&&playing&&e.pointerType==='mouse'&&document.pointerLockElement!==screen){suppressTrigger=true;lock();}
-  drag={x:e.clientX,y:e.clientY,id:e.pointerId};
-  if(!document.pointerLockElement)screen.setPointerCapture(e.pointerId);
-};
-screen.onpointermove=e=>{
-  if(document.pointerLockElement||!drag||drag.id!==e.pointerId)return;
-  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
-  if(fp())look(dx,dy);else{view?.drag(dx,dy);dirty=true;}
-};
-screen.onpointerup=screen.onpointercancel=()=>{drag=null;};
+function bindCanvas(){
+  screen.addEventListener('webglcontextlost',e=>{
+    if(e.target!==screen)return;
+    e.preventDefault();
+    changeRenderer(true);
+    notify('WebGL context lost. Switched to software. Select Auto to retry.',6000);
+  });
+  screen.oncontextmenu=e=>e.preventDefault();
+  screen.onpointerdown=e=>{
+    if(!view)return;
+    if(fp()&&playing&&e.pointerType==='mouse'&&document.pointerLockElement!==screen){suppressTrigger=true;lock();}
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+    if(!document.pointerLockElement)screen.setPointerCapture(e.pointerId);
+  };
+  screen.onpointermove=e=>{
+    if(document.pointerLockElement||!drag||drag.id!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+    if(fp())look(dx,dy);else{view?.drag(dx,dy);dirty=true;}
+  };
+  screen.onpointerup=screen.onpointercancel=()=>{drag=null;};
+  screen.onmousedown=e=>{
+    if(suppressTrigger||!playing||document.pointerLockElement!==screen||id!=='range')return;
+    if(e.button===0)mouseFire=true;
+    if(e.button===2)ads=true;
+  };
+  screen.onwheel=e=>{if(!fp()){e.preventDefault();view?.zoom(e.deltaY);dirty=true;}};
+}
+bindCanvas();
 document.addEventListener('pointerlockchange',()=>{if(fp()&&playing&&!document.pointerLockElement)pause();});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===screen&&playing)look(e.movementX,e.movementY);});
-screen.onmousedown=e=>{
-  if(suppressTrigger||!playing||document.pointerLockElement!==screen||id!=='range')return;
-  if(e.button===0)mouseFire=true;
-  if(e.button===2)ads=true;
-};
 window.onmouseup=e=>{suppressTrigger=false;if(e.button===0)mouseFire=false;if(e.button===2)ads=false;};
-screen.onwheel=e=>{if(!fp()){e.preventDefault();view?.zoom(e.deltaY);dirty=true;}};
 window.onkeydown=e=>{
-  if($('guide').open)return;
+  if($('guide').open||$('soundPanel').open)return;
   if(e.code==='Escape'){menu(false);if(playing)pause();return;}
   if(id==='editor'||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.closest('input,select,button,a')&&['Space','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.code))return;
@@ -273,7 +374,9 @@ window.onblur=()=>{if(playing)pause();else resetInput();};
 window.onhashchange=()=>{menu(false);load();};
 new ResizeObserver(()=>{dirty=true;if(id==='editor')draw();}).observe(vp);
 function frame(ms){
+  requestAnimationFrame(frame);
   if(view&&(playing||dirty)){
+    if(!gl.software&&gl.getContext().isContextLost())return;
     if(playing){
       const k=controls();
       clock.frame(ms,()=>{
@@ -284,7 +387,7 @@ function frame(ms){
       if(state.done)pause();
     }
     view.render(state,playing);hud();dirty=false;
+    if(screen.dataset.scene!==id)screen.dataset.scene=id;
   }
-  requestAnimationFrame(frame);
 }
 load();requestAnimationFrame(frame);

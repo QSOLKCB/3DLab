@@ -47,8 +47,8 @@ export function illuminate(scene,o,inside=false){
     uniforms.top.value.set(top);uniforms.horiz.value.set(horiz);uniforms.disc.value.set(disc);
     uniforms.sun.value.set(.552,o.time==='Daylight'?.53:.199,-1).normalize();
     scene.fog=new T.FogExp2(inside?0x364765:horiz,(inside?.014:.0032)*(.24+o.haze/45));
-    light.color.set(key);light.intensity=power;
-    fill.color.set(inside?0xb2d3ef:ambient);fill.intensity=inside?2.28:base;
+    light.color.set(key);light.intensity=power*o.sun/100;
+    fill.color.set(inside?0xb2d3ef:ambient);fill.intensity=(inside?2.28:base)*o.fill/100;
   }
   apply();
   return {apply,follow(camera,x,y,z){

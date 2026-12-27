@@ -1,6 +1,8 @@
 import {icon} from './icons.js';
 import {tiles,bindEditor} from './editor.js';
 import {paints,coats} from './art.js';
+import {hasModel} from './model.js';
+import {limits} from './project.js';
 export function inspector(id,o,change){
   const el=document.getElementById('settings');
   const section=(symbol,name,body)=>'<details open><summary>'+icon(symbol)+name+icon('down')+'</summary>'+body+'</details>';
@@ -9,30 +11,35 @@ export function inspector(id,o,change){
     const val=index?i:name;
     return '<option value="'+val+'" '+(o[key]===val?'selected':'')+'>'+name+'</option>';
   }).join('')+'</select>');
-  const slider=(key,label,min,max,unit='%')=>'<label class="slider"><span class="field">'+label+
+  const slider=(key,label,[min,max]=limits[key],unit='%')=>'<label class="slider"><span class="field">'+label+
     '<output></output></span><input type="range" aria-label="'+label+'" data-unit="'+unit+'" data-key="'+key+'" min="'+min+'" max="'+max+'" value="'+o[key]+'"></label>';
   const toggle=(key,label)=>row(label,'<input type="checkbox" data-key="'+key+'" '+(o[key]?'checked':'')+'>');
   const palette=(key,label,list)=>'<div class="field">'+label+'<div class="palette">'+list.map((c,i)=>
     '<button data-key="'+key+'" aria-label="'+label+' '+(i+1)+'" aria-pressed="'+(o[key]===i)+'" class="'+(o[key]===i?'selected':'')+'" value="'+i+'" style="--sw:'+c+'"></button>').join('')+'</div></div>';
   const link=(target,title)=>'<a class="wide" href="#'+target+'">'+title+' ↗</a>';
   const gun=select('gun','Model',['Swift S6','F-03 Driver']);
-  const lighting=section('sun','Environment',select('time','Lighting',['Daylight','Sunset','Twilight'])+(id==='studio'?'':slider('haze','Haze',0,100)));
-  const view=section('monitor','Rendering',toggle('shadow','Shadows')+toggle('wire','Wireframe')+(id==='flag'?toggle('cull','Occlusion culling'):''));
-  const aim=slider('sens','Look sensitivity',25,200)+toggle('invert','Invert Y');
+  const lighting=section('sun','Environment',select('time','Lighting',['Daylight','Sunset','Twilight'])+(id==='studio'?'':slider('haze','Haze'))+
+    slider('sun','Key light')+slider('fill','Fill light'));
+  const view=section('monitor','Rendering',
+    row('Renderer','<select id="rendererMode"><option>Auto</option><option>Software</option></select>')+
+    slider('resolution','Render scale')+toggle('shadow','Shadows')+toggle('wire','Wireframe')+(id==='flag'?toggle('cull','Occlusion culling'):''));
+  const aim=slider('sens','Look sensitivity')+slider('jump','Jump impulse')+toggle('invert','Invert Y');
   let first='';
   if(id==='road'){
     first=section('car','Vehicle',select('model','Chassis',['Jackal','Mako','Rampart'],true)+palette('paint','Paint',paints))
-      +section('gauge','Handling',slider('power','Engine power',55,165)+slider('grip','Tyre grip',40,160));
+      +section('gauge','Handling',slider('power','Engine power')+slider('grip','Tyre grip')+slider('mass','Chassis mass'));
   }else if(id==='sky'){
-    first=section('plane','Kite',slider('speed','Cruise speed',60,175)+slider('response','Responsiveness',40,160)+
+    first=section('plane','Kite',slider('speed','Cruise speed')+slider('response','Responsiveness')+slider('thrust','Thrust')+
       '<p>Pitch and bank through the orange rings. Hold the brake to slow down for a tight turn.</p>');
   }else if(id==='range'){
-    first=section('target','Loadout',gun+slider('strafe','Target motion',0,180)+link('studio','Edit model'))+section('mouse','Controls',aim);
+    first=section('target','Loadout',gun+slider('strafe','Target motion')+'<a class="wide" id="editLoadout" href="#studio">Edit model ↗</a>')+section('mouse','Controls',aim);
   }else if(id==='flag'){
-    first=section('flag','Arena',slider('walk','Move speed',60,160)+link('editor','Edit level'))+section('mouse','Controls',aim);
+    first=section('flag','Arena',slider('walk','Move speed')+link('editor','Edit level'))+section('mouse','Controls',aim);
   }else if(id==='studio'){
-    first=section('cube','Model',gun+palette('coat','Finish',coats)+(o.gun==='Swift S6'?select('sight','Sight',['Blade','Arch'])+select('stock','Stock',['Loop','Fin']):'')+
-      link('range','Test in Sector 09'));
+    first=section('cube','Model',select('asset','Source',['Loadout','Kite',...(hasModel()?['Imported GLB']:[])])+
+      (o.asset==='Loadout'?gun+palette('coat','Finish',coats)+(o.gun==='Swift S6'?select('sight','Sight',['Blade','Arch'])+select('stock','Stock',['Loop','Fin']):'')+
+      link('range','Test in Sector 09'):'')+
+      '<button class="wide" id="openGLB">Open GLB…</button><p id="dimensions" aria-live="polite"></p>');
   }else if(id==='editor'){
     el.innerHTML=section('grid','Tile palette','<div class="brushes">'+Object.entries(tiles).map(([t,[name,col]])=>
       '<button data-tile="'+t+'"><span style="--sw:'+col+'">'+t+'</span>'+name+'</button>').join('')+'</div>')+

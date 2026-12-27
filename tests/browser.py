@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import struct
 import sys
+import wave
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -48,6 +49,7 @@ with serve() as base, sync_playwright() as p:
     def ready():
         page.wait_for_function('''() => {
           const c=document.querySelector('#screen');
+          if(c.dataset.scene!==(location.hash.slice(1)||'road'))return false;
           if(c.dataset.renderer==='software'){
             return c.width>310&&c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[0]>0;
           }
@@ -63,8 +65,11 @@ with serve() as base, sync_playwright() as p:
         page.wait_for_function('s=>location.hash==="#"+s',arg=scene)
         page.wait_for_timeout(800)
         ready()
+    def slider(selector,value):
+        click(selector).evaluate('''(el,x)=>{el.value=x;el.dispatchEvent(new Event("input"))}''',value)
     def export(kind):
-        click('#export').click()
+        if kind not in ('saveWav','saveRecipe'):
+            click('#export').click()
         with page.expect_download(timeout=60000) as info:
             click('#'+kind).click()
         download=info.value
@@ -80,6 +85,41 @@ with serve() as base, sync_playwright() as p:
     ready()
     assert click('#screen').get_attribute('data-renderer')==('software' if software else 'webgl2')
     assert click('#title').inner_text()=='Copper Run'
+    click('#sound').click()
+    assert click('#effect').input_value()=='drive'
+    slider('#fx-duration',800)
+    click('#listen').click()
+    assert '38,400 frames' in click('#soundInfo').inner_text()
+    with wave.open(str(export('saveWav')),'rb') as wav:
+        assert (wav.getnframes(),wav.getframerate(),wav.getnchannels())==(38400,48000,2)
+        assert any(wav.readframes(38400))
+    recipe=json.loads(export('saveRecipe').read_text())
+    assert recipe['cues'][0]['sound']['duration_ms']==800
+    click('#applySound').click()
+    slider('[data-key=mass]',123)
+    slider('[data-key=sun]',67)
+    slider('[data-key=fill]',84)
+    initial_width=click('#screen').evaluate('c=>c.width')
+    slider('[data-key=resolution]',75)
+    page.wait_for_function('w=>Math.abs(document.querySelector("#screen").width-w*.75)<2',arg=initial_width)
+    saved=export('projectJSON')
+    assert json.loads(saved.read_text())['sounds']['drive']['duration']==800
+    click('#defaults').click()
+    assert click('[data-key=mass]').input_value()=='100'
+    click('#export').click()
+    with page.expect_file_chooser() as picker:
+        click('#openProject').click()
+    picker.value.set_files(saved)
+    page.wait_for_function('document.querySelector("[data-key=mass]").value==="123"')
+    assert click('[data-key=fill]').input_value()=='84'
+    click('#sound').click()
+    assert click('#fx-duration').input_value()=='800'
+    click('#exitSound').click()
+    for kind in ['blender','godot']:
+        path=export(kind)
+        assert path.read_bytes()==(ROOT/'site/media'/path.name).read_bytes()
+    click('#defaults').click()
+    ready()
     click('#play').click()
     page.keyboard.down('w')
     page.wait_for_function("document.querySelector('#meters').innerText.match(/[1-9]\\d* km/)")
@@ -117,12 +157,45 @@ with serve() as base, sync_playwright() as p:
     click('[data-key=sight]').select_option('Arch')
     click('[data-key=stock]').select_option('Fin')
     page.wait_for_timeout(650)
+    size=click('#dimensions').inner_text()
+    swift=export('glb')
+    assert b'Arch' in swift.read_bytes()
+    with page.expect_file_chooser() as picker:
+        click('#openGLB').click()
+    picker.value.set_files(swift)
+    page.wait_for_function("document.querySelector('#title').textContent==='3DLab-studio'")
+    page.wait_for_function("document.querySelector('#dimensions').innerText.length>0")
+    assert click('#dimensions').inner_text()==size
     assert b'Arch' in export('glb').read_bytes()
+    click('#importGLB').set_input_files(ROOT/'site/media/kite.glb')
+    page.wait_for_function("document.querySelector('#title').textContent==='kite'")
+    page.wait_for_function("document.querySelector('#dimensions').innerText.includes('6.9')")
+    click('#importGLB').set_input_files(dict(name='bad.glb',mimeType='model/gltf-binary',buffer=b'bad data'))
+    click('#error').wait_for(state='visible')
+    assert 'Import failed' in click('#error').inner_text()
+    assert click('#title').inner_text()=='kite'
+    click('[data-key=asset]').select_option('Kite')
+    page.wait_for_function("document.querySelector('#dimensions').innerText.includes('6.9')")
+    if not software:
+        page.evaluate('''document.querySelector('#screen').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()''')
+        page.wait_for_function("document.querySelector('#screen').dataset.renderer==='software'")
+        page.wait_for_function("document.querySelector('#dimensions').innerText.includes('6.9')")
+        assert click('#rendererMode').input_value()=='Software'
+        page.wait_for_function('''() => {
+          const c=document.querySelector('#screen');
+          return c.dataset.scene==='studio' && c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]===255;
+        }''')
+    click('#rendererMode').select_option('Auto' if not software else 'Software')
+    page.wait_for_function("document.querySelector('#dimensions').innerText.includes('6.9')")
+    ready()
+    assert click('#screen').get_attribute('data-renderer')==('software' if software else 'webgl2')
+    click('[data-key=asset]').select_option('Loadout')
     click('[data-key=gun]').select_option('F-03 Driver')
     page.wait_for_timeout(700)
     assert not click('[data-key=sight]').count()
     switch('range')
     assert click('[data-key=gun]').input_value()=='F-03 Driver'
+    export('glb')
     click('#play').click()
     page.wait_for_timeout(420)
     assert '8 / 8' in click('#meters').inner_text()
@@ -131,10 +204,17 @@ with serve() as base, sync_playwright() as p:
     page.keyboard.up('f')
     page.keyboard.press('Escape')
     switch('sky')
+    export('glb')
     click('#play').click()
     page.wait_for_timeout(700)
     page.keyboard.press('Escape')
     assert click('#play').inner_text()=='Resume'
+    for name in ['flag','range','sky','road']:
+        click('#importGLB').set_input_files(OUT/('3DLab-'+name+'.glb'))
+        page.wait_for_function('name=>document.querySelector("#title").textContent==="3DLab-"+name||!document.querySelector("#error").hidden',arg=name)
+        assert not click('#error').is_visible(),click('#error').inner_text()
+        page.wait_for_function("document.querySelector('#dimensions').innerText.length>0")
+        ready()
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors

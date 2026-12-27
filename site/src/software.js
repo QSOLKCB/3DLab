@@ -37,7 +37,7 @@ export class Software {
   }
   getPixelRatio(){return this.ratio;}
   setSize(w,h){
-    const ratio=this.playing?Math.min(1,620/w,390/h):Math.min(1.35,1240/w,800/h);
+    const ratio=(this.playing?Math.min(1,620/w,390/h):Math.min(1.35,1240/w,800/h))*(this.scale??1);
     const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
     this.ratio=ratio;
     if(this.w===width&&this.h===height)return;
@@ -83,7 +83,7 @@ export class Software {
   }
   mesh(mesh,camera){
     const g=mesh.geometry,m=mesh.material,idx=g.index?.array;
-    const p=g.attributes.position.array,colors=g.attributes.color?.array;
+    const p=g.attributes.position.array,colors=g.attributes.color;
     const mv=new T.Matrix4().multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements;
     const count=idx?idx.length:p.length/3;
     const v=projectedBuffer(g),w=this.w,h=this.h,f=this.f;
@@ -112,9 +112,9 @@ export class Software {
       const lit=Math.max(0,(nx*sun.x+ny*sun.y+nz*sun.z)*(dot>0?-1:1)/len);
       const mist=1-Math.exp(-Math.pow(Math.max(0,(az+bz+cz)/3)*density,2));
       const factor=(m.isMeshBasicMaterial?1:this.ambient+lit*this.power)*(1-mist);
-      const tint=pack(byte((colors?colors[i]:m.color.r)*factor+mist*fog.r),
-        byte((colors?colors[i+1]:m.color.g)*factor+mist*fog.g),
-        byte((colors?colors[i+2]:m.color.b)*factor+mist*fog.b));
+      const tint=pack(byte((colors?colors.getX(i/3):m.color.r)*factor+mist*fog.r),
+        byte((colors?colors.getY(i/3):m.color.g)*factor+mist*fog.g),
+        byte((colors?colors.getZ(i/3):m.color.b)*factor+mist*fog.b));
       if(az>=near&&bz>=near&&cz>=near){
         this.face(ax,ay,az,bx,by,bz,cx,cy,cz,tint,m.wireframe);
       }else{

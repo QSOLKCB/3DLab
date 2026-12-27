@@ -4,6 +4,7 @@ var camera := Camera3D.new()
 var label := Label.new()
 var subject: Node3D
 var orbit := Vector2(0.87, 0.21)
+var spin := false
 var distance := 4.0
 var extent := 1.0
 
@@ -26,7 +27,9 @@ func _ready() -> void:
     label.position = Vector2(24, 24)
     get_window().files_dropped.connect(_drop)
     var args := OS.get_cmdline_user_args()
-    var path := ProjectSettings.globalize_path("res://../site/media/kite.glb")
+    var path := ProjectSettings.globalize_path("res://kite.glb")
+    if not FileAccess.file_exists(path):
+        path = ProjectSettings.globalize_path("res://../site/media/kite.glb")
     if args.size() > 0:
         path = args[0]
     var loaded := _load_glb(path)
@@ -68,20 +71,37 @@ func _load_glb(path: String) -> bool:
     subject = next
     subject.position -= bounds.get_center()
     extent = maxf(0.01, bounds.size.length())
-    distance = extent * 1.1
+    _reset_view()
     camera.near = extent * 0.0003
     camera.far = extent * 100
-    label.text = "%s    /    %d meshes    /    Drag to orbit, wheel to zoom, drop a GLB to replace" % [path.get_file(), count]
+    label.text = "%s    /    %d meshes    /    %.3f × %.3f × %.3f m" % [path.get_file(), count, bounds.size.x, bounds.size.y, bounds.size.z]
+    label.text += "\nDrag to orbit    ·    Wheel to zoom    ·    Space to spin    ·    R to reset    ·    Drop a GLB to replace"
     print(label.text)
     _refresh()
     return true
+
+func _reset_view() -> void:
+    spin = false
+    orbit = Vector2(0.87, 0.21)
+    distance = extent * 1.1
+
+func _process(delta: float) -> void:
+    if spin:
+        orbit.x += delta * 0.55
+        _refresh()
 
 func _refresh() -> void:
     camera.position = Vector3(sin(orbit.x)*cos(orbit.y), sin(orbit.y), cos(orbit.x)*cos(orbit.y))*distance
     camera.look_at(Vector3.ZERO)
 
 func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_SPACE:
+            spin = not spin
+        elif event.keycode == KEY_R:
+            _reset_view()
     if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+        spin = false
         orbit += Vector2(-event.relative.x, event.relative.y) * 0.007
         orbit.y = clampf(orbit.y, -1.52, 1.52)
     if event is InputEventMouseButton and event.pressed:

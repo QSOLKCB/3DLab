@@ -9,7 +9,7 @@ let map=structuredClone(initialMap),pen='#',cursor=[1,1],undo=[],step,left,top;
 export const current=()=>map;
 export function valid(){return Level.check(map).ok;}
 function remember(){undo.push(map);if(undo.length>80)undo.shift();}
-function replace(next){remember();map=next;cursor=[1,1];draw();}
+export function replace(next){remember();map=next;cursor=[1,1];draw();}
 export function draw(){
   const w=map.rows[0].length,h=map.rows.length,W=grid.clientWidth,H=grid.clientHeight;
   if(!W||!H)return;

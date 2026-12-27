@@ -12,6 +12,7 @@ def material(name, rgb, metal=.24):
     pins['Metallic'].default_value = metal
     pins['Roughness'].default_value = .34
     pins['Base Color'].default_value = [(c/255)**2.2 for c in bytes.fromhex(rgb)]+[1]
+    m.diffuse_color = pins['Base Color'].default_value
     return m
 
 white = material('Pearl','f6efe0')
@@ -23,8 +24,17 @@ pins = glow.node_tree.nodes['Principled BSDF'].inputs
 pins['Emission Color'].default_value = (.05,.72,1,1)
 pins['Emission Strength'].default_value = 3
 
+parts = ['Fuselage', 'Canopy frame', 'Canopy glass', 'Dorsal stripe']
+for side in ['Port','Starboard']:
+    parts.extend(f'{side} · {name}' for name in [
+        'Wing', 'Wing stripe', 'Winglet', 'Engine core', 'Nacelle',
+        'Engine stripe', 'Nozzle', 'Afterburner', 'Exhaust', 'Fin', 'Stabiliser'])
+names = iter(parts)
+
 def finish(m, bevel=.04):
     obj = bpy.context.object
+    obj.name = next(names)
+    obj.data.name = obj.name
     obj.data.materials.append(m)
     if bevel:
         edge = obj.modifiers.new('Edge', 'BEVEL')
@@ -76,6 +86,25 @@ for s in [-1,1]:
     jet(x,-2.58,.04,.22,.06,blue)
     fin([(x,-.46,.41),(x+s*.56,-1.87,1.78),(x+s*.6,-2.31,1.74),(x,-2.18,.38)],(.14,0,0),orange)
     fin([(x,-1.5,0),(s*2.73,-2.46,.11),(s*2.7,-2.79,.11),(x,-2.4,.02)],(0,0,.14),dark)
+# Save individual parts for editing. Only the runtime GLB is joined.
+media = Path(__file__).resolve().parents[1] / 'site' / 'media'
+assert len(bpy.context.scene.objects) == len(parts)
+bpy.context.scene.name = 'Kite'
+bpy.context.scene.unit_settings.system = 'METRIC'
+bpy.ops.object.select_all(action='DESELECT')
+bpy.context.view_layer.objects.active = bpy.data.objects['Fuselage']
+bpy.context.preferences.filepaths.save_version = 0
+for area in bpy.context.screen.areas:
+    if area.type == 'VIEW_3D':
+        space = area.spaces.active
+        space.shading.color_type = 'MATERIAL'
+        space.overlay.show_floor = False
+        space.overlay.show_axis_x = space.overlay.show_axis_y = False
+        space.overlay.show_cursor = False
+        space.region_3d.view_distance = 12
+        space.region_3d.view_rotation = Vector((-6,-8,-5)).to_track_quat('-Z','Y')
+bpy.ops.wm.save_as_mainfile(filepath=str(media/'Kite.blend'),compress=True,copy=True)
+
 bpy.ops.object.select_all(action='SELECT')
 bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]
 bpy.ops.object.join()
@@ -83,5 +112,5 @@ bpy.context.scene.cursor.location=(0,0,0)
 bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
 bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
 bpy.context.object.name='Kite'
-path=Path(__file__).resolve().parents[1]/'site/media/kite.glb'
+path=media/'kite.glb'
 bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',export_apply=True)

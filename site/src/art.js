@@ -127,7 +127,10 @@ export async function weapon(o){
 export function dispose(root){
   root.traverse(n=>{
     if(n.geometry)n.geometry.dispose();
-    if(n.material){n.material.map?.dispose();n.material.dispose();}
+    if(n.material){
+      for(const prop of Object.values(n.material))if(prop?.isTexture)prop.dispose();
+      n.material.dispose();
+    }
     n.shadow?.dispose();
   });
 }

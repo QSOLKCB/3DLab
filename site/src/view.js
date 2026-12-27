@@ -1,12 +1,14 @@
 import * as T from 'three';
+import {studioModel} from './model.js';
 import {Software} from './software.js';
 import {GLTFExporter} from '../vendor/three/exporters/GLTFExporter.js';
-import {car,weapon,asset,dispose,solid,group,vec} from './art.js';
+import {car,asset,dispose,solid,group,vec} from './art.js';
 import {landscape,illuminate} from './landscape.js';
 import {flagArena,range} from './arena.js';
 import {course,slope} from './sim.js';
 
-export function renderer(canvas){
+export function renderer(canvas,software=false){
+  if(software)return new Software(canvas);
   const options={antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'};
   const context=canvas.getContext('webgl2',options);
   if(!context)return new Software(canvas);
@@ -21,10 +23,18 @@ export async function createView(gl,id,a,o){
   const studio=id==='studio',fp=id==='range'||id==='flag';
   const light=illuminate(scene,o,id==='range'||studio);
   let model,vehicle,update,markers,zoom=1,angle=0,elevation=0,mode=0;
+  let dimensions,wideModel;
   if(studio){
-    model=await weapon(o);root.add(model);
-    const bounds=new T.Box3().setFromObject(model);
-    model.position.sub(bounds.getCenter(vec()));
+    model=await studioModel(o);
+    const bounds=new T.Box3().setFromObject(model,true),size=bounds.getSize(vec());
+    wideModel=size.x>size.z&&size.y<.4*size.x;
+    dimensions=size.toArray().map(n=>Number(n.toPrecision(4))).join(' × ')+' m';
+    // Normalisation belongs to the turntable, never to the exported model.
+    const stage=group(root,'Display only');
+    const fit=Math.min(.68/size.length(),.565/size.y);
+    stage.scale.setScalar(fit);
+    stage.position.copy(bounds.getCenter(vec())).multiplyScalar(-fit);
+    stage.add(model);
     const base=solid(scene,new T.CylinderGeometry(1.5,1.55,.1,64),0x273042,0,-.36,0);
     base.castShadow=false;
     const grid=new T.GridHelper(10,100,0x526379,0x374458);grid.position.y=-.305;scene.add(grid);
@@ -37,9 +47,14 @@ export async function createView(gl,id,a,o){
   }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o);
   function effects(){
     gl.shadowMap.enabled=o.shadow;light.apply();
+    if(gl.software)gl.scale=o.resolution/100;
+    else {
+      const ratio=Math.min(devicePixelRatio,1.6)*o.resolution/100;
+      if(gl.getPixelRatio()!==ratio)gl.setPixelRatio(ratio);
+    }
     scene.traverse(n=>{
       if(n.isMesh&&!n.material.isShaderMaterial){
-        n.material.wireframe=o.wire;n.material.needsUpdate=true;
+        if(n.material.wireframe!==o.wire){n.material.wireframe=o.wire;n.material.needsUpdate=true;}
       }
     });
   }
@@ -83,8 +98,8 @@ export async function createView(gl,id,a,o){
       orbit(focus,(mode?19:12)*narrow,mode?8:3,!playing&&!state.tick?-.37:0);
       cam.lookAt(x,y+1,z-4);
     }else if(studio){
-      const distance=(o.gun==='Swift S6'?1.04:1.46)*narrow;
-      orbit(focus,distance,.17,mode===1?0:mode===2?Math.PI/2:1.08);
+      const distance=(wideModel?.91:1.19)*narrow;
+      orbit(focus,distance,wideModel?.46:.17,mode===1?0:mode===2?Math.PI/2:wideModel?.62:1.08);
       cam.lookAt(focus);
     }else{
       cam.position.set(state.x,state.y+1.7,state.z);
@@ -97,9 +112,9 @@ export async function createView(gl,id,a,o){
     cam.updateProjectionMatrix();
     gl.render(scene,cam);
   }
-  return {render,effects,dispose:()=>dispose(scene),
+  return {render,effects,dimensions,dispose:()=>dispose(scene),
     cycle(){mode=(mode+1)%(id==='sky'?2:3);angle=0;elevation=0;zoom=1;},
     drag(x,y){angle-=x*.006;elevation=T.MathUtils.clamp(elevation+y*.006,-.16,1.14);},
     zoom(delta){zoom=T.MathUtils.clamp(zoom+delta*.001,.65,1.65);},
-    export:()=>new GLTFExporter().parseAsync(root,{binary:true,onlyVisible:true,trs:true})};
+    export:()=>new GLTFExporter().parseAsync(studio?model:root,{binary:true,onlyVisible:true,trs:false})};
 }

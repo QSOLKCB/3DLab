@@ -9,7 +9,8 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'site'
-TYPES = {'.glb':'model/gltf-binary', '.woff2':'font/woff2', '.webp':'image/webp', '.svg':'image/svg+xml'}
+TYPES = {'.zip':'application/zip', '.blend':'application/octet-stream',
+         '.glb':'model/gltf-binary', '.woff2':'font/woff2', '.webp':'image/webp', '.svg':'image/svg+xml'}
 
 def url(mime, content):
     return f'data:{mime};base64,' + b64encode(content).decode('ascii')
@@ -36,7 +37,7 @@ def build():
         '<script>window.media='+json.dumps(media)+'</script><script type="module">import "lab/src/app.js"</script>')
     licences = ['LICENSE.txt','NOTICE.txt','vendor/three/LICENSE','vendor/Space-OFL.txt','vendor/Demolab-NOTICE.txt']
     notes = '\n\n'.join((SITE/f).read_text() for f in licences)
-    page = page.replace('</dialog>','<details><summary>Licences and credits</summary><pre style="white-space:pre-wrap">'+escape(notes)+'</pre></details></dialog>')
+    page = page.replace('</dialog>\n<noscript>','<details><summary>Licences and credits</summary><pre style="white-space:pre-wrap">'+escape(notes)+'</pre></details></dialog>\n<noscript>')
     out = ROOT/'build'/'3DLab.html'
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(page.encode())

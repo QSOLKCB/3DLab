@@ -1,5 +1,6 @@
 // All marks use the same 24-unit grid.
 const paths={
+  wave:"M2 10v4m4-9v14m4-17v20m4-15v10m4-13v16m4-10v4",
   cube:'M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12L3 7m9 5 9-5M7.5 4.5l9 5',
   layers:'m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5',
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
