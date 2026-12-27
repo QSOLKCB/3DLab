@@ -1,8 +1,8 @@
-import {defaults,scenes,validate} from './sim.js';
+import {defaults,scenes,validate,handlingLimits} from './sim.js';
 import {effects,bank,validateSound} from './audio.js';
 
 export const limits={
-  model:[0,2],paint:[0,4],coat:[0,4],grip:[40,160],power:[55,165],mass:[60,180],
+  model:[0,2],paint:[0,4],coat:[0,4],...handlingLimits,
   speed:[60,175],response:[40,160],thrust:[40,180],jump:[50,160],
   sun:[0,200],fill:[0,200],haze:[0,100],resolution:[50,125],
   sens:[25,200],walk:[60,160],strafe:[0,180]

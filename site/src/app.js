@@ -15,6 +15,8 @@ import {setupDevices,trial} from './device-panel.js';
 import {setupSoundPanel} from './sound-panel.js';
 import {opts,project,readProject} from './project.js';
 import {maxJSON,unpackProject} from './portable.js';
+import {record,maxTicks} from './test-track.js';
+import {setupTrack} from './track-panel.js';
 import {kitPanel} from './kit-panel.js';
 import {portablePanel} from './portable-panel.js';
 
@@ -56,6 +58,14 @@ function notify(text,timeout=3200){
   const p=$('error');p.textContent=text;p.hidden=false;
   clearTimeout(notify.timer);if(timeout)notify.timer=setTimeout(()=>p.hidden=true,timeout);
 }
+let lastDrive;
+function stepScene(k,sound){
+  if(id==='road'&&!state.done&&state.tick<maxTicks){
+    if(!state.tick)lastDrive={trace:[],setup:{power:o.power,grip:o.grip,mass:o.mass}};
+    record(lastDrive.trace,k);
+  }
+  advance(state,k,o,sound);
+}
 function sceneUI(){
   const edit=id==='editor',studio=id==='studio',s=scenes[id];
   $('editor').hidden=!edit;screen.hidden=edit;document.querySelector('.overlay').hidden=edit;
@@ -80,7 +90,7 @@ function sceneUI(){
     $('play').onclick=toggle;$('restart').onclick=restart;
     $('step').onclick=()=>{
       if(playing)pause();
-      if(!state.done){advance(state,controls(),o);sceneUI();dirty=true;}
+      if(!state.done){stepScene(controls());sceneUI();dirty=true;}
     };
   }
   $('hints').innerHTML=hints[id].map(([key,action])=>'<span><kbd>'+key+'</kbd>'+action+'</span>').join('')+
@@ -193,6 +203,7 @@ function settings(){
       load(false);
     }else{if(key!=='metrics')view?.effects();dirty=true;}
   });
+  if($('testTrack'))$('testTrack').onclick=openTrack;
   if($('nativeKit'))$('nativeKit').onclick=openKit;
   if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
   if($('openGLB'))$('openGLB').onclick=()=>$('importGLB').click();
@@ -215,6 +226,7 @@ function settings(){
   }
 }
 async function load(newScene=true){
+  if($('trackPanel').open)$('trackPanel').close();
   if($('devicePanel').open)$('devicePanel').close();
   const token=++epoch;
   importId++;
@@ -274,6 +286,12 @@ $('audio').onclick=()=>{
   $('audio').title=audio?'Mute sound':'Enable sound';$('audio').setAttribute('aria-label',$('audio').title);
   $('audio').innerHTML=icon(audio?'volume':'mute');
 };
+const showTrack=setupTrack(download);
+function openTrack(){
+  menu(false);
+  if(playing)pause();
+  showTrack(lastDrive);
+}
 const showDevices=setupDevices(()=>({gl,id,playable:!!view&&!!scenes[id]}),pause,toggle,download);
 const showSound=setupSoundPanel(download);
 $('sound').onclick=()=>{menu(false);pause();showSound(id);};
@@ -452,7 +470,8 @@ window.onkeyup=e=>keys.delete(e.code);
 window.onblur=()=>{if(playing)pause();else resetInput();};
 window.onhashchange=()=>{menu(false);load();};
 new ResizeObserver(()=>{dirty=true;if(id==='editor')draw();}).observe(vp);
-let autoCheck=new URLSearchParams(location.search).get('devices')==='1';
+const query=new URLSearchParams(location.search);
+let autoCheck=query.get('devices')==='1',autoTrack=query.get('track')==='1';
 function frame(ms){
   requestAnimationFrame(frame);
   if(view&&(playing||dirty)){
@@ -463,16 +482,17 @@ function frame(ms){
         if(trial.armed)trial.sample();
         if(view.motion?.active)view.motion.tick(dt);
         else if(id==='studio')view.drag(-1,0);
-        else advance(state,k,o,cue);
+        else stepScene(k,cue);
       });
       engine(state.speed);
       if(state.done)pause();
     }
     view.render(state,playing);view.sync?.();hud();dirty=false;
     if(screen.dataset.scene!==id)screen.dataset.scene=id;
-    if(autoCheck){
-      autoCheck=false;
-      if(!document.querySelector('dialog[open]'))showDevices();
+    if(autoCheck||autoTrack){
+      const open=autoCheck?showDevices:openTrack;
+      autoCheck=autoTrack=false;
+      if(!document.querySelector('dialog[open]'))open();
     }
   }
 }

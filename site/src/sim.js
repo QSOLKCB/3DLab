@@ -35,6 +35,13 @@ export function validate(input) {
 export const course=s=>19*(1-Math.cos(s*.024))+6*Math.sin(s*.037);
 export const slope=s=>.456*Math.sin(s*.024)+.222*Math.cos(s*.037);
 export const finish=1000;
+export const handlingLimits={grip:[40,160],power:[55,165],mass:[60,180]};
+export const gateRadius=2.8;
+export const chassis=[
+  {name:'Jackal',mass:1.15},
+  {name:'Mako',mass:1},
+  {name:'Rampart',mass:1.48}
+];
 export const gates=Array.from({length:10},(_,i)=>({s:90+i*95,x:[0,-3.8,3.8,0][i%4]}));
 export const rings=Array.from({length:10},(_,i)=>({s:80+i*68,x:18*Math.sin(i*1.44),y:32+9*Math.sin(i*.92)}));
 export const defaults={model:0,paint:0,grip:110,power:100,speed:100,response:100,
@@ -43,7 +50,7 @@ export const defaults={model:0,paint:0,grip:110,power:100,speed:100,response:100
   sens:100,invert:false,walk:100,strafe:100,cull:true};
 export function fresh(id,map=initialMap,{persist=true}={}) {
   const g=Level.world(map),flag=id==='flag';
-  return {id,tick:0,done:'',flash:'',fade:0,score:0,passed:0,s:0,offset:0,speed:0,vx:0,grip:0,
+  return {id,tick:0,done:'',flash:'',fade:0,score:0,passed:0,s:0,offset:0,speed:0,vx:0,grip:0,saturated:false,barrier:false,
     plane:createBody({position:[0,32,0]}),x:flag?g.start%g.w*4:0,z:flag?Math.floor(g.start/g.w)*4:9,
     yaw:0,pitch:0,y:0,vy:0,ads:false,mag:8,reload:0,cool:0,hit:0,targets:[true,true,true,true,true,true],
     world:g,blocked:0,mask:0,taken:false,run:flag?new FlagRun(JSON.stringify(map.rows),'solo','runner',persist):null};
@@ -62,23 +69,28 @@ function checkpoints(a,list,hit,audio) {
   else say(a,'Missed gate',audio,'bump');
 }
 function drive(a,k,o,sound) {
-  const mass=[1.15,1,1.48][o.model]*o.mass/100;
+  const mass=chassis[o.model].mass*o.mass/100;
+  // The track can vary the sideways limit alone. Normalise lateral demand
+  // into the existing friction circle, then convert the force back to road units.
+  const lateral=(o.lateral??100)/100;
   const force=tyreGrip({longitudinal:(k.forward>0?10*o.power/100*k.forward:16*k.forward)-(k.brake?7:0),
-    lateral:k.side*14-a.vx*(k.brake?1.2:2.4),load:mass*9.81,mu:o.grip/100});
+    lateral:(k.side*14-a.vx*(k.brake?1.2:2.4))/lateral,load:mass*9.81,mu:o.grip/100});
   a.grip=force.delivered/force.limit;
+  a.saturated=force.request>=force.limit;
   a.speed=clamp(a.speed+(force.fx/mass-.55-a.speed*a.speed*.003)*dt,0,68);
   const bend=(slope(a.s+1)-slope(a.s-1))/2;
-  a.vx+=(force.fy/mass-.063*bend*a.speed*a.speed)*dt;
+  a.vx+=(force.fy*lateral/mass-.063*bend*a.speed*a.speed)*dt;
   if(a.speed<2)a.vx*=.92;
   a.s+=a.speed*dt;
   a.offset+=a.vx*dt;
-  if(Math.abs(a.offset)>5.65){
+  a.barrier=Math.abs(a.offset)>5.65;
+  if(a.barrier){
     if(Math.abs(a.vx)>1.1)say(a,'Barrier',sound,'bump');
     a.offset=Math.sign(a.offset)*5.65;
     a.vx*=-.25;
     a.speed*=.984;
   }
-  checkpoints(a,gates,g=>Math.abs(g.x-a.offset)<2.8,sound);
+  checkpoints(a,gates,g=>Math.abs(g.x-a.offset)<gateRadius,sound);
   if(a.s>=finish)end(a,'Finish line',sound);
 }
 function fly(a,k,o,sound){

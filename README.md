@@ -1,6 +1,6 @@
 # 3D Lab · The Proving Ground
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Test track](https://qsolkcb.github.io/3DLab/?track=1) · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
 
 3D Lab is QSOL-IMC’s browser workshop for making 3D games. Drive a canyon pass, tune the tyre grip and run it again. Paint a wall, check the shortest route and walk the new layout in first person. Export a model to Blender or open it in the included Godot viewer.
 
@@ -16,6 +16,12 @@
 | [Signal Rush](https://qsolkcb.github.io/3DLab/#flag) | Touch both relays, collect the red flag and bring it back to the green spawn. The local timer keeps your best for each layout. | WASD, mouse look, Shift sprint, Space jump |
 
 Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz tick. Use **C** to change cameras in the driving, flight and studio views. Drag to orbit and scroll to zoom. First-person keyboard alternatives are I/J/K/L for look and F for fire. Touch controls appear during play on coarse pointers. A standard gamepad can move and aim after starting a scene. The inspector includes lighting, shadows, wireframe and live measurements.
+
+## 3DL-002 · Test track
+
+**[Replay one drive on all three chassis](https://qsolkcb.github.io/3DLab/?track=1)** or open **Copper Run → Handling → Test track…** in the Inspector. Choose the Jackal reference or your last drive. Adjust lateral grip from 40% to 160% and compare finish time, average and peak speeds, time at the tyre limit and missed gates against each car’s 100% baseline.
+
+Try **140%** and select **Rampart → gate 3**. Switch to **100%** to see how a single tick changes the outcome. Replay or scrub the speed chart, tyre use or course view. Keep your inputs and results as JSON or export per-tick CSV. Both editions work locally. [Nine laps and test method](docs/TEST-TRACK.md) · [Results CSV](docs/test-track.csv)
 
 ## 3DL-005 · Signal Rush game kit
 
@@ -148,6 +154,7 @@ SOFTWARE=1 python3 tests/portable.py
 python3 tests/rendering.py
 sh tools/parity.sh
 python3 tests/game_kit.py
+python3 tests/track.py
 python3 tests/devices.py
 SOFTWARE=1 python3 tests/devices.py
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb

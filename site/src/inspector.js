@@ -2,6 +2,7 @@ import {icon} from './icons.js';
 import {tiles,bindEditor} from './editor.js';
 import {paints,coats} from './art.js';
 import {hasModel,examples} from './model.js';
+import {chassis} from './sim.js';
 import {limits} from './project.js';
 export function inspector(id,o,change){
   const el=document.getElementById('settings');
@@ -29,8 +30,9 @@ export function inspector(id,o,change){
   const aim=slider('sens','Look sensitivity')+slider('jump','Jump impulse')+toggle('invert','Invert Y');
   let first='';
   if(id==='road'){
-    first=section('car','Vehicle',select('model','Chassis',['Jackal','Mako','Rampart'],true)+palette('paint','Paint',paints))
-      +section('gauge','Handling',slider('power','Engine power')+slider('grip','Tyre grip')+slider('mass','Chassis mass'));
+    first=section('car','Vehicle',select('model','Chassis',chassis.map(c=>c.name),true)+palette('paint','Paint',paints))
+      +section('gauge','Handling',slider('power','Engine power')+slider('grip','Tyre grip')+slider('mass','Chassis mass')+
+        '<button class="wide" id="testTrack">'+icon('gauge')+'Test track…</button>');
   }else if(id==='sky'){
     first=section('plane','Kite',slider('speed','Cruise speed')+slider('response','Responsiveness')+slider('thrust','Thrust')+
       '<p>Pitch and bank through the orange rings. Hold the brake to slow down for a tight turn.</p>');

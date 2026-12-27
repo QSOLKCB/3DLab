@@ -226,3 +226,129 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #kitError{color:#ffaf83}
 #saveKit{min-height:44px;font-size:15px}
 @media(max-width:470px){#kitPanel{padding:18px}#kitSummary{flex-direction:column;text-align:center}#kitRoute{width:70%;max-height:125px}}
+
+/* 3DL-002 · Copper Run */
+#testTrack{gap:8px;min-height:39px}
+#testTrack svg{color:var(--hot)}
+#trackPanel{width:min(1010px,97vw);max-width:97vw;max-height:96svh;padding:22px 26px 20px;font-variant-numeric:tabular-nums;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#454754 transparent}
+#trackPanel::backdrop{background:#070910cb;backdrop-filter:blur(7px)}
+.trackHead,.trackOptions,.trackChartHead,.trackPlayback,.trackResults,#trackFiles,#trackLive,.trackCar,.trackSegments{display:flex;align-items:center}
+.trackHead{gap:16px}
+.trackHead .eyebrow{font-size:11px;color:#ff996f;letter-spacing:1.6px}
+#trackTitle{font-size:30px;line-height:1.18;margin-top:6px}
+#trackFiles{gap:7px;margin-left:auto}
+#trackFiles button,#trackPanel select{background:var(--low);border:1px solid #41434e;min-width:0;font-weight:550;font-size:13px}
+#trackFiles button{padding:0 12px;gap:6px}
+#trackFiles svg{width:14px;color:#bfc4d0}
+#trackFiles button:hover,#testTrack:hover{background:#343741}
+#trackError{color:#ff9874}
+.trackOptions{margin-top:19px;border-top:1px solid var(--line);padding-top:15px;gap:17px}
+.trackOptions label{display:flex;align-items:center;gap:12px;color:#c3c8d1;font-weight:500;font-size:14px}
+#trackSource{width:175px}
+.trackLateral{flex:1;white-space:nowrap;border-left:1px solid #373942;padding-left:20px}
+#trackPanel input[type=range]{margin:0;min-width:38px;flex:1;height:26px}
+#lateralValue{color:#fff;font-weight:650;width:42px;text-align:right;letter-spacing:-.02em}
+.trackSegments{background:#101216;border:1px solid #363940;border-radius:9px;padding:3px;gap:2px}
+.trackSegments button{color:#a5acba;font-size:13px;font-weight:550;height:29px;padding:0 13px;border-radius:6px}
+.trackSegments button[aria-pressed=true]{background:#303440;color:white}
+#trackPresets button[aria-pressed=true]{background:#583323;color:#ffab83}
+#trackPanel p{font-size:13px;line-height:1.5}
+#trackSetup,#trackGate{color:#a9aebb;margin:9px 0 14px}
+.trackPlot{background:#101319;border:1px solid #313542;border-radius:12px;padding:14px 16px 10px}
+.trackChartHead{gap:15px;justify-content:space-between}
+#trackLive{gap:clamp(10px,1.6vw,24px);font-size:13px}
+#trackLive>div{display:flex;align-items:center;gap:7px}
+#trackLive b{font-weight:600;min-width:65px;text-align:right}
+#trackLive b.limited{color:#ffbb76}
+.trackCar{gap:7px;font-weight:600;color:var(--car)}
+.trackCar:before{content:"";background:currentColor;width:9px;height:9px;border-radius:50%;flex-shrink:0}
+#trackGraph{display:block;width:100%;height:clamp(154px,22svh,245px);margin:10px 0}
+.trackPlayback{border-top:1px solid #2b303a;padding-top:10px;gap:13px}
+#trackPlay{gap:6px;min-width:91px;font-size:13px;padding:0 10px}
+#trackPlay svg{width:14px}
+#trackPanel #trackRate{font-size:13px;padding:0 4px;height:32px}
+#trackTime,#trackControls{font-size:13px;white-space:nowrap}
+#trackTime{min-width:110px}
+#trackControls{color:#c4c9d3;text-align:right;min-width:214px}
+.trackResults{justify-content:space-between;gap:12px;margin:16px 0 10px}
+.trackResults h3{margin:0;font-size:18px;letter-spacing:-.04em}
+#trackDelta,.trackLabels{color:#adb4c2;font-size:12px}
+.trackRow{display:grid;grid-template-columns:1.1fr .96fr .95fr .95fr 1fr .7fr 2.8fr;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:9px 0;text-align:right}
+.trackRow:first-child{padding:0 0 8px}
+.trackRow>:first-child{text-align:left}
+.trackRow>:last-child{text-align:left;padding-left:9px}
+.trackStat{font-size:15px;font-weight:650}
+.trackStat small{display:block;font-size:12px;font-weight:450;color:#a5aebb;margin-top:2px}
+.trackGates{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.trackGates button{min-width:0;height:29px;border-radius:5px;font-size:12px;font-weight:650;background:var(--low)}
+.trackGates button.hit{background:#1b3c38;color:#88e8d1}
+.trackGates button.miss{background:#4b2928;color:#ffac9c;text-decoration:line-through 2px}
+.trackGates button:hover:not(:disabled),.trackGates button:focus,.trackGates button[aria-current]{outline:1px solid currentColor}
+#trackGate{margin-bottom:4px}
+#trackAbout{padding:0}
+#trackAbout summary{height:30px;font-size:13px;color:#d2d5dd;display:inline-flex}
+#trackAbout p{margin:7px 0}
+@media(max-width:890px){
+  #trackPanel{padding:18px}
+  .trackOptions{gap:12px}
+  .trackOptions label{gap:8px;font-size:13px}
+  #trackSource{width:150px}
+  .trackLateral{padding-left:12px}
+  .trackSegments button{padding:0 9px}
+  #trackLive>div{display:block}
+  #trackLive b{display:block;text-align:left;margin:2px 0 0 15px}
+  .trackRow{gap:7px}
+  .trackGates{gap:2px}
+  .trackRow>:last-child{padding-left:2px}
+  #trackControls{min-width:185px;font-size:12px}
+}
+@media(max-width:740px){
+  #trackPanel{padding:16px;max-height:96svh}
+  .trackOptions,.trackPlayback,.trackChartHead,.trackHead{flex-wrap:wrap}
+  .trackHead{gap:10px;justify-content:space-between}
+  #trackTitle{font-size:26px}
+  #trackFiles{order:3;width:100%}
+  #trackFiles button{flex:1;padding:0 7px}
+  .trackOptions{margin-top:12px;padding-top:10px;gap:8px}
+  .trackOptions label{flex:1 1 100%;padding:0;border:none;justify-content:space-between}
+  #trackSource{width:60%}
+  .trackSegments{flex:1 1 100%}
+  .trackSegments button{flex:1;min-height:34px}
+  .trackPlot{padding:10px}
+  .trackChartHead{gap:11px}
+  #trackLive{width:100%;justify-content:space-between;gap:3px;font-size:12px}
+  .trackPlayback{gap:8px}
+  #trackSeek{order:4;flex:1 1 100%!important}
+  #trackControls{order:5;width:100%;text-align:center}
+  #trackPanel #trackRate{margin-left:auto}
+  #trackTime{min-width:0;font-size:12px}
+  .trackLabels{display:none}
+  .trackRow{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px;padding:14px 0;border-top:1px solid var(--line);border-bottom:none}
+  .trackRow>:first-child,.trackRow>:last-child{grid-column:1/-1;padding:0}
+  .trackStat{font-size:13px;text-align:left}
+  .trackStat:before{display:block;content:attr(data-label);font-size:10px;color:#bdc2cc;font-weight:500;margin-bottom:4px}
+  .trackStat small{font-size:11px}
+  .trackGates{gap:4px}
+  .trackGates button{height:32px}
+  .trackResults{flex-wrap:wrap;gap:4px 14px}
+}
+@media(max-width:380px){
+  #trackPanel{padding:12px}
+  .trackPlot{padding:8px}
+  #trackLive b{min-width:0}
+  #trackPlay{min-width:72px;padding:0 5px}
+  .trackStat{font-size:12px}
+  .trackStat small{font-size:10px}
+  .trackStat:before{font-size:9px}
+}
+@media(min-width:741px) and (max-height:850px){
+  #trackPanel{padding:12px 18px}
+  #trackTitle{font-size:26px;margin-top:2px}
+  .trackOptions{margin-top:10px;padding-top:9px}
+  #trackSetup,#trackGate{margin:5px 0}
+  .trackPlot{padding:8px 12px}
+  #trackGraph{height:clamp(116px,20svh,165px);margin:6px 0}
+  .trackPlayback{padding-top:6px}
+  .trackResults{margin:9px 0 5px}
+  .trackRow{padding:6px 0}
+}

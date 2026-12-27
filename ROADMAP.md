@@ -35,6 +35,11 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - The [Device checks](https://qsolkcb.github.io/3DLab/?devices=1) panel works online and offline through **Export → Device checks**. Each local report separates observations from operator confirmations.
 - [Recorded checks](docs/DEVICES.md) cover five distinct frames in Chromium, touch emulation across all four games in both renderers, stereo channel separation on a WebKitGTK virtual output and a windowed Thunar → Godot drop sequence on Linux X11.
 
+## 3DL-002 · Test track · implemented
+
+- [Test track](https://qsolkcb.github.io/3DLab/?track=1) replays a single 120 Hz input trace on the Jackal, Mako and Rampart. Select lateral grip, compare against each car’s baseline and follow individual gate crossings.
+- [Nine measured laps](docs/TEST-TRACK.md) compare speed, tyre saturation and missed gates. Record your own inputs, reopen the local JSON or export per-tick CSV online and offline.
+
 ## 3DL-005 · Game kit · implemented for Signal Rush
 
 - [Export a playable level](https://qsolkcb.github.io/3DLab/#editor) or download the [default Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip). The native game builds the arena from compiled Level-Edit tiles and accepts local map drops. The existing GLB viewer stays separate.
@@ -52,12 +57,12 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 | Mobile touch | Chromium emulation passed driving, flight, movement, aim, firing and interruption checks. | Repeat on Android Chrome and iOS Safari. Check two fingers, rotation, release and background/resume on physical screens. |
 | Hardware audio | Web Audio signals and a PulseAudio virtual monitor measured. | Listen on speakers and stereo headphones. Check channel order, game sound, mute and recovery after backgrounding. |
 | Desktop drops | Thunar → packaged Godot 4.8 passed on a virtual X11 desktop. | Repeat with a physical mouse on native Wayland, Windows Explorer and macOS Finder, including rejection and recovery. |
+| Test track | The reference trace is timed for the Jackal. Personal traces retain up to 90 seconds of input and use the starting setup. | Repeat the sweep with Mako and Rampart reference drives to separate steering timing from chassis effects. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
 
 ## Proposed experiments
 
 | Mission | Question | Evidence to collect |
 | --- | --- | --- |
-| 3DL-002 · Test track | How does lateral grip change a lap? | Replay one input trace on each chassis and compare speed, tyre saturation and missed gates. |
 | 3DL-003 · Terrain | How far can a player fly without seeing a seam? | Compare adjacent tile borders by seed and measure draw calls across a flight. |
 | 3DL-004 · Lighting | How much shadow detail survives a smaller render budget? | Capture the same camera and simulation tick with cascades, baked occlusion and contact shadows. |

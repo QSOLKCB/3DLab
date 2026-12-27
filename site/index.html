@@ -70,6 +70,62 @@
   <p id="packageError" role="alert"></p>
   <button id="savePackage" class="wide primary">Download ZIP</button>
 </dialog>
+<dialog id="trackPanel" aria-labelledby="trackTitle">
+  <div class="trackHead">
+    <div>
+      <div class="eyebrow">3DL-002 · Copper Run</div>
+      <h2 id="trackTitle">Test track</h2>
+    </div>
+    <div id="trackFiles">
+      <button id="trackOpen">Open JSON</button>
+      <input id="trackFile" type="file" accept="application/json,.json" hidden>
+      <button id="trackJSON" title="Download inputs and results"><i data-i="save"></i>JSON</button>
+      <button id="trackCSV" title="Download per-tick telemetry"><i data-i="save"></i>CSV</button>
+    </div>
+    <button id="closeTrack" aria-label="Close test track"><i data-i="x"></i></button>
+  </div>
+  <p id="trackError" role="alert" hidden></p>
+  <div class="trackOptions">
+    <label>Input trace<select id="trackSource">
+      <option value="reference">Jackal reference</option>
+      <option value="drive">Your last drive</option>
+      <option value="file" hidden>Imported drive</option>
+    </select></label>
+    <label class="trackLateral" for="lateralGrip">Lateral grip
+      <input type="range" id="lateralGrip" min="40" max="160" step="1" value="60">
+      <output id="lateralValue" for="lateralGrip">60%</output>
+    </label>
+    <div class="trackSegments" id="trackPresets" role="group" aria-label="Grip presets">
+      <button data-grip="60">60%</button><button data-grip="100">100%</button><button data-grip="140">140%</button>
+    </div>
+  </div>
+  <p id="trackSetup"></p>
+  <div class="trackPlot">
+    <div class="trackChartHead">
+      <div class="trackSegments" id="trackModes" role="group" aria-label="Replay chart">
+        <button data-chart="speed">Speed</button><button data-chart="use">Tyre use</button><button data-chart="road">Track</button>
+      </div>
+      <div id="trackLive"></div>
+    </div>
+    <canvas id="trackGraph" aria-label="Three chassis on the same input timeline"></canvas>
+    <div class="trackPlayback">
+      <button id="trackPlay" class="primary"></button>
+      <output id="trackTime" for="trackSeek"></output>
+      <input id="trackSeek" type="range" min="0" step="1" value="0" aria-label="Replay tick">
+      <select id="trackRate" aria-label="Replay speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+      <div id="trackControls"></div>
+    </div>
+  </div>
+  <div class="trackResults"><h3>Lap results</h3><span id="trackDelta">Changes from 100% lateral grip</span></div>
+  <div id="trackSummary"></div>
+  <p id="trackGate" role="status"></p>
+  <details id="trackAbout">
+    <summary>How the comparison works <i data-i="down"></i></summary>
+    <p>One 120 Hz input trace drives all three chassis from rest over 1,000 m. Steering follows the clock, so the same turn may arrive early or late at a gate. Each change compares the same car against its own 100% lateral grip run. Select a gate to follow its crossing as you change grip.</p>
+    <p>Lateral grip scales the sideways tyre limit. Acceleration and steering share the available force. Saturation is the percentage of simulation ticks at the limit. A change in pp is a difference in percentage points.</p>
+    <p>Drive Copper Run to record your own inputs. The first 90 seconds stay in this tab, with initial handling settings held fixed for comparison. DNF means the trace ended before the finish. Unreached gates do not count as misses. Save JSON to replay later or CSV for the full telemetry.</p>
+  </details>
+</dialog>
 <dialog id="kitPanel" aria-labelledby="kitTitle">
   <button id="closeKit" class="exit" aria-label="Close game kit"><i data-i="x"></i></button>
   <div class="eyebrow">Signal Rush · 3DL-005</div>
@@ -127,6 +183,7 @@
   <p><b>Model studio</b> sends your loadout and finish to Sector 09. Drag to orbit and scroll to zoom.</p>
   <p><b>Sound lab</b> synthesises local effects. Preview or save a WAV, then choose Use in game. Save a project JSON to keep your settings, map and applied sounds.</p>
   <p><b>Open GLB</b> in Model studio previews a self-contained model locally. Pick an example to try clip playback, bone animation, morphs, Draco or Meshopt. Scrub the timeline and use Export to save a static pose or the original GLB.</p>
+  <p><b>Test track</b> in Copper Run replays a reference drive or your last inputs on all three chassis. Vary lateral grip, pick a gate to inspect the crossing and save JSON or CSV.</p>
   <p><b>Godot game kit</b> exports the playable Signal Rush map, its movement settings and a reference replay. The Godot viewer is for GLB previews.</p>
   <p><b>Device checks</b> in Export tests the active renderer, two-finger controls and stereo output. You can record hardware and Godot results in a local JSON report.</p>
   <p><b>Software rendering</b> runs locally without WebGL. Under Rendering, switch textures and shadows on or off, or lower Render scale. Open Live measurements to see CPU render time and buffer size. <a href="https://qsolkcb.github.io/3DLab/references.html" target="_blank" rel="noopener">Compare frames online ↗</a></p>
