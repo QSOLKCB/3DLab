@@ -3,6 +3,7 @@ import {tiles,bindEditor} from './editor.js';
 import {paints,coats} from './art.js';
 import {hasModel,examples} from './model.js';
 import {chassis} from './sim.js';
+import {terrainControls} from './terrain-panel.js';
 import {limits} from './project.js';
 export function inspector(id,o,change){
   const el=document.getElementById('settings');
@@ -34,8 +35,10 @@ export function inspector(id,o,change){
       +section('gauge','Handling',slider('power','Engine power')+slider('grip','Tyre grip')+slider('mass','Chassis mass')+
         '<button class="wide" id="testTrack">'+icon('gauge')+'Test track…</button>');
   }else if(id==='sky'){
-    first=section('plane','Kite',slider('speed','Cruise speed')+slider('response','Responsiveness')+slider('thrust','Thrust')+
-      '<p>Pitch and bank through the orange rings. Hold the brake to slow down for a tight turn.</p>');
+    first=(o.terrain?section('layers','Terrain · 3DL-003',terrainControls(o)):'')+
+      section('plane','Kite',slider('speed','Cruise speed')+slider('response','Responsiveness')+slider('thrust','Thrust')+
+        (o.terrain?'<p>Steer in either direction. Assisted flight keeps you above the terrain.</p>':
+          '<p>Pitch and bank through the orange rings. Hold the brake to slow down for a tight turn.</p>'+link('terrain','Terrain · 3DL-003')));
   }else if(id==='range'){
     first=section('target','Loadout',gun+slider('strafe','Target motion')+'<a class="wide" id="editLoadout" href="#studio">Edit model ↗</a>')+section('mouse','Controls',aim);
   }else if(id==='flag'){

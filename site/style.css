@@ -352,3 +352,39 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
   .trackResults{margin:9px 0 5px}
   .trackRow{padding:6px 0}
 }
+
+/* 3DL-003 · Cloudbreak */
+.seedEntry{display:flex;gap:5px;align-items:center}
+.seedEntry input,.seedEntry button{background:var(--low);border:1px solid #41444d;border-radius:6px;padding:0 8px;font-size:13px;height:33px}
+.seedEntry input{width:110px;font-variant-numeric:tabular-nums;appearance:textfield}
+.seedEntry input::-webkit-inner-spin-button{appearance:none}
+#terrainStats{display:flex;justify-content:space-between;gap:6px;color:#b7becb;font-size:12px;margin-top:15px;padding:12px;border-radius:9px;background:#11141a}
+#terrainStats b{display:block;font-size:17px;margin-top:4px;color:white;font-variant-numeric:tabular-nums}
+#terrainStatus{color:#79ddc9;font-size:13px;margin:8px 0 16px}
+#flightPanel{width:min(840px,96vw);max-height:94svh;overscroll-behavior:contain;scrollbar-width:thin;font-variant-numeric:tabular-nums}
+#flightPanel .eyebrow{color:#ff9e70}
+#flightTitle{font-size:29px;margin:5px 0 16px}
+#flightHeading{font-size:17px;font-weight:650;border-top:1px solid var(--line);padding-top:15px}
+#flightPanel p{font-size:13px;color:#b3b9c7;margin:10px 0 15px}
+#flightPanel #flightSummary{color:#79dfcb;margin-top:4px}
+.flightPlot{background:#11141a;border:1px solid #303844;border-radius:10px;padding:12px}
+.flightPlot strong{font-size:13px;color:#cbd0dc;font-weight:550}
+#flightChart{width:100%;height:clamp(145px,24svh,255px);margin-top:8px;display:block}
+.flightLabels,#flightRuns button{display:grid;grid-template-columns:1.3fr .8fr 1fr .7fr 1.5fr;align-items:center;gap:6px;text-align:right;width:100%;padding:0 12px}
+.flightLabels{font-size:12px;color:#b4bcc9;margin:20px 0 8px}
+#flightRuns button{border-top:1px solid var(--line);border-radius:0;font-size:14px;height:40px}
+#flightRuns button[aria-pressed=true]{background:#2a303b}
+.flightLabels span:first-child,#flightRuns button span:first-child{text-align:left;color:var(--trace)}
+#flightRuns button span:first-child:before{display:inline-block;content:"";height:9px;width:9px;border-radius:50%;background:currentColor;margin-right:8px}
+#surveyDownloads{display:flex;gap:10px}
+#surveyDownloads button{gap:7px;background:var(--low);border:1px solid #424653;padding:0 12px;font-size:13px}
+#surveyDownloads svg{width:15px}
+#flightPanel details{padding:0;margin-top:5px}
+#flightPanel summary{font-size:13px;height:34px;display:inline-flex}
+@media(max-width:560px){
+  #flightPanel{padding:14px}
+  .flightLabels,#flightRuns button{padding:0 3px;font-size:11px;grid-template-columns:1.4fr .7fr 1fr .62fr 1.32fr;gap:3px}
+  #flightRuns button span:first-child:before{width:6px;height:6px;margin-right:3px}
+  #flightRuns button span:first-child{overflow-wrap:anywhere}
+  #surveyDownloads button{padding:0 8px;font-size:12px}
+}

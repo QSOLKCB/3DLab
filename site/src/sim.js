@@ -1,4 +1,5 @@
 // Pure 120 Hz rules. World axes are +X east, +Y up and -Z down the course.
+import {ground} from './terrain.js';
 import {HZ} from '../vendor/clock.js';
 import {clamp} from '../vendor/modules/math/index.js';
 import {tyreGrip} from '../vendor/grip.js';
@@ -48,10 +49,10 @@ export const defaults={model:0,paint:0,grip:110,power:100,speed:100,response:100
   time:'Sunset',haze:55,shadow:true,wire:false,gun:'Swift S6',coat:0,sight:'Blade',stock:'Loop',
   asset:'Loadout',sun:100,fill:100,resolution:100,mass:100,thrust:100,jump:100,
   sens:100,invert:false,walk:100,strafe:100,cull:true};
-export function fresh(id,map=initialMap,{persist=true}={}) {
+export function fresh(id,map=initialMap,{persist=true,terrain=false}={}) {
   const g=Level.world(map),flag=id==='flag';
   return {id,tick:0,done:'',flash:'',fade:0,score:0,passed:0,s:0,offset:0,speed:0,vx:0,grip:0,saturated:false,barrier:false,
-    plane:createBody({position:[0,32,0]}),x:flag?g.start%g.w*4:0,z:flag?Math.floor(g.start/g.w)*4:9,
+    plane:createBody({position:[0,terrain?82:32,0]}),x:flag?g.start%g.w*4:0,z:flag?Math.floor(g.start/g.w)*4:9,
     yaw:0,pitch:0,y:0,vy:0,ads:false,mag:8,reload:0,cool:0,hit:0,targets:[true,true,true,true,true,true],
     world:g,blocked:0,mask:0,taken:false,run:flag?new FlagRun(JSON.stringify(map.rows),'solo','runner',persist):null};
 }
@@ -97,8 +98,15 @@ function fly(a,k,o,sound){
   const cfg=flightConfig({assisted:true,acceleration:52*o.thrust/100,response:o.response*.033,maxSpeed:28*o.speed/100});
   stepFlight(a.plane,{thrust:[k.side*.75,k.forward*.65,-(k.brake?.4:1)]},dt,cfg);
   const p=a.plane.position;
-  p[0]=clamp(p[0],-35,35);p[1]=clamp(p[1],9,58);
   a.s=-p[2];a.speed=-a.plane.velocity[2];
+  if(o.terrain){
+    // Assisted clearance over the rendered triangles, including the canopy.
+    const floor=ground(o.seed,p[0],a.s)+22;
+    if(p[1]<floor||p[1]>240)a.plane.velocity[1]=0;
+    p[1]=clamp(p[1],floor,240);
+    return;
+  }
+  p[0]=clamp(p[0],-35,35);p[1]=clamp(p[1],9,58);
   checkpoints(a,rings,g=>Math.hypot(g.x-p[0],g.y-p[1])<=8,sound);
   if(a.passed===rings.length)end(a,a.score>=6?'Course clear':'Try for six',sound);
 }

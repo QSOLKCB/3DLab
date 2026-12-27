@@ -16,6 +16,9 @@ import {setupSoundPanel} from './sound-panel.js';
 import {opts,project,readProject} from './project.js';
 import {maxJSON,unpackProject} from './portable.js';
 import {record,maxTicks} from './test-track.js';
+import {survey,flyTo,interval} from './survey.js';
+import {validSeed} from './terrain.js';
+import {bindTerrain,flightUI,terrainReadout,saveSurvey} from './terrain-panel.js';
 import {setupTrack} from './track-panel.js';
 import {kitPanel} from './kit-panel.js';
 import {portablePanel} from './portable-panel.js';
@@ -58,7 +61,7 @@ function notify(text,timeout=3200){
   const p=$('error');p.textContent=text;p.hidden=false;
   clearTimeout(notify.timer);if(timeout)notify.timer=setTimeout(()=>p.hidden=true,timeout);
 }
-let lastDrive;
+let lastDrive,surveyRun;
 function stepScene(k,sound){
   if(id==='road'&&!state.done&&state.tick<maxTicks){
     if(!state.tick)lastDrive={trace:[],setup:{power:o.power,grip:o.grip,mass:o.mass}};
@@ -69,10 +72,11 @@ function stepScene(k,sound){
 function sceneUI(){
   const edit=id==='editor',studio=id==='studio',s=scenes[id];
   $('editor').hidden=!edit;screen.hidden=edit;document.querySelector('.overlay').hidden=edit;
-  $('intro').hidden=playing||!!state.done;
-  $('title').textContent=studio?modelName(o):s?.name;
+  const flying=o.terrain&&(surveyRun||state.tick>0);
+  $('intro').hidden=playing||!!state.done||!!flying;
+  $('title').textContent=studio?modelName(o):o.terrain?'Terrain':s?.name;
   $('title').title=$('title').textContent;
-  $('type').textContent=studio?'Model studio':s?.genre;
+  $('type').textContent=studio?'Model studio':o.terrain?'3DL-003 · Cloudbreak':s?.genre;
   $('tools').innerHTML=(!edit&&!fp()?button('camera','Change camera (C)','camera'):'')+
     button('fullscreen','Toggle fullscreen','full');
   if($('camera'))$('camera').onclick=()=>{view?.cycle();dirty=true;};
@@ -93,13 +97,21 @@ function sceneUI(){
       if(!state.done){stepScene(controls());sceneUI();dirty=true;}
     };
   }
+  if(o.terrain){
+    if($('runSurvey'))flightUI(!!surveyRun);
+    $('camera').disabled=!!surveyRun;
+    if(surveyRun){
+      $('transport').innerHTML=button('play','Stop survey','pause','Stop survey','primary');
+      $('play').onclick=pause;
+    }
+  }
   $('hints').innerHTML=hints[id].map(([key,action])=>'<span><kbd>'+key+'</kbd>'+action+'</span>').join('')+
     (s?'<span><kbd>Esc</kbd> Pause</span>':'');
-  $('goal').textContent=s?.goal||'Make a change, then try it in a playable scene.';
+  $('goal').textContent=o.terrain?'Explore the valley or run a survey to compare tile borders and draw calls.':s?.goal||'Make a change, then try it in a playable scene.';
   $('reticle').hidden=id!=='range'||!!state.done;
   $('map').hidden=id!=='flag';
   vp.classList.toggle('playing',playing);vp.classList.toggle('turntable',studio);
-  $('meters').hidden=studio||!playing;
+  $('meters').hidden=studio||(!playing&&!flying);
   $('result').hidden=!state.done;
   if(state.done){
     const details=id==='flag'?'Best '+runTime(state.run.best):state.score+' / '+(id==='range'?6:10);
@@ -140,7 +152,12 @@ function hud(){
   }
   let stats=[];
   if(id==='road')stats=[Math.round(state.speed*3.6)+' km/h',Math.floor(state.s)+' m',state.score+' / 10 gates'];
-  if(id==='sky')stats=[Math.round(state.plane.position[1])+' m altitude',state.score+' / 10 rings'];
+  if(o.terrain){
+    const info=view.terrain.stats;
+    terrainReadout(info,gl.info.render.calls,surveyRun);
+    stats=[Math.floor(state.s).toLocaleString('en-AU')+' m',gl.info.render.calls+' calls',
+      info.mismatches?info.mismatches+' faults':info.edges+' borders matched'];
+  }else if(id==='sky')stats=[Math.round(state.plane.position[1])+' m altitude',state.score+' / 10 rings'];
   if(id==='range')stats=[state.score+' / 6 hits',state.reload?'Reloading':state.mag+' / 8'];
   if(id==='flag'){
     const need=state.world.need;
@@ -152,13 +169,23 @@ function hud(){
   $('reticle').classList.toggle('hit',state.hit>0);
   $('flash').textContent=state.fade?state.flash:'';
 }
+function runSurvey(metres){
+  if(surveyRun){pause();return;}
+  if(!view?.terrain)return;
+  restart();view.resetCamera();
+  const {haze,time,sun,fill,resolution,wire,shadow}=o;
+  surveyRun=survey(o.seed,metres,gl.software?'Software':'WebGL 2',
+    {haze,time,sun,fill,resolution,wire,shadow,aspect:screen.clientWidth/screen.clientHeight});
+  sceneUI();
+}
 function pause(){
+  surveyRun=null;
   playing=false;resetInput();mix(false);clock.reset();
   if(document.pointerLockElement)document.exitPointerLock();
   if(id)sceneUI();dirty=true;
 }
 function restart(){
-  state=fresh(id,current());pause();
+  state=fresh(id,current(),{terrain:o.terrain});pause();
 }
 function lock(){
   if(document.pointerLockElement||matchMedia('(pointer:coarse)').matches)return;
@@ -166,8 +193,9 @@ function lock(){
 }
 function toggle(event){
   if(!view||id==='editor')return;
+  if(surveyRun){pause();return;}
   if(playing){if(trial.armed)showDevices();else pause();return;}
-  if(state.done)state=fresh(id,current());
+  if(state.done)state=fresh(id,current(),{terrain:o.terrain});
   playing=true;clock.reset();screen.focus({preventScroll:true});sceneUI();
   if(fp()&&event?.pointerType!=='touch'&&!trial.armed)lock();
   unlock(audio);mix(audio,id);
@@ -193,6 +221,7 @@ function changeRenderer(software){
 }
 function settings(){
   inspector(id,o,key=>{
+    if(surveyRun&&key!=='metrics')pause();
     if(key==='asset'){load(false);return;}
     if(['gun','coat','sight','stock','model','paint'].includes(key)){
       if(id==='studio'||id==='range'){
@@ -203,6 +232,7 @@ function settings(){
       load(false);
     }else{if(key!=='metrics')view?.effects();dirty=true;}
   });
+  if(o.terrain)bindTerrain(o,seed=>{o.seed=seed;restart();},runSurvey,download,pause);
   if($('testTrack'))$('testTrack').onclick=openTrack;
   if($('nativeKit'))$('nativeKit').onclick=openKit;
   if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
@@ -226,6 +256,7 @@ function settings(){
   }
 }
 async function load(newScene=true){
+  if($('flightPanel').open)$('flightPanel').close();
   if($('trackPanel').open)$('trackPanel').close();
   if($('devicePanel').open)$('devicePanel').close();
   const token=++epoch;
@@ -234,16 +265,17 @@ async function load(newScene=true){
   if(id)pause();
   view?.dispose();view=null;
   const key=location.hash.slice(1);
-  id=Object.hasOwn(scenes,key)||['studio','editor'].includes(key)?key:'road';
+  id=key==='terrain'?'sky':Object.hasOwn(scenes,key)||['studio','editor'].includes(key)?key:'road';
   if(id==='flag'&&!valid()){location.hash='editor';notify('Fix the map before playing.');return;}
-  if(scenes[id])lastId=id;
+  if(scenes[id])lastId=key==='terrain'?'terrain':id;
   $('scenesLink').href='#'+lastId;
   for(const el of document.querySelectorAll('nav a,.card')){
-    const active=el.hash==='#'+id;el.classList.toggle('active',active);
+    const active=el.hash==='#'+id||el.hash==='#terrain'&&key==='terrain';el.classList.toggle('active',active);
     if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
   }
   o=config[id]??=opts(id);
-  if(newScene)state=fresh(id,current());
+  if(id==='sky')o.terrain=key==='terrain';
+  if(newScene)state=fresh(id,current(),{terrain:o.terrain});
   $('error').hidden=true;
   sceneUI();settings();dirty=true;
   if(id==='editor')return;
@@ -275,6 +307,7 @@ async function load(newScene=true){
 $('defaults').onclick=()=>{
   if(id==='editor'){resetMap();return;}
   config[id]=opts(id);
+  if(o.terrain){load();return;}
   if(id==='studio'||id==='range'){
     const other=id==='studio'?'range':'studio';
     for(const k of ['gun','coat','stock','sight'])if(config[other])config[other][k]=defaults[k];
@@ -336,7 +369,8 @@ async function openProject(file){
     replace(data.map);
     Object.assign(config,data.config);
     for(const [key,value] of Object.entries(data.sounds))replaceSound(key,value);
-    if(id===data.scene)load();else location.hash=data.scene;
+    const target=data.scene==='sky'&&data.config.sky.terrain?'terrain':data.scene;
+    if(location.hash==='#'+target||(!location.hash&&target==='road'))load();else location.hash=target;
   }catch(e){if(request===importId)notify('Import failed · '+e.message,6000);}
 }
 $('importProject').onchange=e=>{openProject(e.target.files[0]);e.target.value='';};
@@ -432,7 +466,7 @@ function bindCanvas(){
   screen.onpointerdown=e=>{
     if(!view)return;
     if(fp()&&playing&&e.pointerType==='mouse'&&document.pointerLockElement!==screen){suppressTrigger=true;lock();}
-    if(drag&&drag.id!==e.pointerId)return;
+    if(surveyRun||drag&&drag.id!==e.pointerId)return;
     drag={x:e.clientX,y:e.clientY,id:e.pointerId};
     if(!document.pointerLockElement)screen.setPointerCapture(e.pointerId);
   };
@@ -447,7 +481,7 @@ function bindCanvas(){
     if(e.button===0)mouseFire=true;
     if(e.button===2)ads=true;
   };
-  screen.onwheel=e=>{if(!fp()){e.preventDefault();view?.zoom(e.deltaY);dirty=true;}};
+  screen.onwheel=e=>{if(!surveyRun&&!fp()){e.preventDefault();view?.zoom(e.deltaY);dirty=true;}};
 }
 bindCanvas();
 document.addEventListener('pointerlockchange',()=>{if(fp()&&playing&&!document.pointerLockElement)pause();});
@@ -455,8 +489,8 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement===scree
 window.onmouseup=e=>{suppressTrigger=false;if(e.button===0)mouseFire=false;if(e.button===2)ads=false;};
 window.onkeydown=e=>{
   if(document.querySelector('dialog[open]'))return;
-  if(e.code==='Escape'){menu(false);if(playing)pause();return;}
-  if(id==='editor'||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.code==='Escape'){menu(false);if(playing||surveyRun)pause();return;}
+  if(e.target.id==='terrainSeed'||id==='editor'||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.closest('input,select,button,a')&&['Space','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.code))return;
   if(!e.repeat){
     if(e.code==='KeyP'||e.code==='Enter'){toggle();return;}
@@ -471,10 +505,13 @@ window.onblur=()=>{if(playing)pause();else resetInput();};
 window.onhashchange=()=>{menu(false);load();};
 new ResizeObserver(()=>{dirty=true;if(id==='editor')draw();}).observe(vp);
 const query=new URLSearchParams(location.search);
+if(location.hash==='#terrain'&&query.get('seed')&&validSeed(Number(query.get('seed')))){
+  config.sky={...opts('sky'),seed:Number(query.get('seed'))};
+}
 let autoCheck=query.get('devices')==='1',autoTrack=query.get('track')==='1';
 function frame(ms){
   requestAnimationFrame(frame);
-  if(view&&(playing||dirty)){
+  if(view&&(playing||dirty||surveyRun)){
     if(!gl.software&&gl.getContext().isContextLost())return;
     if(playing){
       const k=controls();
@@ -487,7 +524,19 @@ function frame(ms){
       engine(state.speed);
       if(state.done)pause();
     }
-    view.render(state,playing);view.sync?.();hud();dirty=false;
+    if(surveyRun){
+      if(!screen.clientWidth||!screen.clientHeight)return;
+      flyTo(state,o.seed,surveyRun.report.samples.length*interval);
+    }
+    view.render(state,playing||!!surveyRun);view.sync?.();hud();dirty=false;
+    if(surveyRun){
+      const report=surveyRun.add(state,view.terrain.stats,gl.info.render,screen);
+      if(report){
+        surveyRun=null;
+        saveSurvey(report);
+        sceneUI();
+      }
+    }
     if(screen.dataset.scene!==id)screen.dataset.scene=id;
     if(autoCheck||autoTrack){
       const open=autoCheck?showDevices:openTrack;

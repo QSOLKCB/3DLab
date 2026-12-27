@@ -1,6 +1,6 @@
 # 3D Lab · The Proving Ground
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Test track](https://qsolkcb.github.io/3DLab/?track=1) · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Test track](https://qsolkcb.github.io/3DLab/?track=1) · [Terrain](https://qsolkcb.github.io/3DLab/#terrain) · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
 
 3D Lab is QSOL-IMC’s browser workshop for making 3D games. Drive a canyon pass, tune the tyre grip and run it again. Paint a wall, check the shortest route and walk the new layout in first person. Export a model to Blender or open it in the included Godot viewer.
 
@@ -22,6 +22,12 @@ Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz t
 **[Replay one drive on all three chassis](https://qsolkcb.github.io/3DLab/?track=1)** or open **Copper Run → Handling → Test track…** in the Inspector. Choose the Jackal reference or your last drive. Adjust lateral grip from 40% to 160% and compare finish time, average and peak speeds, time at the tyre limit and missed gates against each car’s 100% baseline.
 
 Try **140%** and select **Rampart → gate 3**. Switch to **100%** to see how a single tick changes the outcome. Replay or scrub the speed chart, tyre use or course view. Keep your inputs and results as JSON or export per-tick CSV. Both editions work locally. [Nine laps and test method](docs/TEST-TRACK.md) · [Results CSV](docs/test-track.csv)
+
+## 3DL-003 · Terrain
+
+**[Explore the seeded valley](https://qsolkcb.github.io/3DLab/#terrain)** or open **Cloudbreak → Terrain**. Fly freely over the water, forests and ridges, or run a 1, 5 or 20 km survey. Repeat with another seed and open **Flight reports** to compare draw calls, inspect mesh joins and export JSON or CSV.
+
+All six 20 km runs checked 43,050 vertex pairs each without a border mismatch. A screen comparison caught distant mountains popping into view during streaming. After the fix, all 14 before/after pairs matched exactly. [Results and limits](docs/TERRAIN.md) · [Per-station CSV](docs/terrain.csv) · [Bun, Lua, GDScript and Wasm experiments](docs/TERRAIN-TOOLS.md)
 
 ## 3DL-005 · Signal Rush game kit
 
@@ -155,6 +161,9 @@ python3 tests/rendering.py
 sh tools/parity.sh
 python3 tests/game_kit.py
 python3 tests/track.py
+python3 tests/terrain.py
+SOFTWARE=1 python3 tests/terrain.py
+python3 tests/terrain_seams.py
 python3 tests/devices.py
 SOFTWARE=1 python3 tests/devices.py
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb

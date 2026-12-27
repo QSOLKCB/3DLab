@@ -40,6 +40,12 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - [Test track](https://qsolkcb.github.io/3DLab/?track=1) replays a single 120 Hz input trace on the Jackal, Mako and Rampart. Select lateral grip, compare against each car’s baseline and follow individual gate crossings.
 - [Nine measured laps](docs/TEST-TRACK.md) compare speed, tyre saturation and missed gates. Record your own inputs, reopen the local JSON or export per-tick CSV online and offline.
 
+## 3DL-003 · Terrain · implemented
+
+- [Free flight and surveys](https://qsolkcb.github.io/3DLab/#terrain) stream 49 tiles around the aircraft, check both axes of each new join and record draw calls and triangles at 40 m stations.
+- [Six 20 km flights](docs/TERRAIN.md) tested three seeds across WebGL 2 and software rendering. Fourteen pixel comparisons exercise the corrected horizon at tile changes.
+- [Local tooling probes](docs/TERRAIN-TOOLS.md) compare events in Bun, browser Lua and Godot, and check 1,000 heights in native and WebAssembly builds.
+
 ## 3DL-005 · Game kit · implemented for Signal Rush
 
 - [Export a playable level](https://qsolkcb.github.io/3DLab/#editor) or download the [default Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip). The native game builds the arena from compiled Level-Edit tiles and accepts local map drops. The existing GLB viewer stays separate.
@@ -58,13 +64,15 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 | Hardware audio | Web Audio signals and a PulseAudio virtual monitor measured. | Listen on speakers and stereo headphones. Check channel order, game sound, mute and recovery after backgrounding. |
 | Desktop drops | Thunar → packaged Godot 4.8 passed on a virtual X11 desktop. | Repeat with a physical mouse on native Wayland, Windows Explorer and macOS Finder, including rejection and recovery. |
 | Test track | The reference trace is timed for the Jackal. Personal traces retain up to 90 seconds of input and use the starting setup. | Repeat the sweep with Mako and Rampart reference drives to separate steering timing from chassis effects. |
+| Terrain | Matched generated edges up to 20 km and seven camera crossings per renderer on one seed. | Extend to 100 km, physical GPUs, low flight, shadow changes, extreme camera angles and transitions between detail levels. |
+| Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
+| Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm ran on Chromium 158 but failed on Chromium 133. | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
 
 ## Proposed experiments
 
 | Mission | Question | Evidence to collect |
 | --- | --- | --- |
-| 3DL-003 · Terrain | How far can a player fly without seeing a seam? | Compare adjacent tile borders by seed and measure draw calls across a flight. |
 | 3DL-004 · Lighting | How much shadow detail survives a smaller render budget? | Capture the same camera and simulation tick with cascades, baked occlusion and contact shadows. |
 | [3DL-006 · API, SDK and Rust CLI for AI agents](#3dl-006--api-sdk-and-rust-cli-for-ai-agents) | Can an agent run and verify a 3D Lab experiment offline without driving the UI? | Replay the same Copper Run JSON through all three interfaces and compare the results with 3DL-002. |
 

@@ -70,6 +70,29 @@
   <p id="packageError" role="alert"></p>
   <button id="savePackage" class="wide primary">Download ZIP</button>
 </dialog>
+<dialog id="flightPanel" aria-labelledby="flightTitle">
+  <button class="exit" id="closeFlight" aria-label="Close flight reports"><i data-i="x"></i></button>
+  <div class="eyebrow">Terrain · 3DL-003</div>
+  <h2 id="flightTitle">Flight reports</h2>
+  <div id="flightHeading"></div>
+  <p id="flightSummary"></p>
+  <div class="flightPlot">
+    <strong>Draw calls per frame</strong>
+    <canvas id="flightChart" aria-label="Draw calls by forward distance for surveys of equal length"></canvas>
+  </div>
+  <p id="flightMeta"></p>
+  <div class="flightLabels"><span>Seed</span><span>Route</span><span>Renderer</span><span>Faults</span><span>Min / med / max</span></div>
+  <div id="flightRuns"></div>
+  <p>Select a run to inspect or export it. The chart overlays runs of the same length. The last six surveys stay in this tab.</p>
+  <div id="surveyDownloads">
+    <button id="flightjson"><i data-i="save"></i>Report JSON</button>
+    <button id="flightcsv"><i data-i="save"></i>Samples CSV</button>
+  </div>
+  <details><summary>What counts as a seam? <i data-i="down"></i></summary>
+    <p>Every new tile compares all 25 shared positions, normals and colours with its neighbours. A difference in any of them marks a faulty edge. This checks mesh joins. Watch for visible changes in fog, shadows and distant detail as you fly.</p>
+    <p>The reference pilot uses standard flight settings at 120 Hz. Distance is forward progress. Each sample counts the whole scene in the active renderer. Software counts mesh submissions, WebGL counts draw calls. Keep renderer, window size and graphics settings fixed when comparing seeds.</p>
+  </details>
+</dialog>
 <dialog id="trackPanel" aria-labelledby="trackTitle">
   <div class="trackHead">
     <div>
@@ -183,6 +206,7 @@
   <p><b>Model studio</b> sends your loadout and finish to Sector 09. Drag to orbit and scroll to zoom.</p>
   <p><b>Sound lab</b> synthesises local effects. Preview or save a WAV, then choose Use in game. Save a project JSON to keep your settings, map and applied sounds.</p>
   <p><b>Open GLB</b> in Model studio previews a self-contained model locally. Pick an example to try clip playback, bone animation, morphs, Draco or Meshopt. Scrub the timeline and use Export to save a static pose or the original GLB.</p>
+  <p><b>Terrain</b> in Cloudbreak streams a seeded landscape. Play to explore, or run a survey to check mesh borders and compare draw calls across seeds.</p>
   <p><b>Test track</b> in Copper Run replays a reference drive or your last inputs on all three chassis. Vary lateral grip, pick a gate to inspect the crossing and save JSON or CSV.</p>
   <p><b>Godot game kit</b> exports the playable Signal Rush map, its movement settings and a reference replay. The Godot viewer is for GLB previews.</p>
   <p><b>Device checks</b> in Export tests the active renderer, two-finger controls and stereo output. You can record hardware and Godot results in a local JSON report.</p>

@@ -4,6 +4,7 @@ import {motionFor,freezePose} from './motion.js';
 import {Software} from './software.js';
 import {GLTFExporter} from '../vendor/three/exporters/GLTFExporter.js';
 import {car,asset,dispose,solid,group,vec} from './art.js';
+import {terrainView} from './terrain-view.js';
 import {landscape,illuminate} from './landscape.js';
 import {flagArena,range} from './arena.js';
 import {course,slope} from './sim.js';
@@ -23,7 +24,7 @@ export async function createView(gl,id,a,o){
   scene.add(cam);
   const studio=id==='studio',fp=id==='range'||id==='flag';
   const light=illuminate(scene,o,id==='range'||studio,studio);
-  let model,vehicle,update,markers,zoom=1,angle=0,elevation=0,mode=0;
+  let model,vehicle,update,markers,terrain,zoom=1,angle=0,elevation=0,mode=0;
   let dimensions,wideModel,motion,original,studioAngle;
   if(studio){
     const data=await studioModel(o);
@@ -47,11 +48,15 @@ export async function createView(gl,id,a,o){
   }else if(id==='road'){
     markers=landscape(root,false);vehicle=car(root,o);
   }else if(id==='sky'){
-    markers=landscape(root,true);model=await asset('kite.glb');root.add(model);
+    if(o.terrain){terrain=terrainView(root,o,scene);cam.near=.4;}
+    else markers=landscape(root,true);
+    model=await asset('kite.glb');root.add(model);
   }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o);
   function effects(){
     const shadowChanged=gl.shadowMap.enabled!==o.shadow;
     gl.shadowMap.enabled=o.shadow;light.apply();
+    // Fade to the sky before the outer edge of the resident window.
+    if(terrain)scene.fog.density=.00305+o.haze*.00001;
     if(gl.software)gl.scale=o.resolution/100;
     else {
       const ratio=Math.min(devicePixelRatio,1.6)*o.resolution/100;
@@ -98,11 +103,16 @@ export async function createView(gl,id,a,o){
         cam.lookAt(course(s+9)+offset*.78,.64,-s-9);
       }
     }else if(id==='sky'){
-      const [x,y,z]=state.plane.position;
+      const [x,y,z]=terrain?terrain.update(state):state.plane.position;
       focus.set(x,y,z);model.position.copy(focus);
       model.rotation.set(state.plane.velocity[1]*.018,0,-state.plane.velocity[0]*.039);
-      orbit(focus,(mode?19:12)*narrow,mode?8:3,!playing&&!state.tick?-.37:0);
-      cam.lookAt(x,y+1,z-4);
+      if(terrain){
+        orbit(focus,(mode?22:13)*narrow,mode?15:5,!playing&&!state.tick?-.46:0);
+        cam.lookAt(x,y+1,z-5);
+      }else{
+        orbit(focus,(mode?19:12)*narrow,mode?8:3,!playing&&!state.tick?-.37:0);
+        cam.lookAt(x,y+1,z-4);
+      }
     }else if(studio){
       const distance=(wideModel?.91:1.19)*narrow;
       orbit(focus,distance,wideModel?.46:.17,mode===1?0:mode===2?Math.PI/2:studioAngle);
@@ -118,8 +128,9 @@ export async function createView(gl,id,a,o){
     cam.updateProjectionMatrix();
     gl.render(scene,cam);
   }
-  return {render,effects,dimensions,motion,
-    dispose(){motion?.dispose();dispose(scene);},
+  return {render,effects,dimensions,motion,terrain,
+    resetCamera(){mode=0;angle=0;elevation=0;zoom=1;},
+    dispose(){motion?.dispose();terrain?.dispose();dispose(scene);},
     cycle(){mode=(mode+1)%(id==='sky'?2:3);angle=0;elevation=0;zoom=1;},
     drag(x,y){angle-=x*.006;elevation=T.MathUtils.clamp(elevation+y*.006,-.16,1.14);},
     zoom(delta){zoom=T.MathUtils.clamp(zoom+delta*.001,.65,1.65);},

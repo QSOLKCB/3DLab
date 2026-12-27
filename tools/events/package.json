@@ -1,0 +1,10 @@
+{
+  "name": "3dlab-terrain-events",
+  "private": true,
+  "scripts": {
+    "replay": "bun replay.js"
+  },
+  "dependencies": {
+    "wasmoon": "1.16.0"
+  }
+}

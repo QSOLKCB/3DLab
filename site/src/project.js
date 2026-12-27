@@ -1,3 +1,4 @@
+import {defaultSeed,validSeed} from './terrain.js';
 import {defaults,scenes,validate,handlingLimits} from './sim.js';
 import {effects,bank,validateSound} from './audio.js';
 
@@ -12,7 +13,7 @@ const options={
   stock:['Loop','Fin'],asset:['Loadout','Kite']
 };
 const ids=[...Object.keys(scenes),'studio','editor'];
-export const opts=id=>({...defaults,time:id==='sky'?'Daylight':id==='flag'?'Twilight':'Sunset'});
+export const opts=id=>({...defaults,...(id==='sky'?{terrain:false,seed:defaultSeed}:{}),time:id==='sky'?'Daylight':id==='flag'?'Twilight':'Sunset'});
 const format='3dlab.project/1';
 function settings(input){
   const out={};
@@ -32,6 +33,9 @@ export function readProject(doc){
   if(doc?.format!==format||!ids.includes(doc.scene))throw Error('Choose a 3D Lab project JSON.');
   const map=validate(doc.map);
   const config=Object.fromEntries(ids.map(id=>[id,settings(doc.config?.[id])]));
+  const {seed=defaultSeed,terrain=false}=doc.config.sky;
+  if(!validSeed(seed)||typeof terrain!=='boolean')throw Error('Invalid terrain settings');
+  Object.assign(config.sky,{seed,terrain});
   const sounds=Object.fromEntries(Object.keys(effects).map(k=>[k,validateSound(doc.sounds?.[k])]));
   return {format,scene:doc.scene,map,config,sounds};
 }
