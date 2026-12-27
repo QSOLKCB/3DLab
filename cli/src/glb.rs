@@ -54,11 +54,9 @@ fn metadata(v: &Value) -> Option<()> {
                     "uri" | "url" | "__proto__" | "prototype" | "constructor"
                 ))?;
                 if k == "extensions" {
-                    require(
-                        val.as_object()?
-                            .keys()
-                            .all(|name| EXTENSIONS.contains(&name.as_str())),
-                    )?;
+                    require(val.as_object()?.iter().all(|(name, payload)| {
+                        EXTENSIONS.contains(&name.as_str()) && payload.is_object()
+                    }))?;
                 }
                 metadata(val)?;
             }
@@ -128,14 +126,25 @@ fn primitive(
     let mut count = points;
     if let Some(id) = p.get("indices") {
         let idx = at(data, id)?;
-        require(idx.shape == "SCALAR" && matches!(idx.ty, 5121 | 5123 | 5125))?;
+        require(idx.shape == "SCALAR" && !idx.normalized && matches!(idx.ty, 5121 | 5123 | 5125))?;
         count = idx.count;
     }
     info.vertices += points;
     info.triangles += count / 3;
     require(count % 3 == 0 && info.vertices <= 3000000 && info.triangles <= 750000)?;
-    for id in attrs.values() {
-        require(at(data, id)?.count == points)?;
+    for (name, id) in attrs {
+        let a = at(data, id)?;
+        require(a.count == points)?;
+        let unsigned = matches!(a.ty, 5121 | 5123);
+        let normalized = unsigned && a.normalized;
+        match name.as_str() {
+            "JOINTS_0" => require(a.shape == "VEC4" && unsigned && !a.normalized)?,
+            "WEIGHTS_0" => require(a.shape == "VEC4" && (a.ty == 5126 || normalized))?,
+            key if key.starts_with("TEXCOORD_") => {
+                require(a.shape == "VEC2" && (a.ty == 5126 || normalized || quant && a.ty <= 5123))?
+            }
+            _ => {}
+        }
     }
     if let Some(d) = p["extensions"].get(DRACO) {
         require(info.draco)?;

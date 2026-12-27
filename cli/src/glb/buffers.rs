@@ -151,7 +151,7 @@ pub(super) struct Accessor<'a> {
     pub count: usize,
     pub components: usize,
     pub stats: Option<Stats>,
-    normalized: bool,
+    pub(super) normalized: bool,
 }
 fn width(ty: usize) -> Option<usize> {
     match ty {

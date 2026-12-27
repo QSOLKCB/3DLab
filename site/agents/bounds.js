@@ -1,6 +1,6 @@
 // Rest-pose bounds from the decoded accessors. The studio separately evaluates
 // its loaded Three.js graph with Box3.setFromObject(scene, true).
-import {round} from '../src/surface.js';
+import {boundsReport} from '../src/surface.js';
 
 const identity=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 function local({matrix,rotation=[0,0,0,1],translation=[0,0,0],scale=[1,1,1]}){
@@ -58,5 +58,5 @@ export function measure(doc,stats){
   }
   const size=max.map((m,i)=>m-min[i]),length=Math.sqrt(size.reduce((v,x)=>v+x*x,0));
   if(!Number.isFinite(length)||length<1e-7)throw Error('Empty or unbounded mesh.');
-  return {min:min.map(round),max:max.map(round),size:size.map(round)};
+  return boundsReport(min,max,size);
 }

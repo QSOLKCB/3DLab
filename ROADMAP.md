@@ -67,10 +67,15 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - [Native portable validation](docs/AGENT-API.md#portable-zip-and-glb-validation) verifies stored ZIPs, embedded GLBs, standalone GLBs and poses without extracting files. Rust, the API, SDK and offline Chromium agreed on 24 accepted and 101 rejected fixtures. All rejected 1,000 single-bit ZIP changes.
 - [Decoded textures, world bounds and material probes](docs/AGENT-API.md#texture-bounds-and-material-reports) cover the imported pose and fixed UV sample. Chromium independently checked decoded image channels, Three.js material settings and precise scene bounds.
 
+### Release preparation
+
+The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scene exports, interruption during a multi-file import and a Blender rebuild outside the checkout. The core checks run in CI. The browser, modelling and device checks have separate reproduction steps.
+
 ### Remaining work and verification
 
 | Area | Current boundary | Next check |
 | --- | --- | --- |
+| Blender reproducibility | The rebuilt Kite has the same oriented triangles and materials. Triangle order varied in four index views. | Check deterministic ordering across Blender runs before claiming byte-identical regeneration. |
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
 | Software rendering | Live gameplay uses base colour, face lighting and one directional map. Transparent cutouts cast solid silhouettes. Copper Run took 51 ms at the median in the recorded run. | Test alpha-aware casters, mip filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |

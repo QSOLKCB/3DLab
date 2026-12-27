@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {clone} from '../vendor/three/utils/SkeletonUtils.js';
-import {round,surfaces} from './surface.js';
+import {boundsReport,surfaces} from './surface.js';
 import {readGLB} from './glb.js';
 import {checkSizes,validatedPose} from './portable.js';
 import {decode} from './decode.js';
@@ -110,7 +110,7 @@ export async function openModels(inputs,selected,append,isCurrent){
       item.pose=checkPose(file?null:input.pose,animations,scene);
       const box=new T.Box3().setFromObject(scene,true);
       item.dimensions=box.getSize(vec()).toArray();
-      info.bounds={min:box.min.toArray().map(round),max:box.max.toArray().map(round),size:item.dimensions.map(round)};
+      info.bounds=boundsReport(box.min.toArray(),box.max.toArray(),item.dimensions);
     }
     if(!isCurrent())return false;
     if(!append)for(const old of library)dispose(old.scene);
