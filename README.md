@@ -1,8 +1,19 @@
 # 3D Lab · The Proving Ground
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Test track](https://qsolkcb.github.io/3DLab/?track=1) · [Terrain](https://qsolkcb.github.io/3DLab/#terrain) · [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) · [Agent API, SDK and Rust CLI](docs/AGENT-API.md) · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · **[Getting started](GETTING_STARTED.md)** · [Offline HTML](https://qsolkcb.github.io/3DLab/3DLab.html) · [Known limits](ROADMAP.md)
 
-3D Lab is QSOL-IMC’s browser workshop for making 3D games. Drive a canyon pass, tune the tyre grip and run it again. Paint a wall, check the shortest route and walk the new layout in first person. Export a model to Blender or open it in the included Godot viewer.
+3D Lab is QSOL-IMC’s browser workshop for making and testing 3D games. Drive a canyon pass, measure how tyre grip changes the result, build a flag arena or inspect a model before bringing it into Godot. The workshop runs locally with Three.js and a software rendering fallback.
+
+| I want to… | Start here | What I can save |
+| --- | --- | --- |
+| Compare three chassis on one input trace | [Test track](https://qsolkcb.github.io/3DLab/?track=1) | Replay JSON and lap telemetry |
+| Look for seams across a seeded valley | [Terrain](https://qsolkcb.github.io/3DLab/#terrain) | Flight reports and per-station CSV |
+| See what a smaller shadow budget costs | [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) | Reference frames, masks and scores |
+| Make a playable map | [Level editor](https://qsolkcb.github.io/3DLab/#editor) | Level-Edit JSON or a [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) |
+| Inspect an animated model | [Model studio](https://qsolkcb.github.io/3DLab/#studio) | Original GLB, a baked pose or a [portable ZIP](#3dl-001c--portable-projects) |
+| Automate checks on a workstation | [Local API, SDK and Rust CLI](docs/AGENT-API.md) | Structured reports, texture hashes and world bounds |
+
+**Try the offline edition.** Save the HTML above and [Portable.zip](https://qsolkcb.github.io/3DLab/agents/Portable.zip). Open the HTML and drop the intact ZIP onto the viewport. The studio opens the third of six models with a saved morph weight of 61%.
 
 ![Copper Run with a Jackal at sunset, the Inspector and four playable scenes](docs/lab.png)
 
@@ -49,7 +60,7 @@ The [parity report and reproduction steps](docs/GAME-KIT.md) cover the 34-step d
 
 ## 3DL-006 · API, SDK and Rust CLI for AI agents
 
-**[Run three experiments offline](docs/AGENT-API.md)** from a browser export or a small JSON input. The local API accepts JSON over stdin or optional loopback HTTP. The JavaScript SDK includes TypeScript declarations. The native Rust CLI reads files or stdin and can export a new CSV.
+**[Run three experiments offline](docs/AGENT-API.md)** from a browser export or a small JSON input. The local API accepts JSON, portable ZIP bytes and binary GLBs over stdin or optional loopback HTTP. The JavaScript SDK includes TypeScript declarations. The native Rust CLI reads files or stdin and can export a new CSV.
 
 ```sh
 bun examples/copper-run.js --compare
@@ -61,14 +72,26 @@ cli/target/release/lab3d terrain site/agents/Terrain.json --csv my-flight.csv
 cli/target/release/lab3d lighting site/agents/Lighting.json --csv my-shadows.csv
 cli/target/release/lab3d validate site/agents/Project.json
 bun examples/portable.js | cli/target/release/lab3d validate -
-cli/target/release/lab3d validate site/media/kite.glb
+cli/target/release/lab3d validate site/agents/Surface.glb
 ```
 
 With networking blocked, the three interfaces matched all nine [Copper Run laps](docs/test-track.csv), the renderer counts at [1,503 terrain stations](docs/terrain.csv) and all three [lighting reports](docs/lighting.json). Terrain models the reference camera’s draw costs. Lighting rebuilds the shadows from fixed camera depth and geometry. All three interfaces check project JSON, including the level’s route and relay rules.
 
-**[Validate a portable ZIP or GLB](docs/AGENT-API.md#portable-zip-and-glb-validation)** with the [six-model sample](https://qsolkcb.github.io/3DLab/agents/Portable.zip) or your own export. The native CLI checks the archive in memory, verifies project and model hashes, decodes geometry and validates saved poses. Offline Chromium, the local API, the SDK and Rust agreed on all 83 fixtures and rejected 1,000 damaged copies. The studio handles texture pixel decoding and rendering.
+### Inspect a model without opening a window
 
-[Request, result and error schemas](site/agents/schemas) · [Linux CLI kit](cli/README.md)
+The [native Rust CLI](cli/README.md) reads GLBs or original portable ZIPs from a file or stdin. It verifies the project, hashes, geometry and saved poses in memory. It decodes every embedded PNG and JPEG and evaluates the scene in its imported pose. The packaged Linux x86-64 executable works offline. Building from source requires Rust 1.88 or later and the locked crates.
+
+Use [Surface.glb](https://qsolkcb.github.io/3DLab/agents/Surface.glb) as a known input. The CLI, API and SDK report the following under `result.info`. For a portable project use `result.models[i].info`.
+
+| Field | Expected on the test chart |
+| --- | --- |
+| `images` | One 2 × 2 PNG with a SHA-256 digest of all decoded RGBA8 bytes |
+| `bounds` | Minimum (−2, −3, 3), maximum (1, −1, 3), size 3 × 3 × 0 m |
+| `materials[0].sample` | Linear RGBA (0.6, 0, 0, 0.5) at UV (0.5, 0.5). The 0.55 cutoff discards this sample. |
+
+The offline browser, API, SDK and CLI agreed on 24 accepted and 101 rejected files. All rejected 1,000 single-bit ZIP changes. The material sample describes inputs to shading. Rendering still depends on lighting, the camera and the display.
+
+[Validation method and limits](docs/AGENT-API.md#texture-bounds-and-material-reports) · [Schemas](site/agents/schemas) · [Source revisions](docs/SOURCES.md)
 
 ## 3DL-001E · Device coverage
 
@@ -170,6 +193,9 @@ The models are prebuilt. Rebuilding assets is optional. The [source index](docs/
 ```sh
 bun test
 bun tools/game-kit.js --check
+cargo test --locked --manifest-path cli/Cargo.toml
+cargo build --locked --offline --release --manifest-path cli/Cargo.toml
+python3 tests/binary.py --offline --mutations 1000 --limits
 python3 tools/viewer.py --check
 sha256sum -c docs/SHA256SUMS
 python3 tools/standalone.py
@@ -184,8 +210,9 @@ python3 tests/browser.py
 SOFTWARE=1 python3 tests/browser.py
 python3 tests/browser.py "file://$PWD/build/3DLab.html"
 SOFTWARE=1 python3 tests/browser.py "file://$PWD/build/3DLab.html"
-python3 tests/portable.py
-SOFTWARE=1 python3 tests/portable.py
+python3 tests/binary.py --offline --browser
+python3 tests/portable.py --agents
+SOFTWARE=1 python3 tests/portable.py --agents
 python3 tests/rendering.py
 sh tools/parity.sh
 python3 tests/game_kit.py
