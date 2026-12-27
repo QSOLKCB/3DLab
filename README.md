@@ -86,7 +86,7 @@ Use [Surface.glb](https://qsolkcb.github.io/3DLab/agents/Surface.glb) as a known
 | Field | Expected on the test chart |
 | --- | --- |
 | `images` | One 2 × 2 PNG with a SHA-256 digest of all decoded RGBA8 bytes |
-| `bounds` | Minimum (−2, −3, 3), maximum (1, −1, 3), size 3 × 3 × 0 m |
+| `bounds` | Minimum (−2, −3, 3), maximum (1, −1, 3), size 3 × 2 × 0 m |
 | `materials[0].sample` | Linear RGBA (0.6, 0, 0, 0.5) at UV (0.5, 0.5). The 0.55 cutoff discards this sample. |
 
 The offline browser, API, SDK and CLI agreed on 24 accepted and 101 rejected files. All rejected 1,000 single-bit ZIP changes. The material sample describes inputs to shading. Rendering still depends on lighting, the camera and the display.
