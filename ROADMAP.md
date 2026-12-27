@@ -24,13 +24,19 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - The [offline test](tests/portable.py) closes the source browser, stops its server and opens only the standalone HTML and ZIP in a fresh Chromium process with networking disabled. Six models matched on WebGL 2 (SwiftShader) and the software renderer, with identical source bytes, dimensions, materials, embedded image data and baked geometry. The second ZIP was byte-identical. No external requests were observed.
 - [Archive tests](tests/portable.test.js) check limits, paths, checksums, unsupported layouts and linked resources. A malformed pose on the final model leaves the open library intact.
 
+## 3DL-001D · Software rendering · implemented
+
+- Captured five fixed views and measured frame times on the previous renderer before implementing software textures and directional shadows. The [interactive comparison](https://qsolkcb.github.io/3DLab/references.html) includes both CPU revisions, WebGL 2 reference frames, median and 95th-percentile timings and downloadable raw samples.
+- Software mode samples local base-colour maps, clips perspective-correct UVs and projects moving casters into a filtered shadow map. Rendering has independent texture and shadow switches. Live measurements shows CPU render time and buffer size.
+- [Results and test protocol](docs/RENDERING.md) cover the texture targets, two shadow positions and five timed scenes. [Bun checks](tests/rendering.test.js) include 1,000 generated scanline cases. The offline project test verifies an embedded texture with the software renderer.
+
 ### Remaining work and verification
 
 | Area | Current boundary | Next check |
 | --- | --- | --- |
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
-| Software rendering | Flat shading and vertex colours, with reduced play resolution. Texture sampling and dynamic shadows require WebGL. | Compare textured reference frames and measure frame times before adding software textures and shadows. |
+| Software rendering | Base colour, face lighting and one directional map. Transparent cutouts cast solid silhouettes. Copper Run took 51 ms at the median in the recorded run. | Test alpha-aware casters, mip filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
 | Device coverage | Chromium browser tests use SwiftShader or Canvas 2D. Godot model imports run headlessly. | Check physical GPUs, mobile touch controls, audible output on hardware and interactive Godot drag-and-drop on desktop. |
 | Godot gameplay | The project previews geometry with its own camera and lights. | Use 3DL-005 to test game rules, collision and objective parity. |
 

@@ -86,6 +86,21 @@ with serve() as base, sync_playwright() as p:
     ready()
     assert click('#screen').get_attribute('data-renderer')==('software' if software else 'webgl2')
     assert click('#title').inner_text()=='Copper Run'
+    assert click('#softwareTextures').is_visible() == software
+    if software:
+        def pixels():
+            page.evaluate('() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))')
+            return click('#screen').evaluate('c=>c.toDataURL()')
+        lit = pixels()
+        for control in ['#softwareTextures', '[data-key=shadow]']:
+            click(control).uncheck()
+            assert pixels() != lit, control
+            click(control).check()
+            assert pixels() == lit, control
+        click('details:has(#metrics) summary').click()
+        page.wait_for_function("document.querySelector('#metrics').innerText.includes('CPU render')")
+        assert 'ms' in click('#metrics').inner_text()
+        click('details:has(#metrics) summary').click()
     click('#sound').click()
     assert click('#effect').input_value()=='drive'
     slider('#fx-duration',800)

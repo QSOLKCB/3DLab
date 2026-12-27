@@ -27,7 +27,7 @@ const shapes={box:new T.BoxGeometry(),rock:new T.DodecahedronGeometry(1,0),
   cone:new T.ConeGeometry(1,1,7).toNonIndexed(),post:new T.CylinderGeometry(1,1,1,8).toNonIndexed()};
 shapes.box=shapes.box.toNonIndexed();
 export class Batch {
-  constructor(){this.p=[];this.c=[];}
+  constructor(){this.p=[];this.c=[];this.solidVertices=0;}
   triangle(a,b,c,tint){
     this.p.push(...a,...b,...c);
     if(!tint.isColor)tint=colour(tint);
@@ -36,6 +36,7 @@ export class Batch {
   quad(a,b,c,d,tint){this.triangle(a,b,c,tint);this.triangle(a,c,d,tint);}
   shape(key,x,y,z,w,h,d,tint,yaw=0,rz=0,rx=0){
     const arr=shapes[key].attributes.position;
+    if(w*h*d>0)this.solidVertices+=arr.count;
     const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,yaw,rz,'YXZ')).scale(vec(w,h,d));
     const v=vec();if(!tint.isColor)tint=colour(tint);
     for(let i=0;i<arr.count;i++){
@@ -55,6 +56,9 @@ export class Batch {
     g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));
     g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));
     g.computeVertexNormals();
+    // Only closed solids allow the CPU pass to skip back faces. Terrain,
+    // road strips and custom bodywork keep their double-sided triangles.
+    g.closedBatch=this.solidVertices===g.attributes.position.count;
     const mat={vertexColors:true,side:T.DoubleSide};
     const mesh=new T.Mesh(g,lit?new T.MeshLambertMaterial(mat):new T.MeshBasicMaterial(mat));
     mesh.castShadow=lit&&shadows;mesh.receiveShadow=lit;mesh.name=name;root.add(mesh);
@@ -82,7 +86,7 @@ function chassis(data){
   }
   return g;
 }
-export function car(root,o,software=false){
+export function car(root,o){
   const rig=group(root,'Outruin'),wheels=[];
   const shell=chassis(body(o.model,Number('0x'+paints[o.paint].slice(1))));
   rig.add(shell);shell.rotation.y=Math.PI;
@@ -91,15 +95,8 @@ export function car(root,o,software=false){
     const w=tyre.clone();w.position.set(sign*1.012,.427,z);w.rotation.y=sign<0?Math.PI:0;
     rig.add(w);wheels.push(w);
   }
-  if(software){
-    for(let i=0;i<5;i++){
-      const shade=solid(rig,new T.CircleGeometry(1,36),[0x33313a,0x2a2931,0x23202a,0x181820,0x101017][i],0,.016+.002*i,0,false);
-      shade.scale.set(1.66-i*.12,2.99-i*.17,1);
-      shade.rotation.x=-Math.PI/2;
-    }
-    return {rig,wheels,shell};
-  }
   const shade=solid(rig,new T.PlaneGeometry(3.6,6.2),0x0e0c12,0,.018,0,false);
+  shade.contactShade=true;
   shade.rotation.x=-Math.PI/2;
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
   const ctx=canvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,16,64,64,64);

@@ -22,7 +22,9 @@ export function inspector(id,o,change){
     slider('sun','Key light')+slider('fill','Fill light'));
   const view=section('monitor','Rendering',
     row('Renderer','<select id="rendererMode"><option>Auto</option><option>Software</option></select>')+
-    slider('resolution','Render scale')+toggle('shadow','Shadows')+toggle('wire','Wireframe')+(id==='flag'?toggle('cull','Occlusion culling'):''));
+    slider('resolution','Render scale')+
+    '<label class="field" hidden>Textures<input type="checkbox" id="softwareTextures"></label>'+
+    toggle('shadow','Shadows')+toggle('wire','Wireframe')+(id==='flag'?toggle('cull','Occlusion culling'):''));
   const aim=slider('sens','Look sensitivity')+slider('jump','Jump impulse')+toggle('invert','Invert Y');
   let first='';
   if(id==='road'){

@@ -22,7 +22,7 @@ export async function createView(gl,id,a,o){
   const scene=new T.Scene(),root=group(scene,'3DLab'),cam=new T.PerspectiveCamera(54,1,.025,1800);
   scene.add(cam);
   const studio=id==='studio',fp=id==='range'||id==='flag';
-  const light=illuminate(scene,o,id==='range'||studio);
+  const light=illuminate(scene,o,id==='range'||studio,studio);
   let model,vehicle,update,markers,zoom=1,angle=0,elevation=0,mode=0;
   let dimensions,wideModel,motion,original,studioAngle;
   if(studio){
@@ -45,11 +45,12 @@ export async function createView(gl,id,a,o){
     scene.background=new T.Color(0x202637);
     scene.children.find(n=>n.material?.isShaderMaterial).visible=false;
   }else if(id==='road'){
-    markers=landscape(root,false);vehicle=car(root,o,gl.software);
+    markers=landscape(root,false);vehicle=car(root,o);
   }else if(id==='sky'){
     markers=landscape(root,true);model=await asset('kite.glb');root.add(model);
   }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o);
   function effects(){
+    const shadowChanged=gl.shadowMap.enabled!==o.shadow;
     gl.shadowMap.enabled=o.shadow;light.apply();
     if(gl.software)gl.scale=o.resolution/100;
     else {
@@ -58,6 +59,7 @@ export async function createView(gl,id,a,o){
     }
     scene.traverse(n=>{
       if(n.isMesh&&!n.material.isShaderMaterial){
+        if(shadowChanged&&!gl.software)n.material.needsUpdate=true;
         if(n.material.wireframe!==o.wire){n.material.wireframe=o.wire;n.material.needsUpdate=true;}
       }
     });

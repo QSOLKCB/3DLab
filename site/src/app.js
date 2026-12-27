@@ -16,7 +16,7 @@ import {opts,project,readProject} from './project.js';
 import {maxJSON,unpackProject} from './portable.js';
 import {portablePanel} from './portable-panel.js';
 
-let screen=document.getElementById('screen'),forceSoftware=false,importId=0;
+let screen=document.getElementById('screen'),forceSoftware=false,softwareTextures=true,importId=0;
 const $=id=>document.getElementById(id),vp=$('viewport'),clock=new Clock();
 const keys=new Set(),touchKeys=new Map(),config={};
 const hints={
@@ -111,6 +111,7 @@ function hud(){
   const meter=$('metrics');
   if(meter?.parentElement.open){
     const values=[['Renderer',gl.software?'Software':'WebGL 2'],['Triangles',gl.info.render.triangles.toLocaleString('en-AU')],['Draw calls',gl.info.render.calls]];
+    if(gl.software)values.push(['CPU render',gl.info.render.ms.toFixed(1)+' ms'],['Buffer',screen.width+' × '+screen.height]);
     if(id!=='studio')values.push(['Simulation tick',state.tick],['Elapsed',(state.tick*dt).toFixed(2)+' s']);
     if(id==='road')values.push(['Grip used',Math.round(state.grip*100)+'%'],['Lateral speed',state.vx.toFixed(2)+' m/s']);
     if(id==='sky')values.push(['Airspeed',Math.hypot(...state.plane.velocity).toFixed(2)+' m/s']);
@@ -232,8 +233,10 @@ async function load(newScene=true){
       }
     }
     if(gl.software){
-      const shadow=document.querySelector('[data-key=shadow]');
-      if(shadow)shadow.parentNode.innerHTML='Renderer <output title="CPU rasteriser · shadows unavailable">Software</output>';
+      const textures=$('softwareTextures');
+      textures.parentElement.hidden=false;
+      textures.checked=gl.textures=softwareTextures;
+      textures.onchange=()=>{softwareTextures=gl.textures=textures.checked;dirty=true;};
     }
     const next=await createView(gl,id,state,o);
     if(token!==epoch){next.dispose();view?.effects();return;}

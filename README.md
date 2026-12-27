@@ -17,6 +17,16 @@
 
 Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz tick. Use **C** to change cameras in the driving, flight and studio views. Drag to orbit and scroll to zoom. First-person keyboard alternatives are I/J/K/L for look and F for fire. Touch controls appear during play on coarse pointers. A standard gamepad can move and aim after starting a scene. The inspector includes lighting, shadows, wireframe and live measurements.
 
+## 3DL-001D · Software rendering
+
+[Compare the captured frames](https://qsolkcb.github.io/3DLab/references.html) · [Measurements and reproduction steps](docs/RENDERING.md)
+
+In [Copper Run](https://qsolkcb.github.io/3DLab/#road), select **Inspector → Rendering → Software**. Toggle **Textures** to inspect the asphalt grain, then **Shadows** to see the car and roadside scenery cast shadows across the track. **Live measurements** reports the last CPU render time and actual buffer size. Lower **Render scale** or switch off shadows to reduce the work per frame.
+
+![Copper Run drawn by the CPU renderer with asphalt grain, a soft contact patch and directional shadows](site/references/road-cpu.png)
+
+The same renderer handles embedded base-colour textures and moving meshes in Model studio. Maps use perspective-correct coordinates, including triangles that cross the near plane. The software texture switch applies to the current session. Each workspace saves its shadow switch and render scale with the project. The software path keeps flat face lighting and a single directional shadow map.
+
 ## 3DL-001C · Portable projects
 
 Move a project to another computer with just its ZIP and the [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html). Save the HTML locally before going offline.
@@ -50,7 +60,7 @@ Use **Open GLB** or drop a local file on the viewport. The Inspector reports the
 - **Original GLB** returns the imported bytes unchanged, including all clips, skinning, morph data and compression.
 - **Current pose GLB** saves a static, uncompressed copy of the visible pose. It bakes joint and morph deformation at source scale and omits the preview stand. Use this for tools without a decoder. Changing the clip, pose or speed leaves the source file intact.
 
-Use one glTF 2.0 binary scene per file with triangle meshes and embedded PNG or JPEG textures. The limits are 32 MiB, 750,000 triangles, 256 joints per skin, four influences per vertex and 32 position or normal targets per mesh. Keep cameras, lights, external references and unsupported extensions out of the export. [Import checks](site/src/glb.js) cover additional resource limits. Software mode animates the same geometry with flat shading.
+Use one glTF 2.0 binary scene per file with triangle meshes and embedded PNG or JPEG textures. The limits are 32 MiB, 750,000 triangles, 256 joints per skin, four influences per vertex and 32 position or normal targets per mesh. Keep cameras, lights, external references and unsupported extensions out of the export. [Import checks](site/src/glb.js) cover additional resource limits. Software mode animates the same geometry and samples embedded base-colour maps.
 
 ## 3DL-001A · Studio exchange
 
@@ -67,7 +77,7 @@ Use one glTF 2.0 binary scene per file with triangle meshes and embedded PNG or 
 
 ## Run locally
 
-Three.js r169, Demolab, fonts, meshes and thumbnails ship locally. WebGL 2 provides the full renderer. When unavailable, a Canvas 2D software renderer draws the same 3D geometry and simulation with flat shading, a smaller buffer during play and no dynamic shadows. Software mode uses flat colours instead of sampling texture maps. A lost WebGL context pauses the scene and switches to software. Under **Rendering**, select **Software** to test it or **Auto** to try WebGL 2 again. Check **Live measurements** for the active renderer. No package installation or external asset service is needed for play.
+Three.js r169, Demolab, fonts, meshes and thumbnails ship locally. WebGL 2 provides the full renderer. When unavailable, a Canvas 2D software renderer draws the same geometry with base-colour textures and dynamic shadows. It uses a smaller buffer during play. A lost WebGL context pauses the scene and switches to software. Under **Rendering**, select **Software** to test it or **Auto** to try WebGL 2 again. Check **Live measurements** for the active renderer. No package installation or external asset service is needed for play.
 
 ```sh
 uv run --offline --no-project python -m http.server 8000 --directory site --bind 127.0.0.1
@@ -116,6 +126,7 @@ python3 tests/browser.py "file://$PWD/build/3DLab.html"
 SOFTWARE=1 python3 tests/browser.py "file://$PWD/build/3DLab.html"
 python3 tests/portable.py
 SOFTWARE=1 python3 tests/portable.py
+python3 tests/rendering.py
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb
 godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"
 ```

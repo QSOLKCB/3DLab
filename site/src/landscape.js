@@ -8,13 +8,14 @@ const presets={
   Daylight:[0x357fcc,0xe3f5ff,0xffffff,0xfff6e6,0xbfdeff,1.86,1.84],
   Twilight:[0x111b4a,0xd36470,0xffbf85,0xff9970,0x778edc,1.43,1.61]
 };
-export function illuminate(scene,o,inside=false){
+export function illuminate(scene,o,inside=false,studio=false){
   const light=new T.DirectionalLight();
   light.castShadow=true;
   light.shadow.mapSize.set(1536,1536);
-  const r=inside?19:29;
+  const r=studio?1.25:inside?19:29;
   Object.assign(light.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:.5,far:150});
-  light.shadow.bias=-.00024;light.shadow.normalBias=.028;
+  light.shadow.camera.updateProjectionMatrix();
+  light.shadow.bias=-.00024;light.shadow.normalBias=studio?.001:.028;
   const fill=new T.HemisphereLight(0xccddff,0xb69c91,1.6);
   scene.add(light,light.target,fill);
   const uniforms={top:{value:colour(0)},horiz:{value:colour(0)},disc:{value:colour(0)},sun:{value:vec()}};

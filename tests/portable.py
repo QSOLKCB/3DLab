@@ -194,6 +194,15 @@ def run(p, clean):
             after = snapshot(page, i, name)
             for key in before[i]:
                 assert after[key] == before[i][key], (name, key)
+            if SOFTWARE and name == 'Kite – paint':
+                def pixels():
+                    page.evaluate('() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))')
+                    return el('#screen').evaluate('c=>c.toDataURL()')
+                painted = pixels()
+                el('#softwareTextures').uncheck()
+                assert pixels() != painted
+                el('#softwareTextures').check()
+                assert pixels() == painted
             if i == 0:
                 assert el('#clip').input_value() == '1' and el('#rate').input_value() == '0.5'
             print(name, after['dimensions'], len(after['materials']), 'materials matched', flush=True)
