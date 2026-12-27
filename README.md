@@ -17,6 +17,20 @@
 
 Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz tick. Use **C** to change cameras in the driving, flight and studio views. Drag to orbit and scroll to zoom. First-person keyboard alternatives are I/J/K/L for look and F for fire. Touch controls appear during play on coarse pointers. A standard gamepad can move and aim after starting a scene. The inspector includes lighting, shadows, wireframe and live measurements.
 
+## 3DL-001C · Portable projects
+
+Move a project to another computer with just its ZIP and the [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html). Save the HTML locally before going offline.
+
+1. In [Model studio](https://qsolkcb.github.io/3DLab/#studio), use **Open GLB** to choose one or more files. **Add GLBs** and **Example** add to the list. **File** switches models. **Remove** drops the current model from the list. **Replace GLBs** and dropping GLBs on the viewport replace the list.
+2. Choose **Export → Portable project…** from any workspace. Tick the models to include and choose **Download ZIP**. Leaving every model unticked saves just the project data. The selection only affects the download.
+3. Open the saved HTML and choose **Export → Open project…** or drop the ZIP on the viewport. The saved workspace, checked level, lighting, controls and six applied sounds reopen. Model studio restores the selected file, clip, playback speed, time and morph weights. If you omitted the active file, the first included model takes its place. With no files it falls back to the built-in loadout.
+
+![Portable project dialog showing model dimensions, sizes and three GLBs selected for export](docs/portable.png)
+
+Each project holds up to **8 GLBs, 64 MiB and 1,500,000 triangles combined**. Each GLB must meet the [model exchange limits](#3dl-001b--model-exchange). Models stay local. The ZIP contains the original bytes, including embedded textures, materials, rigs, animations and compression. The studio displays one file at a time. Changing a pose leaves its original GLB untouched.
+
+The [archive](site/src/archive.js) uses ordinary stored ZIP entries. Extract it with any ZIP tool to access `project.json` and `models/01.glb` through `models/08.glb`. The [manifest](site/src/portable.js) uses `3dlab.portable/1` and records display names, poses, selection, sizes and SHA-256 checksums. Keep the downloaded ZIP intact for reopening. The reader checks its exact layout, CRCs, hashes and every GLB before replacing the open project. Use HTTPS, localhost or the offline HTML for browser checksum support.
+
 ## 3DL-001B · Model exchange
 
 Open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Inspector → Example**. Select **Play clip**, drag the timeline to inspect a frame or switch the clip to **Turntable** to spin the whole model. Playback speed ranges from 0.25× to 2×. Use the Weight slider to pose a morph by hand.
@@ -36,7 +50,7 @@ Use **Open GLB** or drop a local file on the viewport. The Inspector reports the
 - **Original GLB** returns the imported bytes unchanged, including all clips, skinning, morph data and compression.
 - **Current pose GLB** saves a static, uncompressed copy of the visible pose. It bakes joint and morph deformation at source scale and omits the preview stand. Use this for tools without a decoder. Changing the clip, pose or speed leaves the source file intact.
 
-Use one glTF 2.0 binary scene with triangle meshes and embedded PNG or JPEG textures. The limits are 32 MiB, 750,000 triangles, 256 joints per skin, four influences per vertex and 32 position or normal targets per mesh. Keep cameras, lights, external references and unsupported extensions out of the export. [Import checks](site/src/glb.js) cover additional resource limits. Software mode animates the same geometry with flat shading.
+Use one glTF 2.0 binary scene per file with triangle meshes and embedded PNG or JPEG textures. The limits are 32 MiB, 750,000 triangles, 256 joints per skin, four influences per vertex and 32 position or normal targets per mesh. Keep cameras, lights, external references and unsupported extensions out of the export. [Import checks](site/src/glb.js) cover additional resource limits. Software mode animates the same geometry with flat shading.
 
 ## 3DL-001A · Studio exchange
 
@@ -49,7 +63,7 @@ Use one glTF 2.0 binary scene with triangle meshes and embedded PNG or JPEG text
 - **[Level editor](https://qsolkcb.github.io/3DLab/#editor)** accepts Level-Edit `le/1` and `plan/1` JSON. Paint the interior, move spawn or the flag and add relays and matching gates. Right-click erases. The starting layout takes 34 cardinal steps to reach the flag. The route check covers the outward leg. The return reuses opened gates. Export JSON to retain the compiled map.
 - **[Model studio](https://qsolkcb.github.io/3DLab/#studio)** opens the Swift S6 and F-03 Driver. Select a finish, change the Swift sight or stock and test the result in Sector 09. Model GLB saves the selected assembly. Select Kite to inspect the aircraft.
 - **Export** saves a PNG of the viewport, the current map as JSON or a static GLB. Scene GLB includes visible world meshes and the active road sections. The sky shader, player HUD, first-person camera rig, sound and game logic stay in the browser.
-- **Export → Save project JSON** saves the active workspace, a checked level, applied sounds and scene settings in `3dlab.project/1`. **Open project** validates them before replacing the current project and starts a fresh run. Keep imported GLBs separately and reopen them after loading. The renderer selection and mute state are device choices. Use **Level-Edit JSON** for an unfinished map that still needs route fixes.
+- **Export → Save project JSON** saves the active workspace, a checked level, applied sounds and scene settings in `3dlab.project/1`. **Open project** validates them before replacing the current project and starts a fresh run. Project JSON excludes imported models. Opening a JSON project clears the current file list. Choose **Portable project** to take GLBs with you. The renderer selection and mute state are device choices. Use **Level-Edit JSON** for an unfinished map that still needs route fixes.
 
 ## Run locally
 
@@ -91,17 +105,21 @@ sha256sum -c docs/SHA256SUMS
 python3 tools/standalone.py
 ```
 
-The optional browser checks require Playwright Python and Chromium with WebGL 2. Set `CHROMIUM` to a system executable or use Playwright’s installed Chromium. They exercise HTTP or file startup, scene changes, driving, firing, pause, narrow layout, context loss and recovery, local sound rendering, project restore, all four GLB scene round trips and real downloads. The model checks disable the network, monitor requests, compare original bytes, inspect baked geometry, reopen every pose and reject a linked image while retaining the last valid model. Reopen the exported meshes in both engines with the following commands.
+The optional browser checks require Playwright Python and Chromium with WebGL 2. Set `CHROMIUM` to a system executable or use Playwright’s installed Chromium. They exercise HTTP or file startup, scene changes, driving, firing, pause, narrow layout, context loss and recovery, local sound rendering, project restore, all four GLB scene round trips and real downloads. The model checks disable the network, monitor requests, compare original bytes, inspect baked geometry, reopen every pose and reject a linked image while retaining the last valid model.
+
+The [portable project test](tests/portable.py) transfers six models, including a textured five-material Kite, from the local site into a new offline Chromium process. It compares source bytes, studio dimensions, decoded bounds, transforms, primitive assignments, materials, geometry and embedded images. It also checks a byte-identical second ZIP, an omitted model, a malformed final pose, a project with no GLBs and a narrow viewport. Build the single-file edition before running it.
 
 ```sh
 python3 tests/browser.py
 SOFTWARE=1 python3 tests/browser.py
 python3 tests/browser.py "file://$PWD/build/3DLab.html"
 SOFTWARE=1 python3 tests/browser.py "file://$PWD/build/3DLab.html"
+python3 tests/portable.py
+SOFTWARE=1 python3 tests/portable.py
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb
 godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"
 ```
 
-GitHub Actions runs Bun 1.3.6, verifies that the zipped project matches its sources, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. The browser and engine checks are local.
+GitHub Actions runs Bun 1.3.6, verifies that the zipped Godot viewer matches its sources, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. The browser and engine checks are local.
 
 [Apache 2.0](LICENSE) · [Credits](NOTICE) · [Roadmap](ROADMAP.md) · [2D Lab](https://github.com/QSOLKCB/2DLab)

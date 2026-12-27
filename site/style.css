@@ -169,3 +169,19 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #motion select,#example{max-width:71%;text-overflow:ellipsis}
 #timelineRow,#clipRow:not([hidden])+#shapeRow{margin-top:16px}
 #clipTime{white-space:nowrap}
+#modelSlot{max-width:76%;text-overflow:ellipsis}
+.modelActions{display:flex;gap:8px}.modelActions button{flex:1}
+#packagePanel{width:min(510px,94vw);padding:26px}
+#packageTitle{font-size:26px;margin-top:5px}
+#packagePanel .eyebrow{color:var(--mute);font-size:11px}
+#packagePanel .field{padding:4px 0 10px}
+#packageCount,#packageHint{overflow-wrap:anywhere;color:#afb3be;font-size:13px}
+#packageModels{max-height:38svh;overflow-y:auto;scrollbar-width:thin}
+#packageModels label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:var(--low);border-radius:8px;cursor:pointer}
+#packageModels label+label{margin-top:6px}
+#packageModels span{min-width:0}#packageModels input{flex:none}
+#packageModels strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#packageModels small{color:#b5b9c5;display:block;font-variant-numeric:tabular-nums;margin-top:4px}
+#packageError:empty{display:none}#packageError{color:#ffaf83}
+#savePackage{height:auto;min-height:42px;font-size:14px}
+@media(max-width:480px){#packagePanel{padding:18px}#packageTitle{font-size:23px}}

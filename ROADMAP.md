@@ -18,12 +18,18 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - Export the unchanged original or bake an uncompressed static pose. The Godot viewer plays embedded clips in uncompressed models and accepts baked poses from both compressed examples.
 - [Browser checks](tests/models.py) monitor requests with networking disabled, verify the five originals byte for byte and re-import each pose. [Bun tests](tests/exchange.test.js) cover invalid rigs, tracks, shapes, compressed ranges and external references.
 
+## 3DL-001C · Portable projects · implemented
+
+- **Export → Portable project** bundles the workspace, map, scene settings and six applied sounds with zero to eight selected GLBs. Plain project JSON still works. [Instructions and limits](README.md#3dl-001c--portable-projects).
+- The [offline test](tests/portable.py) closes the source browser, stops its server and opens only the standalone HTML and ZIP in a fresh Chromium process with networking disabled. Six models matched on WebGL 2 (SwiftShader) and the software renderer, with identical source bytes, dimensions, materials, embedded image data and baked geometry. The second ZIP was byte-identical. No external requests were observed.
+- [Archive tests](tests/portable.test.js) check limits, paths, checksums, unsupported layouts and linked resources. A malformed pose on the final model leaves the open library intact.
+
 ### Remaining work and verification
 
 | Area | Current boundary | Next check |
 | --- | --- | --- |
-| Model exchange | One embedded GLB scene up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
-| Portable projects | JSON saves settings, applied effects and a validated map. Imported GLBs stay separate. | Package optional GLBs with a project and verify that a clean offline session opens with identical dimensions and materials. |
+| Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
+| Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
 | Software rendering | Flat shading and vertex colours, with reduced play resolution. Texture sampling and dynamic shadows require WebGL. | Compare textured reference frames and measure frame times before adding software textures and shadows. |
 | Device coverage | Chromium browser tests use SwiftShader or Canvas 2D. Godot model imports run headlessly. | Check physical GPUs, mobile touch controls, audible output on hardware and interactive Godot drag-and-drop on desktop. |
 | Godot gameplay | The project previews geometry with its own camera and lights. | Use 3DL-005 to test game rules, collision and objective parity. |

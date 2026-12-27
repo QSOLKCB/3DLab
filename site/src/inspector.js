@@ -39,7 +39,10 @@ export function inspector(id,o,change){
     first=section('cube','Model',select('asset','Source',['Loadout','Kite',...(hasModel()?['Imported GLB']:[])])+
       (o.asset==='Loadout'?gun+palette('coat','Finish',coats)+(o.gun==='Swift S6'?select('sight','Sight',['Blade','Arch'])+select('stock','Stock',['Loop','Fin']):'')+
       link('range','Test in Sector 09'):'')+
-      '<button class="wide" id="openGLB">Open GLB…</button>'+
+      (o.asset==='Imported GLB'?row('File','<select id="modelSlot"></select>')+
+        '<div class="modelActions"><button class="wide" id="addModels">Add GLBs…</button>'+
+        '<button class="wide" id="removeModel" title="Remove selected model from this project">Remove</button></div>':'')+
+      '<button class="wide" id="openGLB">'+(hasModel()?'Replace GLBs…':'Open GLB…')+'</button>'+
       row('Example','<select id="example"><option value="">Try a model…</option>'+
         Object.entries(examples).map(([key,text])=>'<option value="'+key+'">'+text+'</option>').join('')+'</select>')+
       '<p id="dimensions" aria-live="polite"></p><p id="modelInfo"></p>')+
@@ -47,7 +50,7 @@ export function inspector(id,o,change){
         '<div id="clipRow">'+row('Clip','<select id="clip"></select>')+
         '<div id="timelineRow"><label class="slider"><span class="field">Time<output id="clipTime"></output></span>'+
         '<input id="timeline" aria-label="Clip time" type="range" min="0" max="1000"></label>'+
-        row('Speed','<select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option>'+
+        row('Speed','<select id="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option>'+
         '<option value="1" selected>1×</option><option value="2">2×</option></select>')+'</div></div>'+
         '<div id="shapeRow">'+row('Shape','<select id="shape"></select>')+
         '<label class="slider"><span class="field">Weight<output id="weightValue"></output></span>'+

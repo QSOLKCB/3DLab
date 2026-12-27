@@ -10,9 +10,11 @@ import {clamp} from '../vendor/modules/math/index.js';
 import {cue,unlock,mix,engine,replaceSound} from './audio.js';
 
 import {bindMotion} from './motion-panel.js';
-import {modelName,openModel,exampleFile} from './model.js';
+import {modelName,openModels,exampleFile,models,selectedModel,selectModel,removeModel} from './model.js';
 import {setupSoundPanel} from './sound-panel.js';
 import {opts,project,readProject} from './project.js';
+import {maxJSON,unpackProject} from './portable.js';
+import {portablePanel} from './portable-panel.js';
 
 let screen=document.getElementById('screen'),forceSoftware=false,importId=0;
 const $=id=>document.getElementById(id),vp=$('viewport'),clock=new Clock();
@@ -182,7 +184,19 @@ function settings(){
   });
   if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
   if($('openGLB'))$('openGLB').onclick=()=>$('importGLB').click();
-  if($('example'))$('example').onchange=e=>{if(e.target.value)openGLB(exampleFile(e.target.value));};
+  if($('modelSlot')){
+    const files=$('modelSlot');
+    models().forEach((m,i)=>files.add(new Option((i+1)+' · '+m.name,i)));
+    files.value=String(selectedModel());
+    files.onchange=()=>{selectModel(Number(files.value));load(false);};
+    $('addModels').onclick=()=>$('appendGLB').click();
+    $('removeModel').onclick=()=>{
+      removeModel();
+      if(!models().length)o.asset='Loadout';
+      load(false);
+    };
+  }
+  if($('example'))$('example').onchange=e=>{if(e.target.value)openGLBs([exampleFile(e.target.value)],true);};
   if($('rendererMode')){
     $('rendererMode').value=forceSoftware?'Software':'Auto';
     $('rendererMode').onchange=e=>changeRenderer(e.target.value==='Software');
@@ -256,31 +270,48 @@ function download(name,bytes,mime){
   const link=document.createElement('a');link.download=name;
   link.href=URL.createObjectURL(new Blob([bytes],{type:mime}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
 }
-async function openGLB(file){
-  if(!file)return;
+async function openGLBs(files,append=false){
+  if(!files.length)return;
   const request=++importId;
   pause();menu(false);
   try{
-    const input=await file;
-    if(request!==importId||!await openModel(input,()=>request===importId))return;
+    const inputs=await Promise.all(files);
+    if(request!==importId||!await openModels(inputs,0,append,()=>request===importId))return;
     config.studio??=opts('studio');
     config.studio.asset='Imported GLB';
     if(id==='studio')load(false);else location.hash='studio';
   }catch(e){if(request===importId)notify('Import failed · '+e.message,6000);}
 }
-$('importGLB').onchange=e=>{openGLB(e.target.files[0]);e.target.value='';};
-vp.ondragover=e=>e.preventDefault();
-vp.ondrop=e=>{e.preventDefault();openGLB(e.dataTransfer.files[0]);};
-$('importProject').onchange=async e=>{
-  const file=e.target.files[0];e.target.value='';if(!file)return;
+for(const input of [$('importGLB'),$('appendGLB')]){
+  input.onchange=()=>{openGLBs([...input.files],input.id==='appendGLB');input.value='';};
+}
+async function openProject(file){
+  if(!file)return;
+  const request=++importId;
+  pause();menu(false);
   try{
-    if(file.size>262144)throw Error('Project exceeds 256 KiB.');
-    const data=readProject(JSON.parse(await file.text()));
+    let data,assets=[],selected=null;
+    if(/\.zip$/i.test(file.name)){
+      const bundle=await unpackProject(file);
+      data=bundle.project;assets=bundle.models;selected=bundle.selected;
+    }else{
+      if(file.size>maxJSON)throw Error('Project exceeds 256 KiB.');
+      data=readProject(JSON.parse(await file.text()));
+    }
+    if(request!==importId||!await openModels(assets,selected,false,()=>request===importId))return;
     replace(data.map);
     Object.assign(config,data.config);
     for(const [key,value] of Object.entries(data.sounds))replaceSound(key,value);
     if(id===data.scene)load();else location.hash=data.scene;
-  }catch(e){notify('Import failed · '+e.message,6000);}
+  }catch(e){if(request===importId)notify('Import failed · '+e.message,6000);}
+}
+$('importProject').onchange=e=>{openProject(e.target.files[0]);e.target.value='';};
+vp.ondragover=e=>e.preventDefault();
+vp.ondrop=e=>{
+  e.preventDefault();
+  const files=[...e.dataTransfer.files];
+  if(files.length===1&&/\.(json|zip)$/i.test(files[0].name))openProject(files[0]);
+  else openGLBs(files);
 };
 $('export').onclick=()=>{
   if(!$('menu').hidden){menu(false);return;}
@@ -289,8 +320,10 @@ $('export').onclick=()=>{
   $('menu').innerHTML=(edit?'':button('glb','Export GLB','cube',view?.motion?'Original GLB':id==='studio'?'Model GLB':'Scene GLB')+
     (view?.motion?button('pose','Export current pose GLB','layers','Current pose GLB'):'')+
     button('png','Export PNG','camera','Viewport PNG'))+button('json','Export map','grid','Level-Edit JSON');
-  $('menu').insertAdjacentHTML('beforeend','<hr>'+button('projectJSON','Save project JSON','save','Save project JSON')+
-    button('openProject','Open project JSON','layers','Open project…')+'<hr>'+
+  $('menu').insertAdjacentHTML('beforeend','<hr>'+
+    button('portable','Save portable project ZIP','cube','Portable project…')+
+    button('projectJSON','Save project JSON','save','Save project JSON')+
+    button('openProject','Open project ZIP or JSON','layers','Open project…')+'<hr>'+
     '<a id="blender" download="Kite.blend">'+icon('plane')+'Blender source</a>'+
     '<a id="godot" download="3DLab-Godot.zip">'+icon('cube')+'Godot viewer ZIP</a>');
   for(const name of ['blender','godot']){
@@ -299,11 +332,19 @@ $('export').onclick=()=>{
     link.onclick=()=>menu(false);
   }
   $('openProject').onclick=()=>{menu(false);$('importProject').click();};
+  $('portable').onclick=()=>{
+    menu(false);
+    try{
+      view?.motion?.remember();
+      portablePanel(project(id,current(),config),models(),selectedModel(),
+        config.studio?.asset==='Imported GLB',download);
+    }catch(e){notify('Project needs a playable map · '+e.message);}
+  };
   $('projectJSON').onclick=()=>{
     menu(false);
     try{
       download('3DLab-project.json',JSON.stringify(project(id,current(),config),null,2),'application/json');
-      if(config.studio?.asset==='Imported GLB')notify('Keep the GLB separately and reopen it in Model studio.');
+      if(models().length)notify('JSON excludes GLBs. Choose Portable project to include them.');
     }catch(e){notify('Project needs a playable map · '+e.message);}
   };
   if(!edit){
@@ -368,7 +409,7 @@ document.addEventListener('pointerlockchange',()=>{if(fp()&&playing&&!document.p
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===screen&&playing)look(e.movementX,e.movementY);});
 window.onmouseup=e=>{suppressTrigger=false;if(e.button===0)mouseFire=false;if(e.button===2)ads=false;};
 window.onkeydown=e=>{
-  if($('guide').open||$('soundPanel').open)return;
+  if(document.querySelector('dialog[open]'))return;
   if(e.code==='Escape'){menu(false);if(playing)pause();return;}
   if(id==='editor'||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.closest('input,select,button,a')&&['Space','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.code))return;

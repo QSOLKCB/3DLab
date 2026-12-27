@@ -18,6 +18,8 @@ export function bindMotion(motion,pause,refresh){
   $('shapeRow').hidden=!shapes.length;
   clips.forEach((clip,i)=>select.add(new Option(clip.name||'Clip '+(i+1),i)));
   select.add(new Option('Turntable',-1));
+  select.value=String(motion.clip);
+  $('rate').value=String(motion.rate);
   shapes.forEach((s,i)=>shape.add(new Option(s.label,i)));
   function sync(){
     $('timelineRow').hidden=!motion.active;

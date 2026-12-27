@@ -38,7 +38,7 @@ export async function createView(gl,id,a,o){
     stage.scale.setScalar(fit);
     stage.position.copy(bounds.getCenter(vec())).multiplyScalar(-fit);
     stage.add(model);
-    if(data.info)motion=motionFor(model,data.animations,data.info);
+    if(data.info)motion=motionFor(model,data.animations,data.info,data.entry);
     const base=solid(scene,new T.CylinderGeometry(1.5,1.55,.1,64),0x273042,0,-.36,0);
     base.castShadow=false;
     const grid=new T.GridHelper(10,100,0x526379,0x374458);grid.position.y=-.305;scene.add(grid);

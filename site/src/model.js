@@ -1,10 +1,24 @@
 import * as T from 'three';
 import {clone} from '../vendor/three/utils/SkeletonUtils.js';
-import {inspectGLB,maxBytes} from './glb.js';
+import {inspectGLB} from './glb.js';
+import {checkSizes} from './portable.js';
 import {decode} from './decode.js';
 import {asset,weapon,vec,dispose,source} from './art.js';
 
-let imported;
+let library=[],imported;
+export const models=()=>library;
+export const selectedModel=()=>library.indexOf(imported);
+export function selectModel(index){
+  if(!library[index])throw Error('Missing model.');
+  imported=library[index];
+}
+export function removeModel(){
+  const index=selectedModel();
+  if(index<0)return;
+  dispose(imported.scene);
+  library.splice(index,1);
+  imported=library[Math.min(index,library.length-1)];
+}
 export const hasModel=()=>!!imported;
 export const modelName=o=>o.asset==='Imported GLB'?imported?.name:o.asset==='Kite'?'Kite':o.gun;
 export const examples={
@@ -64,16 +78,50 @@ function checkModel(scene,clips,info){
   const dim=new T.Box3().setFromObject(scene,true).getSize(vec()).length();
   if(!Number.isFinite(dim)||dim<1e-7)throw Error('Empty or unbounded mesh.');
 }
-export async function openModel(file,isCurrent){
-  if(file.size>maxBytes)throw Error('Maximum GLB size is 32 MiB.');
-  const bytes=await file.arrayBuffer(),info=inspectGLB(bytes);
-  const {scene,animations}=await decode(bytes,info);
-  if(!isCurrent()){dispose(scene);return false;}
-  try{checkModel(scene,animations,info);}
-  catch(e){dispose(scene);throw e;}
-  if(imported)dispose(imported.scene);
-  imported={scene,animations,info,bytes,name:file.name.replace(/\.glb$/i,'').slice(0,48)};
-  return true;
+function checkPose(pose,animations,scene){
+  if(pose==null)return null;
+  let count=0;
+  scene.traverse(n=>{count+=n.morphTargetInfluences?.length||0;});
+  const {clip,time,rate,weights}=pose;
+  if(!Number.isInteger(clip)||clip< -1||clip>=animations.length||
+     !Number.isFinite(time)||time<0||time>(animations[clip]?.duration??0)||
+     ![.25,.5,1,2].includes(rate)||!Array.isArray(weights)||weights.length!==count||
+     !weights.every(Number.isFinite))throw Error('Invalid saved model pose.');
+  return {clip,time,rate,weights};
+}
+
+// Validate and decode the entire selection before committing any changes.
+// A later import or a scene switch can cancel work in progress.
+export async function openModels(inputs,selected,append,isCurrent){
+  const previous=append?library:[];
+  checkSizes([...previous.map(m=>m.bytes.byteLength),...inputs.map(m=>m.size??m.bytes.byteLength)]);
+  const pending=[];
+  let triangles=previous.reduce((n,m)=>n+m.info.triangles,0);
+  try{
+    for(const input of inputs){
+      if(!isCurrent())return false;
+      const file=input instanceof File;
+      const bytes=file?await input.arrayBuffer():input.bytes;
+      const name=file?input.name.replace(/\.glb$/i,'').replace(/[\\/\x00-\x1f\x7f]/g,'_').trim().slice(0,128)||'Model':input.name;
+      const info=file?inspectGLB(bytes):input.info;
+      triangles+=info.triangles;
+      if(triangles>1500000)throw Error('Combined models exceed 1,500,000 triangles.');
+      const {scene,animations}=await decode(bytes,info);
+      const item={name,bytes,scene,animations,info};
+      pending.push(item);
+      checkModel(scene,animations,info);
+      item.pose=checkPose(file?null:input.pose,animations,scene);
+      item.dimensions=new T.Box3().setFromObject(scene,true).getSize(vec()).toArray();
+    }
+    if(!isCurrent())return false;
+    if(!append)for(const old of library)dispose(old.scene);
+    library=[...previous,...pending];
+    imported=pending[selected];
+    pending.length=0;
+    return true;
+  }finally{
+    for(const item of pending)dispose(item.scene);
+  }
 }
 export async function studioModel(o){
   if(o.asset==='Kite')return {model:await asset('kite.glb')};
@@ -89,5 +137,5 @@ export async function studioModel(o){
     for(const [key,value] of Object.entries(n.material))if(value?.isTexture)n.material[key]=value.clone();
   });
   model.updateMatrixWorld(true);
-  return {model,info,animations,bytes};
+  return {model,info,animations,bytes,entry:imported};
 }

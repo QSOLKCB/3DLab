@@ -1,7 +1,7 @@
 import * as T from 'three';
 
 // One mixer per display copy. The original model and clips stay untouched.
-export function motionFor(model,clips,info){
+export function motionFor(model,clips,info,entry){
   const mixer=new T.AnimationMixer(model),shapes=[];
   model.traverse(mesh=>{
     if(!mesh.morphTargetInfluences)return;
@@ -12,9 +12,10 @@ export function motionFor(model,clips,info){
     });
   });
   let action;
-  const motion={info,clips,shapes,rate:1,time:0,duration:0,
+  const motion={info,clips,shapes,clip:-1,rate:1,time:0,duration:0,
     get active(){return !!action;},
     select(index){
+      motion.clip=index;
       mixer.stopAllAction();
       for(const s of shapes)s.mesh.morphTargetInfluences[s.i]=s.initial;
       action=undefined;motion.time=motion.duration=0;
@@ -33,9 +34,20 @@ export function motionFor(model,clips,info){
     tick(dt){
       if(motion.duration)motion.seek((motion.time+dt*motion.rate)%motion.duration);
     },
-    dispose(){mixer.stopAllAction();mixer.uncacheRoot(model);}
+    remember(){
+      if(!clips.length&&!shapes.length)return;
+      entry.pose={clip:motion.clip,time:motion.time,rate:motion.rate,
+        weights:shapes.map(s=>s.mesh.morphTargetInfluences[s.i])};
+    },
+    dispose(){motion.remember();mixer.stopAllAction();mixer.uncacheRoot(model);}
   };
-  if(clips.length)motion.select(0);
+  const pose=entry.pose;
+  if(pose){
+    motion.select(pose.clip);
+    motion.rate=pose.rate;
+    motion.seek(pose.time);
+    shapes.forEach((s,i)=>s.mesh.morphTargetInfluences[s.i]=pose.weights[i]);
+  }else if(clips.length)motion.select(0);
   return motion;
 }
 
