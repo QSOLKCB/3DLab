@@ -21,3 +21,8 @@ QwakeTF      Flag run timer with local storage prefix changed.
 
 Three.js r169 and addons are MIT licensed. See vendor/three/LICENSE.
 Space Grotesk is distributed under SIL OFL 1.1. See vendor/Space-OFL.txt.
+
+Google Draco glTF decoder from Three.js r169, Apache License 2.0.
+The wrapper and binary are embedded into vendor/draco.js for offline use.
+Meshoptimizer decoder copyright (c) 2016-2022 Arseny Kapoulkine.
+See vendor/Meshopt-LICENSE.txt for the MIT licence.

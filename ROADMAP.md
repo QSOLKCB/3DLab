@@ -11,11 +11,18 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - Model studio opens self-contained static GLBs, reports dimensions and exports at source scale. Scene GLBs, viewport PNGs, Level-Edit JSON and project JSON are available from Export.
 - The Blender generator saves an editable Kite and a joined game model. Both browser editions include the Blender source and a self-contained Godot viewer ZIP.
 
+## 3DL-001B · Model exchange · implemented
+
+- [Five examples](README.md#3dl-001b--model-exchange) cover two animation clips, a weighted two-joint skin, a morph target, Draco and Meshopt. The lab runs them through the local GLB importer.
+- Play, pause, select a clip, scrub time, change speed or set a morph weight. WebGL 2 and the software renderer both show the deformation.
+- Export the unchanged original or bake an uncompressed static pose. The Godot viewer plays embedded clips in uncompressed models and accepts baked poses from both compressed examples.
+- [Browser checks](tests/models.py) monitor requests with networking disabled, verify the five originals byte for byte and re-import each pose. [Bun tests](tests/exchange.test.js) cover invalid rigs, tracks, shapes, compressed ranges and external references.
+
 ### Remaining work and verification
 
 | Area | Current boundary | Next check |
 | --- | --- | --- |
-| Model exchange | One uncompressed static GLB scene up to 32 MiB and 750,000 triangles. | Add fixtures for animated, skinned, morphed and compressed models before enabling those formats. Keep local imports free of external requests. |
+| Model exchange | One embedded GLB scene up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | JSON saves settings, applied effects and a validated map. Imported GLBs stay separate. | Package optional GLBs with a project and verify that a clean offline session opens with identical dimensions and materials. |
 | Software rendering | Flat shading and vertex colours, with reduced play resolution. Texture sampling and dynamic shadows require WebGL. | Compare textured reference frames and measure frame times before adding software textures and shadows. |
 | Device coverage | Chromium browser tests use SwiftShader or Canvas 2D. Godot model imports run headlessly. | Check physical GPUs, mobile touch controls, audible output on hardware and interactive Godot drag-and-drop on desktop. |

@@ -1,7 +1,7 @@
 import {icon} from './icons.js';
 import {tiles,bindEditor} from './editor.js';
 import {paints,coats} from './art.js';
-import {hasModel} from './model.js';
+import {hasModel,examples} from './model.js';
 import {limits} from './project.js';
 export function inspector(id,o,change){
   const el=document.getElementById('settings');
@@ -39,7 +39,20 @@ export function inspector(id,o,change){
     first=section('cube','Model',select('asset','Source',['Loadout','Kite',...(hasModel()?['Imported GLB']:[])])+
       (o.asset==='Loadout'?gun+palette('coat','Finish',coats)+(o.gun==='Swift S6'?select('sight','Sight',['Blade','Arch'])+select('stock','Stock',['Loop','Fin']):'')+
       link('range','Test in Sector 09'):'')+
-      '<button class="wide" id="openGLB">Open GLB…</button><p id="dimensions" aria-live="polite"></p>');
+      '<button class="wide" id="openGLB">Open GLB…</button>'+
+      row('Example','<select id="example"><option value="">Try a model…</option>'+
+        Object.entries(examples).map(([key,text])=>'<option value="'+key+'">'+text+'</option>').join('')+'</select>')+
+      '<p id="dimensions" aria-live="polite"></p><p id="modelInfo"></p>')+
+      section('play','Motion',
+        '<div id="clipRow">'+row('Clip','<select id="clip"></select>')+
+        '<div id="timelineRow"><label class="slider"><span class="field">Time<output id="clipTime"></output></span>'+
+        '<input id="timeline" aria-label="Clip time" type="range" min="0" max="1000"></label>'+
+        row('Speed','<select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option>'+
+        '<option value="1" selected>1×</option><option value="2">2×</option></select>')+'</div></div>'+
+        '<div id="shapeRow">'+row('Shape','<select id="shape"></select>')+
+        '<label class="slider"><span class="field">Weight<output id="weightValue"></output></span>'+
+        '<input id="weight" aria-label="Morph weight" type="range" min="0" max="100"></label></div>')
+        .replace('<details open>','<details open id="motion" hidden>');
   }else if(id==='editor'){
     el.innerHTML=section('grid','Tile palette','<div class="brushes">'+Object.entries(tiles).map(([t,[name,col]])=>
       '<button data-tile="'+t+'"><span style="--sw:'+col+'">'+t+'</span>'+name+'</button>').join('')+'</div>')+

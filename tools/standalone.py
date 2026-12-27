@@ -35,7 +35,7 @@ def build():
     page = re.sub(r'<script type="importmap">.*?</script>', '<script type="importmap">'+json.dumps({'imports':imports})+'</script>',page)
     page = page.replace('<script type="module" src="./src/app.js"></script>',
         '<script>window.media='+json.dumps(media)+'</script><script type="module">import "lab/src/app.js"</script>')
-    licences = ['LICENSE.txt','NOTICE.txt','vendor/three/LICENSE','vendor/Space-OFL.txt','vendor/Demolab-NOTICE.txt']
+    licences = ['LICENSE.txt','NOTICE.txt','vendor/three/LICENSE','vendor/Space-OFL.txt','vendor/Demolab-NOTICE.txt','vendor/Meshopt-LICENSE.txt']
     notes = '\n\n'.join((SITE/f).read_text() for f in licences)
     page = page.replace('</dialog>\n<noscript>','<details><summary>Licences and credits</summary><pre style="white-space:pre-wrap">'+escape(notes)+'</pre></details></dialog>\n<noscript>')
     out = ROOT/'build'/'3DLab.html'

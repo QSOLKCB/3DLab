@@ -83,3 +83,28 @@ Three.js 0.169.0 uses the [MIT licence](../site/vendor/three/LICENSE). The GLTFE
 Space Grotesk Latin variable font from @fontsource-variable/space-grotesk 5.2.5, [SIL OFL 1.1](../site/vendor/Space-OFL.txt).
 
 The four scene thumbnails are captured from the WebGL renderer. [SHA-256 manifest](SHA256SUMS) covers all distributed media and vendored files.
+
+## Model exchange · 3DL-001B
+
+The rotor, articulated coupling and bellows are original QSOL-IMC geometry. The [fixture generator](../tools/fixtures.js) builds five GLBs. All five are committed. No encoder installation is required to run the site or its tests.
+
+The [three 0.169.0 archive](https://registry.npmjs.org/three/-/three-0.169.0.tgz) supplies the unmodified DRACOLoader, SkeletonUtils and meshopt_decoder.module.js under `package/examples/jsm/`. Its `libs/draco/gltf/` directory supplies Google's Apache-2.0 Draco wrapper and WASM. [tools/draco.py](../tools/draco.py) embeds both as a local ES module. The browser feeds them directly to the loader's blob worker. The Meshopt decoder includes its own WASM and [MIT licence](../site/vendor/Meshopt-LICENSE.txt).
+
+The optional build inputs are the Draco encoder and decoder scripts from that same archive and the encoder from [meshoptimizer 0.18.1](https://registry.npmjs.org/meshoptimizer/-/meshoptimizer-0.18.1.tgz). Input archive SHA-256 values are pinned below.
+
+| Archive | SHA-256 |
+| --- | --- |
+| three-0.169.0.tgz | `c86d0937570fb425d981e156ddf919c43dbc45d4e91fd7c8dd0de56723b3ec71` |
+| meshoptimizer-0.18.1.tgz | `be2b0e7882ae1e8e1639a1c8a18af0ae4e730b32f120ede5445942fe36cc0f2a` |
+
+To regenerate offline, unpack each archive with its `package/` prefix removed into `build/three/` and `build/meshoptimizer/`. Run from the repository root.
+
+```sh
+uv run --offline --no-project python tools/draco.py build/three/examples/jsm/libs/draco/gltf
+bun tools/fixtures.js build/three/examples/jsm/libs/draco/gltf/draco_encoder.js build/meshoptimizer/meshopt_encoder.module.js
+uv run --offline --no-project python tools/viewer.py
+uv run --offline --no-project python tools/standalone.py
+sha256sum -c docs/SHA256SUMS
+```
+
+The fixture generator decodes its own Draco data to count merged vertices. The browser compares declared counts with decoded counts before replacing a model. GLB validation and pose checks are complementary. For example, the compressed rotor must still produce 2,776 triangles and a 2.976 m diameter after decoding.

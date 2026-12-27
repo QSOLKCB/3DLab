@@ -131,6 +131,7 @@ export function dispose(root){
       for(const prop of Object.values(n.material))if(prop?.isTexture)prop.dispose();
       n.material.dispose();
     }
+    n.skeleton?.dispose();
     n.shadow?.dispose();
   });
 }

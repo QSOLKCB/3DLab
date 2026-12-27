@@ -76,7 +76,7 @@ export class Software {
     this.ambient=scene.children.find(n=>n.isHemisphereLight).intensity*.265;
     const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     scene.traverseVisible(n=>{
-      if(!n.isMesh||n.material.isShaderMaterial||!frustum.intersectsObject(n))return;
+      if(!n.isMesh||n.material.isShaderMaterial||(n.frustumCulled&&!frustum.intersectsObject(n)))return;
       this.mesh(n,camera);
     });
     this.ctx.putImageData(image,0,0);
@@ -91,8 +91,10 @@ export class Software {
     const sun=this.light.clone().transformDirection(camera.matrixWorldInverse);
     const fog=this.fog.color,density=this.fog.density;
     this.info.render.calls++;
+    const deformed=mesh.isSkinnedMesh||mesh.morphTargetInfluences?new T.Vector3():null;
     for(let i=0;i<p.length;i+=3){
-      const x=p[i],y=p[i+1],z=p[i+2];
+      if(deformed)mesh.getVertexPosition(i/3,deformed);
+      const x=deformed?deformed.x:p[i],y=deformed?deformed.y:p[i+1],z=deformed?deformed.z:p[i+2];
       v[i]=mv[0]*x+mv[4]*y+mv[8]*z+mv[12];
       v[i+1]=mv[1]*x+mv[5]*y+mv[9]*z+mv[13];
       v[i+2]=-(mv[2]*x+mv[6]*y+mv[10]*z+mv[14]);

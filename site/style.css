@@ -164,3 +164,8 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 @media(min-width:851px){
   aside{max-height:max(655px,calc(100svh - 71px - 2 * var(--gap)));overflow-y:auto;scrollbar-width:thin;scrollbar-color:#42454c transparent}
 }
+#modelInfo:empty{display:none}
+#settings #modelInfo{margin-top:4px;color:#ffc29e}
+#motion select,#example{max-width:71%;text-overflow:ellipsis}
+#timelineRow,#clipRow:not([hidden])+#shapeRow{margin-top:16px}
+#clipTime{white-space:nowrap}

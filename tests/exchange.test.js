@@ -52,22 +52,62 @@ test('shipped models are self-contained static triangles',async()=>{
   }
 });
 
-test('reject external references, animations, broken scene graphs and excessive mesh counts before parsing',async()=>{
+test('reject external references, malformed clips, broken scene graphs and excessive mesh counts before parsing',async()=>{
   const bytes=await Bun.file('site/media/kite.glb').arrayBuffer();
-  const end=20+new DataView(bytes).getUint32(12,true);
-  const manifest=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
   for(const edit of [
     d=>d.images=[{uri:'texture.png'}],d=>d.buffers[0].uri='external.bin',
     d=>d.animations=[{}],d=>d.nodes[0].children=[0],d=>d.accessors[0].count=3000001,
     d=>d.meshes[0].primitives[0].mode=1
   ]){
-    const d=structuredClone(manifest);edit(d);
-    const json=new TextEncoder().encode(JSON.stringify(d));
-    const size=Math.ceil(json.length/4)*4;
-    const data=new Uint8Array(bytes.byteLength-end+20+size).fill(32);
-    data.set(new Uint8Array(bytes,0,20));data.set(json,20);data.set(new Uint8Array(bytes,end),20+size);
-    const v=new DataView(data.buffer);
-    v.setUint32(8,data.length,true);v.setUint32(12,size,true);
-    expect(()=>inspectGLB(data.buffer)).toThrow();
+    expect(()=>inspectGLB(rewrite(bytes,edit))).toThrow();
+  }
+});
+
+const fixture=name=>Bun.file('site/media/'+name+'.glb').arrayBuffer();
+function rewrite(bytes,edit){
+  const end=20+new DataView(bytes).getUint32(12,true);
+  const doc=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
+  edit(doc);
+  const json=new TextEncoder().encode(JSON.stringify(doc)),size=Math.ceil(json.length/4)*4;
+  const packed=new Uint8Array(bytes.byteLength-end+20+size).fill(32);
+  packed.set(new Uint8Array(bytes,0,20));packed.set(json,20);packed.set(new Uint8Array(bytes,end),20+size);
+  const v=new DataView(packed.buffer);
+  v.setUint32(8,packed.length,true);v.setUint32(12,size,true);
+  return packed.buffer;
+}
+
+test('models exercise real clips, skin, morph, Draco and Meshopt paths',async()=>{
+  for(const [name,triangles,clips,skins,morphs] of [
+    ['animation',2776,2,0,0],['skin',6432,1,1,0],['morph',6432,1,0,1],
+    ['draco',2776,0,0,0],['meshopt',2776,0,0,0]
+  ]){
+    const data=await fixture(name);
+    expect(inspectGLB(data)).toMatchObject({triangles,clips,skins,morphs,draco:name==='draco',meshopt:name==='meshopt'});
+    for(const uri of ['https://example.invalid/model.bin','file:///model.bin','../texture.png','data:,x']){
+      expect(()=>inspectGLB(rewrite(data,d=>d.buffers[0].uri=uri))).toThrow('Only embedded');
+      expect(()=>inspectGLB(rewrite(data,d=>d.images=[{uri}]))).toThrow('Only embedded');
+    }
+  }
+});
+
+test('reject malformed bindings, missing joints, mismatched shape data and unsafe compressed ranges',async()=>{
+  const mutations=[
+    ['animation',d=>d.animations[0].channels[0].target.node=999],
+    ['animation',d=>d.animations[0].samplers[0].input=0],
+    ['animation',d=>d.animations[0].samplers[0].interpolation='invalid'],
+    ['skin',d=>d.skins[0].joints[0]=999],
+    ['skin',d=>d.skins[0].inverseBindMatrices=0],
+    ['skin',d=>delete d.meshes[0].primitives[0].attributes.JOINTS_0],
+    ['morph',d=>d.meshes[0].primitives[0].targets[0].POSITION=3],
+    ['morph',d=>d.animations[0].channels[0].target.path='translation'],
+    ['draco',d=>d.meshes[0].primitives[0].extensions.KHR_draco_mesh_compression.bufferView=999],
+    ['meshopt',d=>d.bufferViews[0].extensions.EXT_meshopt_compression.count=1e9],
+    ['meshopt',d=>d.bufferViews[0].extensions.EXT_meshopt_compression.byteOffset=1e9],
+    ['meshopt',d=>d.bufferViews[0].extensions.EXT_meshopt_compression.buffer=1],
+    ['meshopt',d=>d.buffers[1].uri='remote.bin']
+  ];
+  for(const [name,mutate] of mutations){
+    const data=await fixture(name);
+    expect(()=>inspectGLB(rewrite(data,mutate))).toThrow();
   }
 });

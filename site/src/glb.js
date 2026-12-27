@@ -1,8 +1,16 @@
-// The browser accepts static, self-contained glTF 2.0 binary models.
-// Inspect the manifest before passing any local data to GLTFLoader.
+// Preflight is intentionally independent of Three.js. Never hand a URI or an
+// unbounded decompression request from an imported file to the browser loader.
 export const maxBytes=32*1024*1024;
+const DRACO='KHR_draco_mesh_compression',MESHOPT='EXT_meshopt_compression';
+const supported=new Set([DRACO,MESHOPT,'KHR_mesh_quantization','KHR_materials_unlit',
+  'KHR_materials_emissive_strength','KHR_texture_transform']);
+const uint=n=>Number.isSafeInteger(n)&&n>=0;
+const positive=n=>uint(n)&&n>0;
+const at=(list,i)=>uint(i)?list?.[i]:undefined;
+const fits=(start,size,n)=>uint(start)&&positive(size)&&start+size<=n;
 function check(ok,reason){if(!ok)throw Error(reason);}
-export function inspectGLB(bytes){
+
+function manifest(bytes){
   check(bytes instanceof ArrayBuffer&&bytes.byteLength>=28&&bytes.byteLength<=maxBytes,'Choose a GLB up to 32 MiB.');
   const v=new DataView(bytes),u32=i=>v.getUint32(i,true);
   check(u32(0)===0x46546c67&&u32(4)===2&&u32(8)===bytes.byteLength,'Expected a complete GLB 2.0 file.');
@@ -12,55 +20,162 @@ export function inspectGLB(bytes){
   const doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(bytes,20,end-20)),(k,val)=>{
     check(k!=='uri'&&k!=='url','Only embedded GLB data is allowed. Pack textures into the file.');
     check(!['__proto__','constructor','prototype'].includes(k),'Invalid metadata key.');
+    if(k==='extensions')check(Object.keys(val).every(name=>supported.has(name)),'Unsupported GLB extension.');
+    if(typeof val==='number')check(Number.isFinite(val),'Invalid GLB number.');
     return val;
   });
   const length=doc.buffers?.[0]?.byteLength;
-  check(doc.asset?.version==='2.0'&&doc.buffers?.length===1&&Number.isInteger(length)&&
-    length>0&&length<=u32(end)&&length>=u32(end)-3,'Invalid GLB buffer.');
-  check(Array.isArray(doc.bufferViews)&&doc.bufferViews.length<=16384,'Invalid GLB buffer views.');
-  for(const part of doc.bufferViews){
-    const start=part.byteOffset??0;
-    check(part.buffer===0&&Number.isInteger(start)&&start>=0&&Number.isInteger(part.byteLength)&&
-      part.byteLength>0&&start+part.byteLength<=length,'Invalid GLB buffer range.');
+  check(doc.asset?.version==='2.0'&&positive(length)&&length<=u32(end)&&length>=u32(end)-3,'Invalid GLB buffer.');
+  check([...(doc.extensionsRequired||[]),...(doc.extensionsUsed||[])].every(e=>supported.has(e)),'Unsupported GLB extension.');
+  return doc;
+}
+
+function buffers(doc){
+  const list=doc.buffers,views=doc.bufferViews,uses=doc.extensionsUsed||[];
+  // Meshopt may reserve a virtual, URI-free second buffer for decoded data.
+  check(list.length===1||(list.length===2&&uses.includes(MESHOPT)&&doc.extensionsRequired?.includes(MESHOPT)&&
+    positive(list[1].byteLength)&&list[1].byteLength<=maxBytes*4),'Invalid GLB fallback buffer.');
+  check(Array.isArray(views)&&views.length<=16384,'Invalid GLB buffer views.');
+  let expanded=0;
+  for(const part of views){
+    const m=part.extensions?.[MESHOPT];
+    check((part.buffer===0||part.buffer===1&&m)&&fits(part.byteOffset??0,part.byteLength,list[part.buffer]?.byteLength),
+      'Invalid GLB buffer range.');
+    if(!m)continue;
+    check(uses.includes(MESHOPT)&&m.buffer===0&&fits(m.byteOffset??0,m.byteLength,list[0].byteLength),
+      'Meshopt requires embedded compressed data.');
+    const {mode,count,byteStride:stride,filter='NONE'}=m;
+    check(positive(count)&&positive(stride)&&count*stride===part.byteLength&&
+      [undefined,stride].includes(part.byteStride),'Invalid Meshopt layout.');
+    if(mode==='ATTRIBUTES'){
+      check(stride<=256&&stride%4===0&&
+        (filter==='NONE'||filter==='OCTAHEDRAL'&&[4,8].includes(stride)||
+        filter==='QUATERNION'&&stride===8||filter==='EXPONENTIAL'),'Invalid Meshopt attribute filter.');
+    }else check((mode==='INDICES'||mode==='TRIANGLES'&&count%3===0)&&[2,4].includes(stride)&&filter==='NONE',
+      'Invalid Meshopt index data.');
+    expanded+=part.byteLength;
+    check(expanded<=maxBytes*4,'Meshopt output exceeds 128 MiB.');
   }
-  check(!doc.animations?.length&&!doc.skins?.length,'Use a static mesh without animation or skinning.');
-  const allowed=['KHR_materials_unlit','KHR_materials_emissive_strength','KHR_texture_transform'];
-  check([...(doc.extensionsRequired||[]),...(doc.extensionsUsed||[])].every(e=>allowed.includes(e)),'Export uncompressed GLB with standard materials.');
-  check(doc.nodes?.length<=4096&&doc.meshes?.length<=4096&&doc.accessors?.length<=16384,'Invalid or oversized mesh list.');
+}
+
+function accessors(doc){
+  const data=doc.accessors,views=doc.bufferViews;
+  const widths={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4};
+  const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+  const implicit=new Set();
   let total=0;
-  for(const a of doc.accessors){
-    check(!a.sparse&&Number.isSafeInteger(a.count)&&a.count>0&&a.count<=3000000,'Invalid or unsupported accessor.');
-    check(Number.isInteger(a.bufferView)&&doc.bufferViews?.[a.bufferView],'Missing embedded geometry.');
+  for(const [i,a] of data.entries()){
+    check(positive(a.count)&&a.count<=3000000,'Invalid or unsupported accessor.');
+    const width=widths[a.componentType],size=components[a.type]*width;
+    check(positive(size),'Unsupported GLB data type.');
     total+=a.count;
     check(total<=7500000,'Too many geometry attributes.');
+    if(a.bufferView!==undefined){
+      const view=at(views,a.bufferView),stride=view?.byteStride??size;
+      check(view&&uint(stride)&&stride>=size&&stride<=252&&stride%width===0&&
+        fits(a.byteOffset??0,(a.count-1)*stride+size,view.byteLength),'Invalid accessor range.');
+    }else if(!a.sparse)implicit.add(i);
+    if(a.sparse){
+      const {count,indices,values}=a.sparse;
+      check(positive(count)&&count<=a.count&&[5121,5123,5125].includes(indices.componentType)&&
+        fits(indices.byteOffset??0,count*widths[indices.componentType],at(views,indices.bufferView)?.byteLength)&&
+        fits(values.byteOffset??0,count*size,at(views,values.bufferView)?.byteLength),'Invalid sparse accessor.');
+    }
   }
-  let triangles=0,vertices=0;
-  const seen=new Set();
+  return implicit;
+}
+
+function animations(doc,seen){
+  const clips=doc.animations||[];
+  check(Array.isArray(clips)&&clips.length<=128,'Too many animation clips.');
+  let channels=0;
+  for(const clip of clips){
+    check(clip.channels?.length&&clip.samplers?.length,'Empty animation clip.');
+    const bindings=new Set();
+    for(const {sampler,target} of clip.channels){
+      check(++channels<=8192&&seen.has(target.node),'Invalid animation target.');
+      const node=doc.nodes[target.node],s=at(clip.samplers,sampler);
+      const input=at(doc.accessors,s?.input),output=at(doc.accessors,s?.output),path=target.path;
+      const signature=target.node+'.'+path;
+      check(!bindings.has(signature)&&['rotation','translation','scale','weights'].includes(path),'Invalid animation channel.');
+      bindings.add(signature);
+      const type=path==='rotation'?'VEC4':path==='weights'?'SCALAR':'VEC3';
+      const arity=path==='weights'?doc.meshes[node.mesh]?.primitives[0].targets?.length:1;
+      const mode=s?.interpolation??'LINEAR';
+      check(['LINEAR','STEP','CUBICSPLINE'].includes(mode)&&input?.type==='SCALAR'&&input.componentType===5126&&
+        output?.type===type&&output.count===input.count*arity*(mode==='CUBICSPLINE'?3:1),'Invalid animation sampler.');
+    }
+  }
+  return clips.length;
+}
+
+export function inspectGLB(bytes){
+  const doc=manifest(bytes),uses=doc.extensionsUsed||[];
+  buffers(doc);
+  check(doc.nodes?.length<=4096&&doc.meshes?.length<=4096&&doc.accessors?.length<=16384,'Invalid or oversized mesh list.');
+  const implicit=accessors(doc),data=doc.accessors;
+  const seen=new Set(),skins=doc.skins||[];
+  let triangles=0,vertices=0,morphs=0;
+  function primitive(p,n){
+    check((p.mode??4)===4,'Use triangle meshes.');
+    const pos=at(data,p.attributes.POSITION),index=at(data,p.indices);
+    check(pos?.type==='VEC3'&&(pos.componentType===5126||uses.includes('KHR_mesh_quantization')&&
+      [5120,5121,5122,5123].includes(pos.componentType)),'Invalid vertex positions.');
+    check(p.indices===undefined||(index?.type==='SCALAR'&&[5121,5123,5125].includes(index.componentType)),'Invalid triangle indices.');
+    const count=index?.count??pos.count;
+    vertices+=pos.count;triangles+=count/3;
+    check(vertices<=3000000&&count%3===0&&triangles<=750000,'Use complete triangles, up to 750,000.');
+    for(const id of Object.values(p.attributes))check(at(data,id)?.count===pos.count,'Inconsistent vertex attributes.');
+    const d=p.extensions?.[DRACO];
+    if(d){
+      check(uses.includes(DRACO)&&at(doc.bufferViews,d.bufferView)&&uint(d.attributes?.POSITION),'Invalid Draco mesh.');
+      for(const [key,value] of Object.entries(d.attributes)){
+        check(uint(value)&&at(data,p.attributes[key]),'Invalid Draco attribute.');
+        implicit.delete(p.attributes[key]);
+      }
+      implicit.delete(p.indices);
+    }
+    if(n.skin!==undefined){
+      check(at(skins,n.skin)&&at(data,p.attributes.JOINTS_0)?.type==='VEC4'&&
+        at(data,p.attributes.WEIGHTS_0)?.type==='VEC4'&&p.attributes.JOINTS_1===undefined,'Use four joint weights per vertex.');
+    }
+    const targets=p.targets||[];
+    check(targets.length<=32,'Use at most 32 morph targets per mesh.');
+    for(const t of targets){
+      check(t.POSITION!==undefined||t.NORMAL!==undefined,'Use position or normal morph targets.');
+      for(const [key,id] of Object.entries(t)){
+        const a=at(data,id);
+        check(['POSITION','NORMAL'].includes(key)&&a?.type==='VEC3'&&a.count===pos.count,'Invalid or unsupported morph target.');
+      }
+    }
+    morphs+=targets.length;
+    check(morphs<=512,'Too many morph targets.');
+  }
   function visit(i,depth){
-    check(Number.isInteger(i)&&doc.nodes[i]&&!seen.has(i)&&depth<80,'Invalid or deeply nested scene.');
+    check(at(doc.nodes,i)&&!seen.has(i)&&depth<80,'Invalid or deeply nested scene.');
     seen.add(i);
     const n=doc.nodes[i];
-    check(n.camera===undefined&&n.skin===undefined,'Export the mesh without cameras or rigs.');
-    if(n.mesh!==undefined)for(const p of doc.meshes[n.mesh].primitives){
-      check((p.mode??4)===4&&!p.targets,'Use static triangle meshes.');
-      const pos=doc.accessors[p.attributes.POSITION];
-      check(pos?.type==='VEC3'&&pos.componentType===5126,'Expected floating-point vertex positions.');
-      const index=doc.accessors[p.indices];
-      check(p.indices===undefined||(index?.type==='SCALAR'&&[5121,5123,5125].includes(index.componentType)),'Invalid triangle indices.');
-      const count=p.indices===undefined?pos.count:index.count;
-      vertices+=pos.count;
-      check(vertices<=3000000,'Too many model vertices.');
-      check(count%3===0,'Incomplete triangle.');
-      triangles+=count/3;
-      check(triangles<=750000,'Choose a model up to 750,000 triangles.');
+    check(n.camera===undefined,'Export without cameras.');
+    if(n.mesh!==undefined){
+      const parts=at(doc.meshes,n.mesh)?.primitives;
+      check(parts?.length,'Missing mesh primitives.');
+      for(const p of parts)primitive(p,n);
     }
     for(const c of n.children||[])visit(c,depth+1);
   }
   check(doc.scenes?.length===1&&(doc.scene??0)===0,'Export a single GLB scene.');
   for(const i of doc.scenes[0].nodes||[])visit(i,0);
-  check(triangles>0,'The file contains no triangles.');
-  for(const image of doc.images||[]){
-    check(Number.isInteger(image.bufferView)&&doc.bufferViews[image.bufferView]&&['image/png','image/jpeg'].includes(image.mimeType),'Use embedded PNG or JPEG images.');
+  check(triangles>0&&implicit.size===0,'Missing embedded geometry.');
+  for(const skin of skins){
+    const joints=skin.joints,inv=at(data,skin.inverseBindMatrices);
+    check(joints?.length&&joints.length<=256&&new Set(joints).size===joints.length&&
+      joints.every(i=>seen.has(i))&&(skin.skeleton===undefined||seen.has(skin.skeleton))&&
+      (skin.inverseBindMatrices===undefined||inv?.type==='MAT4'&&inv.componentType===5126&&inv.count===joints.length),
+      'Invalid skeleton or inverse bind matrices.');
   }
-  return {triangles};
+  for(const image of doc.images||[]){
+    check(at(doc.bufferViews,image.bufferView)&&['image/png','image/jpeg'].includes(image.mimeType),'Use embedded PNG or JPEG images.');
+  }
+  return {triangles,vertices,clips:animations(doc,seen),skins:skins.length,morphs,
+    draco:uses.includes(DRACO),meshopt:uses.includes(MESHOPT)};
 }

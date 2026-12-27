@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {studioModel} from './model.js';
+import {motionFor,freezePose} from './motion.js';
 import {Software} from './software.js';
 import {GLTFExporter} from '../vendor/three/exporters/GLTFExporter.js';
 import {car,asset,dispose,solid,group,vec} from './art.js';
@@ -23,18 +24,21 @@ export async function createView(gl,id,a,o){
   const studio=id==='studio',fp=id==='range'||id==='flag';
   const light=illuminate(scene,o,id==='range'||studio);
   let model,vehicle,update,markers,zoom=1,angle=0,elevation=0,mode=0;
-  let dimensions,wideModel;
+  let dimensions,wideModel,motion,original,studioAngle;
   if(studio){
-    model=await studioModel(o);
+    const data=await studioModel(o);
+    model=data.model;original=data.bytes;
     const bounds=new T.Box3().setFromObject(model,true),size=bounds.getSize(vec());
     wideModel=size.x>size.z&&size.y<.4*size.x;
+    studioAngle=wideModel?.62:size.z<.5*size.x?-.48:1.08;
     dimensions=size.toArray().map(n=>Number(n.toPrecision(4))).join(' × ')+' m';
     // Normalisation belongs to the turntable, never to the exported model.
     const stage=group(root,'Display only');
-    const fit=Math.min(.68/size.length(),.565/size.y);
+    const fit=Math.min(.68/size.length(),.50/size.y);
     stage.scale.setScalar(fit);
     stage.position.copy(bounds.getCenter(vec())).multiplyScalar(-fit);
     stage.add(model);
+    if(data.info)motion=motionFor(model,data.animations,data.info);
     const base=solid(scene,new T.CylinderGeometry(1.5,1.55,.1,64),0x273042,0,-.36,0);
     base.castShadow=false;
     const grid=new T.GridHelper(10,100,0x526379,0x374458);grid.position.y=-.305;scene.add(grid);
@@ -99,7 +103,7 @@ export async function createView(gl,id,a,o){
       cam.lookAt(x,y+1,z-4);
     }else if(studio){
       const distance=(wideModel?.91:1.19)*narrow;
-      orbit(focus,distance,wideModel?.46:.17,mode===1?0:mode===2?Math.PI/2:wideModel?.62:1.08);
+      orbit(focus,distance,wideModel?.46:.17,mode===1?0:mode===2?Math.PI/2:studioAngle);
       cam.lookAt(focus);
     }else{
       cam.position.set(state.x,state.y+1.7,state.z);
@@ -112,9 +116,19 @@ export async function createView(gl,id,a,o){
     cam.updateProjectionMatrix();
     gl.render(scene,cam);
   }
-  return {render,effects,dimensions,dispose:()=>dispose(scene),
+  return {render,effects,dimensions,motion,
+    dispose(){motion?.dispose();dispose(scene);},
     cycle(){mode=(mode+1)%(id==='sky'?2:3);angle=0;elevation=0;zoom=1;},
     drag(x,y){angle-=x*.006;elevation=T.MathUtils.clamp(elevation+y*.006,-.16,1.14);},
     zoom(delta){zoom=T.MathUtils.clamp(zoom+delta*.001,.65,1.65);},
-    export:()=>new GLTFExporter().parseAsync(studio?model:root,{binary:true,onlyVisible:true,trs:false})};
+    async export(pose=false){
+      if(original&&!pose)return original;
+      const snapshot=pose?freezePose(model):null;
+      try{
+        return await new GLTFExporter().parseAsync(snapshot||(studio?model:root),{binary:true,onlyVisible:true,trs:false});
+      }finally{
+        snapshot?.traverse(n=>n.geometry?.dispose());
+      }
+    }
+  };
 }

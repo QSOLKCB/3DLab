@@ -9,7 +9,8 @@ import {runTime} from '../vendor/flag-run.js';
 import {clamp} from '../vendor/modules/math/index.js';
 import {cue,unlock,mix,engine,replaceSound} from './audio.js';
 
-import {modelName,openModel} from './model.js';
+import {bindMotion} from './motion-panel.js';
+import {modelName,openModel,exampleFile} from './model.js';
 import {setupSoundPanel} from './sound-panel.js';
 import {opts,project,readProject} from './project.js';
 
@@ -66,7 +67,8 @@ function sceneUI(){
     catch{notify('Fullscreen unavailable in this browser.');}
   };
   const play=playing?'Pause':state.done?'Retry':state.tick?'Resume':'Play';
-  $('transport').innerHTML=studio?button('spin','Toggle turntable',playing?'pause':'play',playing?'Pause':'Spin','primary'):
+  $('transport').innerHTML=studio?button('spin',view?.motion?.active?'Play or pause clip':'Toggle turntable',
+    playing?'pause':'play',playing?'Pause':view?.motion?.active?'Play clip':'Spin','primary'):
     button('restart','Restart scene','reset')+button('play',play,playing?'pause':'play',play,'primary')+
     button('step','Step one tick','step');
   if(studio)$('spin').onclick=toggle;
@@ -180,6 +182,7 @@ function settings(){
   });
   if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
   if($('openGLB'))$('openGLB').onclick=()=>$('importGLB').click();
+  if($('example'))$('example').onchange=e=>{if(e.target.value)openGLB(exampleFile(e.target.value));};
   if($('rendererMode')){
     $('rendererMode').value=forceSoftware?'Software':'Auto';
     $('rendererMode').onchange=e=>changeRenderer(e.target.value==='Software');
@@ -221,6 +224,10 @@ async function load(newScene=true){
     const next=await createView(gl,id,state,o);
     if(token!==epoch){next.dispose();view?.effects();return;}
     view=next;dirty=true;
+    if(view.motion){
+      view.sync=bindMotion(view.motion,pause,()=>{dirty=true;});
+      sceneUI();
+    }
     if($('dimensions'))$('dimensions').textContent='X × Y × Z   ·   '+view.dimensions;
   }catch(e){console.error(e);notify('Scene unavailable. '+e.message,0);}
 }
@@ -254,7 +261,8 @@ async function openGLB(file){
   const request=++importId;
   pause();menu(false);
   try{
-    if(!await openModel(file,()=>request===importId))return;
+    const input=await file;
+    if(request!==importId||!await openModel(input,()=>request===importId))return;
     config.studio??=opts('studio');
     config.studio.asset='Imported GLB';
     if(id==='studio')load(false);else location.hash='studio';
@@ -278,7 +286,8 @@ $('export').onclick=()=>{
   if(!$('menu').hidden){menu(false);return;}
   if(playing)pause();
   const edit=id==='editor';
-  $('menu').innerHTML=(edit?'':button('glb','Export GLB','cube',id==='studio'?'Model GLB':'Scene GLB')+
+  $('menu').innerHTML=(edit?'':button('glb','Export GLB','cube',view?.motion?'Original GLB':id==='studio'?'Model GLB':'Scene GLB')+
+    (view?.motion?button('pose','Export current pose GLB','layers','Current pose GLB'):'')+
     button('png','Export PNG','camera','Viewport PNG'))+button('json','Export map','grid','Level-Edit JSON');
   $('menu').insertAdjacentHTML('beforeend','<hr>'+button('projectJSON','Save project JSON','save','Save project JSON')+
     button('openProject','Open project JSON','layers','Open project…')+'<hr>'+
@@ -299,12 +308,14 @@ $('export').onclick=()=>{
   };
   if(!edit){
     $('glb').disabled=$('png').disabled=!view;
-    $('glb').onclick=async()=>{
+    const saveModel=async pose=>{
       if(!view)return;
-      const name=id;menu(false);
-      try{download('3DLab-'+name+'.glb',await view.export(),'model/gltf-binary');}
+      const name=pose?'pose':id;menu(false);
+      try{download('3DLab-'+name+'.glb',await view.export(pose),'model/gltf-binary');}
       catch(e){notify('Export failed · '+e.message);}
     };
+    $('glb').onclick=()=>saveModel(false);
+    if($('pose'))$('pose').onclick=()=>saveModel(true);
     $('png').onclick=()=>{
       if(!view)return;
       view.render(state,false);
@@ -380,13 +391,14 @@ function frame(ms){
     if(playing){
       const k=controls();
       clock.frame(ms,()=>{
-        if(id==='studio')view.drag(-1,0);
+        if(view.motion?.active)view.motion.tick(dt);
+        else if(id==='studio')view.drag(-1,0);
         else advance(state,k,o,cue);
       });
       engine(state.speed);
       if(state.done)pause();
     }
-    view.render(state,playing);hud();dirty=false;
+    view.render(state,playing);view.sync?.();hud();dirty=false;
     if(screen.dataset.scene!==id)screen.dataset.scene=id;
   }
 }

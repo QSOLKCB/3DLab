@@ -11,6 +11,7 @@ import wave
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+from models import check_models
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT/'build'
@@ -67,13 +68,13 @@ with serve() as base, sync_playwright() as p:
         ready()
     def slider(selector,value):
         click(selector).evaluate('''(el,x)=>{el.value=x;el.dispatchEvent(new Event("input"))}''',value)
-    def export(kind):
+    def export(kind, destination=None):
         if kind not in ('saveWav','saveRecipe'):
             click('#export').click()
         with page.expect_download(timeout=60000) as info:
             click('#'+kind).click()
         download=info.value
-        path=OUT/download.suggested_filename
+        path=OUT/(destination or download.suggested_filename)
         download.save_as(path)
         raw=path.read_bytes()
         if kind=='glb':
@@ -215,6 +216,7 @@ with serve() as base, sync_playwright() as p:
         assert not click('#error').is_visible(),click('#error').inner_text()
         page.wait_for_function("document.querySelector('#dimensions').innerText.length>0")
         ready()
+    check_models(page,export,ready,slider)
     page.set_viewport_size({'width':390,'height':844})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors

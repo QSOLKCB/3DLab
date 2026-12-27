@@ -12,10 +12,12 @@ def package():
     stream = BytesIO()
     entries = ['godot/project.godot', 'godot/viewer.tscn', 'godot/viewer.gd',
                'godot/README.txt', 'site/media/kite.glb', 'LICENSE', 'NOTICE']
+    files = {Path(path).name: ROOT / path for path in entries}
+    for name in ('animation.glb', 'skin.glb', 'morph.glb'):
+        files['examples/' + name] = ROOT / 'site/media' / name
     with ZipFile(stream, 'w') as archive:
-        for item in entries:
-            path = ROOT / item
-            entry = ZipInfo('3DLab-Godot/' + path.name)
+        for name, path in files.items():
+            entry = ZipInfo('3DLab-Godot/' + name)
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
             archive.writestr(entry, path.read_bytes())

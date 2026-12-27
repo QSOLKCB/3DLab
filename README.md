@@ -17,6 +17,27 @@
 
 Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz tick. Use **C** to change cameras in the driving, flight and studio views. Drag to orbit and scroll to zoom. First-person keyboard alternatives are I/J/K/L for look and F for fire. Touch controls appear during play on coarse pointers. A standard gamepad can move and aim after starting a scene. The inspector includes lighting, shadows, wireframe and live measurements.
 
+## 3DL-001B · Model exchange
+
+Open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Inspector → Example**. Select **Play clip**, drag the timeline to inspect a frame or switch the clip to **Turntable** to spin the whole model. Playback speed ranges from 0.25× to 2×. Use the Weight slider to pose a morph by hand.
+
+![Model studio showing the rotor, clip selection, timeline and playback speed](docs/motion.png)
+
+| Example GLB | What to check |
+| --- | --- |
+| [Rotor · Animation](site/media/animation.glb) | Compare the continuous Revolution clip with Index stop. At 0.5 s the orange blade has turned 90 degrees in Revolution. |
+| [Coupling · Skin](site/media/skin.glb) | Scrub Flex. The two joints bend the upper flange while the lower flange stays put. |
+| [Bellows · Morph](site/media/morph.glb) | Scrub Hydraulics to 1.0 s. The bellows contract from 2.92 m to about 1.34 m tall. |
+| [Rotor · Draco](site/media/draco.glb) | Load the same 2,776 triangles with `KHR_draco_mesh_compression`. |
+| [Rotor · Meshopt](site/media/meshopt.glb) | Compare the 2,776-triangle `EXT_meshopt_compression` version. |
+
+Use **Open GLB** or drop a local file on the viewport. The Inspector reports the original bounds in metres. The model stays on your device. Both decoders ship locally in the site and the single-file edition. Neither needs a CDN. Examples on the website come from its own media directory.
+
+- **Original GLB** returns the imported bytes unchanged, including all clips, skinning, morph data and compression.
+- **Current pose GLB** saves a static, uncompressed copy of the visible pose. It bakes joint and morph deformation at source scale and omits the preview stand. Use this for tools without a decoder. Changing the clip, pose or speed leaves the source file intact.
+
+Use one glTF 2.0 binary scene with triangle meshes and embedded PNG or JPEG textures. The limits are 32 MiB, 750,000 triangles, 256 joints per skin, four influences per vertex and 32 position or normal targets per mesh. Keep cameras, lights, external references and unsupported extensions out of the export. [Import checks](site/src/glb.js) cover additional resource limits. Software mode animates the same geometry with flat shading.
+
 ## 3DL-001A · Studio exchange
 
 **Sound lab** opens the local Demolab synthesiser. Pick Engine, Slipstream, Shot, Reload, Checkpoint or Barrier. Choose a patch, change its duration and listen to the preview. The waveform and peak meter show the same stereo 48 kHz PCM that **WAV** saves. **Recipe JSON** saves a Demolab recipe. **Use in game** applies the effect for the session. Save a project to keep all six effects.
@@ -27,7 +48,6 @@ Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz t
 
 - **[Level editor](https://qsolkcb.github.io/3DLab/#editor)** accepts Level-Edit `le/1` and `plan/1` JSON. Paint the interior, move spawn or the flag and add relays and matching gates. Right-click erases. The starting layout takes 34 cardinal steps to reach the flag. The route check covers the outward leg. The return reuses opened gates. Export JSON to retain the compiled map.
 - **[Model studio](https://qsolkcb.github.io/3DLab/#studio)** opens the Swift S6 and F-03 Driver. Select a finish, change the Swift sight or stock and test the result in Sector 09. Model GLB saves the selected assembly. Select Kite to inspect the aircraft.
-- **Open GLB** or drop a GLB onto the viewport. The studio frames it for inspection and reports X, Y and Z dimensions in metres. Orbit, zoom and spin affect the preview. Re-export keeps the original model scale and excludes the turntable. The input stays local. Use one static scene of uncompressed triangles, standard materials and embedded PNG or JPEG textures, up to 32 MiB and 750,000 triangles. Export meshes without cameras, lights, animation, skins, morph targets or external resources. More limits are in [the preflight checks](site/src/glb.js).
 - **Export** saves a PNG of the viewport, the current map as JSON or a static GLB. Scene GLB includes visible world meshes and the active road sections. The sky shader, player HUD, first-person camera rig, sound and game logic stay in the browser.
 - **Export → Save project JSON** saves the active workspace, a checked level, applied sounds and scene settings in `3dlab.project/1`. **Open project** validates them before replacing the current project and starts a fresh run. Keep imported GLBs separately and reopen them after loading. The renderer selection and mute state are device choices. Use **Level-Edit JSON** for an unfinished map that still needs route fixes.
 
@@ -49,8 +69,8 @@ uv run --offline --no-project python tools/standalone.py
 
 The **Export** menu includes both downloads in the web and single-file editions.
 
-- [Kite.blend](https://qsolkcb.github.io/3DLab/media/Kite.blend) has 26 named mesh objects and five materials. Open in Blender 4.3.2 or later. To send edits to the studio, export selected meshes as binary glTF with compression and animation disabled.
-- [3DLab-Godot.zip](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip) contains a complete Godot 4.5+ preview project with Kite. Extract, open `project.godot` and press F5. Drop a GLB into the running viewer. Drag to orbit, scroll to zoom, press Space to spin or R to reset. The viewer reports mesh count and dimensions and provides its own lights.
+- [Kite.blend](https://qsolkcb.github.io/3DLab/media/Kite.blend) has 26 named mesh objects and five materials. Open in Blender 4.3.2 or later. To send edits to the studio, export selected meshes, armatures and clips as binary glTF.
+- [3DLab-Godot.zip](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip) contains a complete Godot 4.5+ preview project with Kite. Extract, open `project.godot` and press F5. Drop a GLB into the running viewer. Drag to orbit, scroll to zoom, press Space to spin or R to reset. The viewer reports mesh count and dimensions and provides its own lights. The three uncompressed examples are in `examples/`. Press P to pause or resume a clip and C to switch clips. Open Draco and Meshopt files in the browser first and send **Current pose GLB** to Godot.
 
 [tools/kite.py](tools/kite.py) regenerates both the editable source and the joined runtime model. It overwrites `site/media/Kite.blend` and `site/media/kite.glb`, so save custom edits elsewhere. Rebuild the viewer archive after changing the model or viewer sources.
 
@@ -71,7 +91,7 @@ sha256sum -c docs/SHA256SUMS
 python3 tools/standalone.py
 ```
 
-The optional browser checks require Playwright Python and Chromium with WebGL 2. Set `CHROMIUM` to a system executable or use Playwright’s installed Chromium. They exercise HTTP or file startup, scene changes, driving, firing, pause, narrow layout, context loss and recovery, local sound rendering, project restore, all four GLB round trips and real downloads. Reopen the exported meshes in both engines with the following commands.
+The optional browser checks require Playwright Python and Chromium with WebGL 2. Set `CHROMIUM` to a system executable or use Playwright’s installed Chromium. They exercise HTTP or file startup, scene changes, driving, firing, pause, narrow layout, context loss and recovery, local sound rendering, project restore, all four GLB scene round trips and real downloads. The model checks disable the network, monitor requests, compare original bytes, inspect baked geometry, reopen every pose and reject a linked image while retaining the last valid model. Reopen the exported meshes in both engines with the following commands.
 
 ```sh
 python3 tests/browser.py
