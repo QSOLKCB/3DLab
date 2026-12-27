@@ -1,6 +1,6 @@
-# 3DL-006 · Copper Run for AI agents
+# 3DL-006 · Local experiments for AI agents
 
-An agent can replay a saved drive, vary lateral grip and verify the answer without opening the game. The local API and JavaScript SDK call the same [experiment](../site/src/test-track.js) as the browser. The [Rust CLI](../cli/src/track.rs) independently implements the Copper Run equations and runs without a JavaScript engine.
+Replay Copper Run, survey Cloudbreak, compare shadow budgets or validate a project without opening the game. The local API and JavaScript SDK call the same [experiment](../site/src/test-track.js) as the browser. The [Rust CLI](../cli/src) independently implements the three experiments and project checks. It runs without a JavaScript engine.
 
 [Browser export](../site/agents/Copper-Run.json) · [3DL-002 measurements](test-track.csv) · [Request schema](../site/agents/schemas/request.schema.json) · [Result schema](../site/agents/schemas/result.schema.json) · [Error schema](../site/agents/schemas/error.schema.json)
 
@@ -21,10 +21,12 @@ To supply a personal trace, open [Test track](https://qsolkcb.github.io/3DLab/?t
 
 | Command | Local API and SDK | Native CLI |
 | --- | --- | --- |
-| `list` | Discover the experiment, setting limits, chassis and sweep | `lab3d list` |
-| `validate` | Validate a track or a full project through the browser loaders | `lab3d validate FILE` checks a track |
+| `list` | Discover all three experiments, accepted inputs and choices | `lab3d list` |
+| `validate` | Check track, terrain, lighting or full project JSON | `lab3d validate FILE` |
 | `replay` | Run all three chassis at one grip setting | `lab3d replay FILE --lateral 100 --ticks 1324` |
 | `sweep` | Run the same inputs at multiple grip settings | `lab3d sweep FILE --lateral 60,100,140` |
+| `terrain` | Compare tile borders and model draw costs | `lab3d terrain Terrain.json --csv flight.csv` |
+| `lighting` | Recompute the shadow budget comparison | `lab3d lighting Lighting.json --csv shadows.csv` |
 
 ### Local API
 
@@ -70,9 +72,53 @@ In the running site, import `./agents/sdk.js` from the page. The single-file edi
 
 `compare(result, from, to)` subtracts the first setting from the second for each chassis. It requires both settings in the same sweep and raises `RangeError` for an absent setting. It returns a null finish delta when either run is unfinished. Added and recovered misses count only gates reached by both runs.
 
-### Standalone Rust CLI
+## Terrain, lighting and projects
 
-From a successful [GitHub Actions run](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml), download the **lab3d-linux-x86_64** artifact. Extract its tarball and follow the [kit instructions](../cli/README.md). The kit contains the executable, input, original CSV, calculated JSON, schemas, licences and checksums.
+Use the original JSON export from a panel or the compact input shown below. The agent commands read the controls and discard any saved measurements. `validate` checks the input and returns its normalised controls without running a simulation or loading a prepass. The [typed example](../examples/scenes.ts) runs with `bun examples/scenes.ts`.
+
+```js
+import {terrain, lighting, validate} from './site/agents/sdk.js';
+
+const flight = terrain({format:'3dlab.terrain/1', seed:1983, metres:20000});
+if (flight.ok) console.log(flight.result.summary);
+const shadows = await lighting({
+  format:'3dl-lighting/1', view:'chase', selectedSize:256, baked:true, contacts:true
+});
+if (shadows.ok) console.table(shadows.result.measurements);
+const doc = await Bun.file('site/agents/Project.json').json();
+console.log(validate(doc));
+```
+
+For the JSON API, use the same command names and pass the object as `input`. Each line below is a separate request.
+
+```sh
+printf '%s\n' '{"format":"3dlab.agent/1","command":"terrain","input":{"format":"3dlab.terrain/1","seed":42,"metres":1000}}' | bun tools/agent-api.js
+printf '%s\n' '{"format":"3dlab.agent/1","command":"lighting","input":{"format":"3dl-lighting/1","view":"kerb"}}' | bun tools/agent-api.js
+```
+
+### 3DL-003 · Cloudbreak flight
+
+[Terrain.json](../site/agents/Terrain.json) sets a 32-bit unsigned `seed` and a route of 1000, 5000 or 20000 metres. The simulation flies at 120 Hz and samples the first tick at or beyond each 40 m station, starting at zero. It independently generates each tile and compares the shared positions, normals and colours. Check `summary.firstFault`, `mismatches` and `verifiedMetres`. Station coordinates are rounded to six decimal places.
+
+The `3DL-003/764x451` model uses the reference camera aspect, terrain visibility, tree counts and fixed aircraft, horizon and sky costs. Each sample reports `softwareCalls`, `softwareTriangles`, `webgl2Calls` and `webgl2Triangles`. These are predictions for the reference view. The browser measures actual submissions and can produce different counts after resizing. No agent command measures GPU time. See [the experiment](TERRAIN.md) and [browser counters](terrain.csv).
+
+### 3DL-004 · Copper Run lighting
+
+[Lighting.json](../site/agents/Lighting.json) uses the panel’s exact `3dl-lighting/1` spelling. Choose `chase`, `overhead` or `kerb`. The scene is fixed at tick 480 and 960 × 540. Both `baked` and `contacts` default to true. Each run scores three cascades at 1024, 512, 256 and 128 texels per side, then repeats with cascades disabled (0). `selectedSize` defaults to 256 and chooses the isolated cascade measurement. The full reference always uses 1024 with both effects enabled.
+
+The [prepasses](SOURCES.md#3dl-006--local-replay-data) contain camera transforms, receiver flags, depth and mesh data. JavaScript and Rust rasterise the light maps, build the ground bake, trace the contact rays and compare masks. `measurements` includes overlap, edge precision, recall and F1, shadow storage and the step budget. `isolated` separates cascades, bake, contacts and unshadowed output. `contactSamples` counts the rays’ depth samples for the reference calculation even when the selected budget disables contacts. [3DL-004](LIGHTING.md) provides the visual comparisons and PNG exports.
+
+The browser SDK reads two same-origin inputs on demand. The [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) and Rust executable embed them. Bun reads the local copies. The lighting SDK method returns a promise. The other methods remain synchronous. Use `await request(message)` for generic in-process clients.
+
+### Native project checks
+
+Pass a [project JSON](../site/agents/Project.json) to `validate`. The independent [Rust validator](../cli/src/project.rs) and browser loader check all six scene configurations, optional sky settings, all six sound recipes and the map. The validator compiles `plan/1` or reads `le/1`, checks rooms and marks, then searches over position and collected relays. It verifies minimum path length, mandatory checkpoints and reachable optional rooms by repeating the search with each region excluded. Isolated floor cells alone are warnings in Level-Edit and do not fail validation.
+
+Success returns the format and scene. Malformed projects return `PROJECT`. Invalid survey and light controls return `TERRAIN` and `LIGHTING`. Validation reads JSON only. Use the browser to inspect a portable project ZIP or import a GLB.
+
+## Standalone Rust CLI
+
+From a successful [GitHub Actions run](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml), download the **lab3d-linux-x86_64** artifact. Extract its tarball and follow the [kit instructions](../cli/README.md). The kit contains the executable, example inputs, browser references, calculated JSON, schemas, licences and checksums.
 
 For a source build, install Rust and Cargo. The first build fetches locked crates. Subsequent builds work with `--offline` once cached.
 
@@ -82,9 +128,12 @@ cli/target/release/lab3d validate site/agents/Copper-Run.json
 cli/target/release/lab3d replay --ticks 1324 --lateral 100 < site/agents/Copper-Run.json
 cli/target/release/lab3d sweep site/agents/Copper-Run.json --csv my-laps.csv
 cmp my-laps.csv docs/test-track.csv
+cli/target/release/lab3d terrain site/agents/Terrain.json --csv flight.csv
+cli/target/release/lab3d lighting site/agents/Lighting.json --csv shadows.csv
+cli/target/release/lab3d validate site/agents/Project.json
 ```
 
-Omit the input path or pass `-` for stdin. A successful command prints one JSON object to stdout. Invalid options or data exit 2. File errors exit 3. For a failed validation or export, stdout stays empty and stderr contains the structured error. Choose a new destination for each CSV. The CLI writes a temporary file beside the destination and publishes it with an exclusive hard link. Filesystems without hard links can still use JSON output. CSV contains the summary rows at 3DL-002 precision. The browser's CSV contains per-tick telemetry.
+Omit the input path or pass `-` for stdin. A successful command prints one JSON object to stdout. Invalid options or data exit 2. File errors exit 3. For a failed validation or export, stdout stays empty and stderr contains the structured error. Choose a new destination for each CSV. The CLI writes a temporary file beside the destination and publishes it with an exclusive hard link. Filesystems without hard links can still use JSON output. Copper Run exports lap summaries, Terrain exports one row per station and Lighting exports the five budget rows. JSON also retains the survey summary or isolated lighting scores.
 
 ## Contract and limits
 
@@ -106,7 +155,7 @@ The schemas describe JSON structure. The runtime also validates total duration, 
 ```
 
 - Each trace row contains a positive tick count, pedal and steering in [−1, 1], and a boolean drift flag. The entire trace must be valid even when only a prefix will be used. Total duration is 1–10,800 ticks at 120 Hz.
-- The input limit is 1 MiB. The CLI measures file bytes. The JavaScript API measures serialised input and permits an additional 4 KiB for the wire envelope. `validate` accepts `3dlab.project/1` through the JavaScript loader. Only `3dlab.track/1` can be replayed.
+- The input limit is 1 MiB. The CLI measures file bytes. The JavaScript API measures serialised input and permits an additional 4 KiB for the wire envelope. Only Copper Run accepts the top-level `ticks` and `lateral` options.
 - The optional top-level `ticks` sets a positive prefix up to the trace duration. Each car stops at the earlier of its finish or the cap. Top-level `lateral` overrides the saved percentage for replay. For sweeps supply an ordered array of distinct integers from 40 to 160. The default is `[60,100,140]`.
 - Branch on `ok`. On success read `result`. On failure inspect `error.code` and `error.message`. A failure has no partial result. The native CLI sends its error envelope to stderr.
 - `result.ticks` is the input budget. Each row's `ticks` is active time. `finishSeconds` is null on DNF. `missedGates` contains one-based IDs. `unreached` counts later checkpoints separately. Distance and time use three decimal places, speeds and tyre saturation percentages use two. JSON numbers may omit trailing zeros.
@@ -120,6 +169,8 @@ The fixture was downloaded from the offline 3DL-002 panel at 60%. It has 125 con
 | `site/agents/Copper-Run.json` | `960b6cf6d74741d913b15d872c75d7fecf83441679aed88dd2ad22640e0b2e69` |
 | `docs/test-track.csv` | `12406f62c8cda4302b41411875c48181b0c08d503b9da79076bb09ee6b93b247` |
 
+The same suite compares every seed-specific draw and triangle count for both renderers over **1,503 stations**. Each 20 km run checked **43,050 border pairs** with zero differences. All three [lighting reports](lighting.json) matched in full. Three further cases changed the layer switches. The 1,000 generated project maps produced **605 acceptances and 395 rejections** in both validators. Separate fixtures exercise malformed settings, sound limits, room names, gate order, plans and surveys. The checks run with network creation blocked on Linux x86-64.
+
 Reproduce with Bun 1.3.6 and Rust 1.85.1. The default Python check uses the standard library. The optional `--offline` check uses Linux libseccomp. The optional `--schemas` check uses Python jsonschema with draft 2020-12 support.
 
 ```sh
@@ -130,3 +181,15 @@ python3 tests/agents.py --offline --schemas --fuzz 1000
 ```
 
 The [browser check](../tests/track.py) additionally passes each fresh JSON download through the SDK on HTTP and in the network-disabled single-file build. Both WebGL 2 via SwiftShader and Canvas 2D matched the reference. The optional loopback HTTP test runs separately from socket-blocked replay.
+
+With Python Playwright and Chromium available, rebuild the single-file edition and check the frozen prepasses against the renderer. These browser tests also replay fresh panel exports through the SDK. Use `CHROMIUM` to point to a local Chromium executable if needed.
+
+```sh
+uv run --offline --no-project python tools/standalone.py
+python3 tools/lighting-inputs.py --check
+python3 tests/lighting.py
+python3 tests/terrain.py
+SOFTWARE=1 python3 tests/terrain.py
+```
+
+To intentionally refresh the inputs after changing the scene, run `python3 tools/lighting-inputs.py` after rebuilding the HTML. Review the raw changes and fresh browser measurements, update the hashes and rebuild the HTML and CLI before repeating the checks.

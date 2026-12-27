@@ -49,16 +49,22 @@ The [parity report and reproduction steps](docs/GAME-KIT.md) cover the 34-step d
 
 ## 3DL-006 · API, SDK and Rust CLI for AI agents
 
-**[Replay Copper Run headlessly](docs/AGENT-API.md)** using one [browser export](site/agents/Copper-Run.json). The local API accepts JSON over stdin or optional loopback HTTP. The JavaScript SDK includes TypeScript declarations. The native Rust CLI reads files or stdin and can export a new CSV.
+**[Run three experiments offline](docs/AGENT-API.md)** from a browser export or a small JSON input. The local API accepts JSON over stdin or optional loopback HTTP. The JavaScript SDK includes TypeScript declarations. The native Rust CLI reads files or stdin and can export a new CSV.
 
 ```sh
 bun examples/copper-run.js --compare
+bun examples/scenes.ts
 cargo build --release --locked --manifest-path cli/Cargo.toml
 cli/target/release/lab3d sweep site/agents/Copper-Run.json --csv my-laps.csv
 cmp my-laps.csv docs/test-track.csv
+cli/target/release/lab3d terrain site/agents/Terrain.json --csv my-flight.csv
+cli/target/release/lab3d lighting site/agents/Lighting.json --csv my-shadows.csv
+cli/target/release/lab3d validate site/agents/Project.json
 ```
 
-All nine 3DL-002 laps matched with networking blocked. Another 1,000 seeded traces produced matching measurements in JavaScript and Rust. [Request, result and error schemas](site/agents/schemas) · [Linux CLI kit](cli/README.md)
+With networking blocked, the three interfaces matched all nine [Copper Run laps](docs/test-track.csv), the renderer counts at [1,503 terrain stations](docs/terrain.csv) and all three [lighting reports](docs/lighting.json). Terrain models the reference camera’s draw costs. Lighting rebuilds the shadows from fixed camera depth and geometry. All three interfaces check project JSON, including the level’s route and relay rules.
+
+[Request, result and error schemas](site/agents/schemas) · [Linux CLI kit](cli/README.md)
 
 ## 3DL-001E · Device coverage
 

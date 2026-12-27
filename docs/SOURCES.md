@@ -6,7 +6,13 @@ All QSOLKCB code and artwork used here is distributed under Apache 2.0. See [NOT
 
 `297dc59b725ed71bc5f12805278798793d66ae38` · `src/grip.js`
 
-The tyreGrip kernel allocates one force budget to braking, steering and acceleration. The ES module uses VANILLAJS clamp. [Test track](TEST-TRACK.md) varies the lateral force limit in the Copper Run adapter and keeps the vendored kernel unchanged. The [native Copper Run CLI](../cli/src/track.rs) ports these equations and the 3DL-002 lap rules to Rust. The [lockfile](../cli/Cargo.lock) records the JSON parser and its dependencies.
+The tyreGrip kernel allocates one force budget to braking, steering and acceleration. The ES module uses VANILLAJS clamp. [Test track](TEST-TRACK.md) varies the lateral force limit in the Copper Run adapter and keeps the vendored kernel unchanged. The [native Copper Run CLI](../cli/src/track.rs) ports these equations and the 3DL-002 lap rules to Rust. The [lockfile](../cli/Cargo.lock) pins the JSON parser and the miniz_oxide decoder for embedded lighting data. The CLI kit includes the decoder and adler2 licence files.
+
+## 3DL-006 · Local replay data
+
+[Terrain](../cli/src/terrain.rs) implements the Cloudbreak height field, assisted flight and fixed camera cost model in Rust. [Project validation](../cli/src/project.rs) ports the Level-Edit compilation, relay search and survey checks together with 3D Lab’s setting and sound limits.
+
+[Lighting inputs](../site/agents/lighting) come from the 3DL-004 software renderer in this repository. The [capture script](../tools/lighting-inputs.js) records the unshadowed depth, receiver data and caster vertices. Four zlib streams each start with a little-endian 32-bit JSON header length and that many UTF-8 bytes. The shared geometry header contains the number of float32 coordinates per mesh, followed by triangle coordinates. Each view header contains the camera, sun, transforms and caster indices. Its buffers contain second differences of the reciprocal-depth float32 bit patterns and uint16 receiver values, all little-endian. Two cumulative sums modulo 2³² recover the original bits. The [generator](../tools/lighting-inputs.py) can check the raw data independently of compression settings. [Hashes](SHA256SUMS) pin the distributed streams and sample inputs.
 
 ## [Demolab](https://github.com/QSOLKCB/Demolab/blob/28cfe6df6611051c2722886a1d9aa76a890918d6/web/engine.js)
 

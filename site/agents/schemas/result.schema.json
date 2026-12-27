@@ -8,6 +8,8 @@
   "oneOf": [
     {"properties": {"command": {"const": "list"}, "result": {"$ref": "#/$defs/catalogue"}}},
     {"properties": {"command": {"const": "validate"}, "result": {"$ref": "#/$defs/validation"}}},
+    {"properties": {"command": {"const": "terrain"}, "result": {"$ref": "#/$defs/survey"}}},
+    {"properties": {"command": {"const": "lighting"}, "result": {"$ref": "#/$defs/capture"}}},
     {"properties": {"command": {"enum": ["replay", "sweep"]}, "result": {"$ref": "#/$defs/report"}}}
   ],
   "$defs": {
@@ -21,8 +23,8 @@
       "type": "object", "required": ["experiments"], "additionalProperties": false,
       "properties": {
         "experiments": {
-          "type": "array", "minItems": 1,
-          "items": {
+          "type": "array", "minItems": 3, "maxItems": 3,
+          "prefixItems": [{
             "type": "object", "required": ["id", "name", "input", "hz", "maxTicks", "chassis", "settings", "sweep"],
             "properties": {
               "id": {"const": "3DL-002"}, "name": {"const": "Copper Run"},
@@ -30,13 +32,39 @@
               "chassis": {"const": ["Jackal", "Mako", "Rampart"]}, "sweep": {"const": [60, 100, 140]},
               "settings": {"const": {"power": [55, 165], "grip": [40, 160], "mass": [60, 180], "lateral": [40, 160]}}
             }
-          }
+          }, {
+            "const": {"id":"3DL-003","name":"Terrain","input":"3dlab.terrain/1","routes":[1000,5000,20000],"interval":40,"seed":[0,4294967295]}
+          }, {
+            "const": {"id":"3DL-004","name":"Lighting","input":"3dl-lighting/1","views":["chase","overhead","kerb"],"sizes":[1024,512,256,128,0],"tick":480}
+          }]
         }
       }
     },
     "validation": {
       "type": "object",
       "oneOf": [
+        {
+          "type": "object",
+          "required": ["format", "seed", "metres"],
+          "additionalProperties": false,
+          "properties": {
+            "format": {"const": "3dlab.terrain/1"},
+            "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+            "metres": {"enum": [1000, 5000, 20000]}
+          }
+        },
+        {
+          "type": "object",
+          "required": ["format", "view", "selectedSize", "baked", "contacts"],
+          "additionalProperties": false,
+          "properties": {
+            "format": {"const": "3dl-lighting/1"},
+            "view": {"enum": ["chase", "overhead", "kerb"]},
+            "selectedSize": {"enum": [1024, 512, 256, 128, 0]},
+            "baked": {"type": "boolean"},
+            "contacts": {"type": "boolean"}
+          }
+        },
         {
           "required": ["format", "hz", "ticks"], "additionalProperties": false,
           "properties": {"format": {"const": "3dlab.track/1"}, "hz": {"const": 120}, "ticks": {"$ref": "#/$defs/ticks"}}
@@ -46,6 +74,222 @@
           "properties": {"format": {"const": "3dlab.project/1"}, "scene": {"enum": ["road", "range", "sky", "flag", "studio", "editor"]}}
         }
       ]
+    },
+    "survey": {
+      "type": "object",
+      "required": ["seed", "metres", "interval", "simulationHz", "residentTiles", "model", "samples", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "metres": {"enum": [1000, 5000, 20000]},
+        "interval": {"const": 40},
+        "simulationHz": {"const": 120},
+        "residentTiles": {"const": 49},
+        "model": {"const": "3DL-003/764x451"},
+        "samples": {"type": "array", "items": {"$ref": "#/$defs/sample"}, "minItems": 26, "maxItems": 501},
+        "summary": {"$ref": "#/$defs/summary"}
+      }
+    },
+    "sample": {
+      "type": "object",
+      "required": [
+        "station",
+        "tick",
+        "x",
+        "y",
+        "forward",
+        "tileX",
+        "tileS",
+        "generated",
+        "retired",
+        "edges",
+        "pairs",
+        "mismatches",
+        "maxGap",
+        "maxNormal",
+        "maxColor",
+        "softwareCalls",
+        "softwareTriangles",
+        "webgl2Calls",
+        "webgl2Triangles"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "station": {"type": "integer", "minimum": 0},
+        "tick": {"type": "integer", "minimum": 0},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "forward": {"type": "number"},
+        "tileX": {"type": "integer"},
+        "tileS": {"type": "integer"},
+        "generated": {"type": "integer", "minimum": 0},
+        "retired": {"type": "integer", "minimum": 0},
+        "edges": {"type": "integer", "minimum": 0},
+        "pairs": {"type": "integer", "minimum": 0},
+        "mismatches": {"type": "integer", "minimum": 0},
+        "maxGap": {"type": "number"},
+        "maxNormal": {"type": "number"},
+        "maxColor": {"type": "number"},
+        "softwareCalls": {"type": "integer", "minimum": 0},
+        "softwareTriangles": {"type": "integer", "minimum": 0},
+        "webgl2Calls": {"type": "integer", "minimum": 0},
+        "webgl2Triangles": {"type": "integer", "minimum": 0}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "generated",
+        "retired",
+        "edges",
+        "pairs",
+        "mismatches",
+        "maxGap",
+        "maxNormal",
+        "maxColor",
+        "firstFault",
+        "verifiedMetres",
+        "ticks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "generated": {"type": "integer", "minimum": 0},
+        "retired": {"type": "integer", "minimum": 0},
+        "edges": {"type": "integer", "minimum": 0},
+        "pairs": {"type": "integer", "minimum": 0},
+        "mismatches": {"type": "integer", "minimum": 0},
+        "maxGap": {"type": "number"},
+        "maxNormal": {"type": "number"},
+        "maxColor": {"type": "number"},
+        "firstFault": {
+          "oneOf": [
+            {"const": null},
+            {
+              "type": "object",
+              "required": ["metres", "tile", "neighbour", "gap", "normal", "color", "first"],
+              "additionalProperties": false,
+              "properties": {
+                "metres": {"type": "number"},
+                "tile": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+                "neighbour": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2},
+                "gap": {"type": "number"},
+                "normal": {"type": "number"},
+                "color": {"type": "number"},
+                "first": {"type": "integer", "minimum": 0}
+              }
+            }
+          ]
+        },
+        "verifiedMetres": {"type": "integer", "minimum": 0},
+        "ticks": {"type": "integer", "minimum": 0}
+      }
+    },
+    "capture": {
+      "type": "object",
+      "required": [
+        "format",
+        "view",
+        "selectedSize",
+        "baked",
+        "contacts",
+        "renderer",
+        "width",
+        "height",
+        "scene",
+        "tick",
+        "hz",
+        "metres",
+        "camera",
+        "light",
+        "splits",
+        "edgeThreshold",
+        "edgeTolerancePx",
+        "referenceSize",
+        "contactSamples",
+        "measurements",
+        "isolated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {"const": "3dl-lighting/1"},
+        "view": {"enum": ["chase", "overhead", "kerb"]},
+        "selectedSize": {"enum": [1024, 512, 256, 128, 0]},
+        "baked": {"type": "boolean"},
+        "contacts": {"type": "boolean"},
+        "renderer": {"const": "software"},
+        "width": {"const": 960},
+        "height": {"const": 540},
+        "scene": {"type": "string"},
+        "tick": {"const": 480},
+        "hz": {"const": 120},
+        "metres": {"type": "number"},
+        "camera": {
+          "type": "object",
+          "required": ["world", "projection"],
+          "additionalProperties": false,
+          "properties": {
+            "world": {"type": "array", "items": {"type": "number"}, "minItems": 16, "maxItems": 16},
+            "projection": {"type": "array", "items": {"type": "number"}, "minItems": 16, "maxItems": 16}
+          }
+        },
+        "light": {
+          "type": "object",
+          "required": ["time", "sun", "fill", "haze", "direction"],
+          "additionalProperties": false,
+          "properties": {
+            "time": {"type": "string"},
+            "sun": {"type": "number"},
+            "fill": {"type": "number"},
+            "haze": {"type": "number"},
+            "direction": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3}
+          }
+        },
+        "splits": {"const": [0, 12, 32, 90]},
+        "edgeThreshold": {"const": 51},
+        "edgeTolerancePx": {"const": 1},
+        "referenceSize": {"const": 1024},
+        "contactSamples": {"type": "integer", "minimum": 0},
+        "measurements": {"type": "array", "items": {"$ref": "#/$defs/measurement"}, "minItems": 5, "maxItems": 5},
+        "isolated": {
+          "type": "object",
+          "required": ["cascades", "baked", "contacts", "unshadowed"],
+          "additionalProperties": false,
+          "properties": {
+            "cascades": {"$ref": "#/$defs/measurement"},
+            "baked": {"$ref": "#/$defs/measurement"},
+            "contacts": {"$ref": "#/$defs/measurement"},
+            "unshadowed": {"$ref": "#/$defs/measurement"}
+          }
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "required": [
+        "size",
+        "depthTexels",
+        "depthBytes",
+        "bakeBytes",
+        "contactSteps",
+        "overlap",
+        "edgePixels",
+        "recall",
+        "precision",
+        "edgeF1"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "size": {"enum": [1024, 512, 256, 128, 0]},
+        "depthTexels": {"type": "integer", "minimum": 0},
+        "depthBytes": {"type": "integer", "minimum": 0},
+        "bakeBytes": {"type": "integer", "minimum": 0},
+        "contactSteps": {"enum": [0, 16]},
+        "overlap": {"type": "number", "minimum": 0, "maximum": 1},
+        "edgePixels": {"type": "integer", "minimum": 0},
+        "recall": {"type": "number", "minimum": 0, "maximum": 1},
+        "precision": {"type": "number", "minimum": 0, "maximum": 1},
+        "edgeF1": {"type": "number", "minimum": 0, "maximum": 1}
+      }
     },
     "report": {
       "type": "object", "required": ["hz", "ticks", "setup", "runs"], "additionalProperties": false,

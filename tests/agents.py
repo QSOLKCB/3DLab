@@ -1,4 +1,4 @@
-"""Verify the actual command-line interfaces against the published Copper Run laps."""
+"""Verify the agent interfaces against 3DL-002, 3DL-003, 3DL-004 and project fixtures."""
 import argparse
 import csv
 import ctypes
@@ -141,6 +141,119 @@ else:
         assert source.read_bytes() == raw and dest.read_bytes() == ORACLE.read_bytes()
         assert set(work.iterdir()) == {source, dest, invalid}
 
+    # The live browser exports include saved scores. Passing corrupted scores
+    # tests that each implementation derives results from the controls alone.
+    def scene(command, data, dest):
+        raw = json.dumps(data).encode()
+        assert request('validate', input=data) == reply([CLI, 'validate'], raw)
+        api = request(command, input=data)
+        script = f"""import {{{command}}} from './site/agents/sdk.js';
+        console.log(JSON.stringify(await {command}(await Bun.stdin.json())));"""
+        sdk = reply(['bun', '-e', script], raw)
+        native = reply([CLI, command, '-', '--csv', dest], raw)
+        assert api == sdk == native, (command, data.get('seed'), data.get('view'))
+        rows = api['result']['samples' if command == 'terrain' else 'measurements']
+        with dest.open() as source:
+            table = list(csv.DictReader(source))
+        assert len(table) == len(rows)
+        for row, expected_row in zip(table, rows):
+            assert {k: float(v) for k, v in row.items()} == expected_row
+        return api['result']
+
+    def invalid(command, data, code):
+        payload = json.dumps(dict(format=VERSION, command=command, input=data)).encode()
+        reply(API, payload, 2, code)
+        reply([CLI, command], json.dumps(data).encode(), 2, code)
+
+    fixtures = ROOT/'site/agents'
+    terrain = json.loads((fixtures/'Terrain.json').read_bytes())
+    with (ROOT/'docs/terrain.csv').open() as f:
+        oracle = list(csv.DictReader(f))
+    views = json.loads((ROOT/'docs/lighting.json').read_bytes())
+    with tempfile.TemporaryDirectory() as folder:
+        work = Path(folder)
+        for seed in (1983, 42, 2026):
+            result = scene('terrain', dict(terrain, seed=seed, samples=[], summary={'edges': -1}), work/f'{seed}.csv')
+            assert result['model'] == '3DL-003/764x451'
+            assert result['summary'] == dict(generated=933, retired=884, edges=1722, pairs=43050, mismatches=0,
+                firstFault=None, maxNormal=0, maxColor=0, maxGap=0, verifiedMetres=20000, ticks=89308)
+            assert len(result['samples']) == len(oracle) == 501
+            for row, sample in zip(oracle, result['samples']):
+                for k in ('station', 'tick', 'tileX', 'tileS', 'generated', 'retired', 'edges', 'pairs', 'mismatches'):
+                    assert sample[k] == int(row[k]), (seed, k, row)
+                for mode in ('software', 'webgl2'):
+                    for key in ('calls', 'triangles'):
+                        assert sample[mode+key.title()] == int(row[f'{mode}_{seed}_{key}']), (seed, mode, key, row)
+        for seed, metres in [(0, 1000), (4294967295, 5000)]:
+            short = scene('terrain', dict(terrain, seed=seed, metres=metres), work/f'{seed}.csv')
+            assert short['summary']['verifiedMetres'] == metres
+        for view in views:
+            data = dict(view, measurements=[], isolated={}, contactSamples=0, camera=None)
+            assert scene('lighting', data, work/(view['view']+'.csv')) == view
+        for i, (bake, contact, key) in enumerate([(False, False, 'unshadowed'), (True, False, 'baked'),
+                                                   (False, True, 'contacts')]):
+            data = dict(views[0], baked=bake, contacts=contact, selectedSize=128)
+            result = scene('lighting', data, work/f'switch-{i}.csv')
+            assert result['measurements'][-1] == views[0]['isolated'][key]
+            if i == 0:
+                assert result['measurements'][3] == result['isolated']['cascades']
+        for command in ('terrain', 'lighting'):
+            reply([CLI, command, '--ticks', '2'], status=2, code='USAGE')
+            reply([CLI, command, '--lateral', '40'], status=2, code='USAGE')
+            fixture = fixtures/(command.title()+'.json')
+            reply([CLI, command, fixture, '--csv', work/'42.csv'], status=3, code='IO')
+        for edit in [dict(seed=-1), dict(seed=True), dict(seed=2**32), dict(seed=1.5), dict(metres=1001),
+                     dict(interval=1), dict(simulationHz=60)]:
+            invalid('terrain', dict(terrain, **edit), 'TERRAIN')
+        for edit in [dict(view='../chase'), dict(baked=0), dict(selectedSize=64), dict(tick=481),
+                     dict(hz=1), dict(width=1920), dict(contacts=None)]:
+            invalid('lighting', dict(views[0], **edit), 'LIGHTING')
+    print('3DL-003 · 1,503 reference stations and both seed bounds · 3DL-004 · 3 views and 3 switch cases', flush=True)
+
+    project = json.loads((fixtures/'Project.json').read_bytes())
+    def project_check(doc, valid):
+        if valid:
+            result = request('validate', input=doc)
+            assert result == reply([CLI, 'validate'], json.dumps(doc).encode())
+            assert result['result'] == dict(format=doc['format'], scene=doc['scene'])
+        else:
+            invalid('validate', doc, 'PROJECT')
+
+    for name in project['config']:
+        project_check(dict(project, scene=name), True)
+    plan = dict(format='plan/1', name='Relay', size=[9, 7], rooms=[[1, 1, 3, 5, 'West'], [5, 1, 3, 5, 'East']],
+                links=[[3, 3, 5, 3]], marks=[[1, 3, 'S'], [3, 1, 'a'], [4, 3, 'A'], [7, 3, 'E']])
+    rules = dict(minSteps=10, checkpoints=[[4, 3]], optionalRooms=[[5, 1, 2, 1]])
+    project_check(dict(project, map=dict(plan, survey=rules)), True)
+    # The gate mark itself opens a cell in the wall even without a carved link.
+    project_check(dict(project, map=dict(plan, links=[])), True)
+    for change in [dict(links=[], marks=plan['marks'][:2]+plan['marks'][3:]),
+                   dict(links=[[3, 3, 5, 4]]), dict(size=[49, 7]),
+                   dict(marks=plan['marks']+[[1, 3, '.']]), dict(marks=[[1, 3, 'S'], [4, 3, 'A'], [7, 3, 'E']]),
+                   dict(rooms=[plan['rooms'][0], [5, 1, 3, 5, 'WEST']]), dict(rooms=[[]]),
+                   dict(survey=dict(minSteps=11)), dict(survey=dict(checkpoints=[[2, 3]])),
+                   dict(survey=dict(optionalRooms=[[4, 3, 1, 1]])), dict(survey=dict(optionalRooms=[[4, 1, 1, 1]])),
+                   dict(survey=dict(checkpoints=[[4, 3], [4, 3]])), dict(survey=None), dict(unknown=True)]:
+        project_check(dict(project, map=dict(plan, **change)), False)
+    for middle, valid in [('#SaAE#', True), ('#SAaE#', False), ('#S~.E#', False), ('#S..E.', False),
+                          ('#SbbE#', False), ('#S.BE#', False), ('#S.E#', False)]:
+        project_check(dict(project, map=dict(format='le/1', name='Line', rows=['######', middle, '######'])), valid)
+    legacy = json.loads(json.dumps(project))
+    for k in ('seed', 'terrain'):
+        del legacy['config']['sky'][k]
+    project_check(legacy, True)
+    for group, name, prop, value in [
+        ('config', 'road', 'grip', 161), ('config', 'sky', 'terrain', 1), ('config', 'sky', 'seed', 2**32),
+        ('config', 'flag', 'jump', 49.9), ('config', 'editor', 'wire', None), ('config', 'studio', 'asset', 'Imported GLB'),
+        ('config', 'range', 'gun', 'unknown'), ('sounds', 'shot', 'duration', 19), ('sounds', 'drive', 'duration', 249),
+        ('sounds', 'air', 'seed', 0), ('sounds', 'bump', 'tone', 1), ('sounds', 'ping', 'hz', 3201),
+        ('sounds', 'rack', 'patch', 'unknown')
+    ]:
+        changed = json.loads(json.dumps(project))
+        changed[group][name][prop] = value
+        project_check(changed, False)
+    print('Native project validation · scenes, sound recipes, maps, plans, gates and survey rules matched', flush=True)
+
     if fuzz:
         rng = random.Random(3006)
         cases = []
@@ -157,6 +270,34 @@ else:
         for i, (case, report) in enumerate(zip(cases, reports)):
             native = json.loads(run([CLI, 'replay'], json.dumps(case).encode()))
             assert report['ok'] and native == report, (i, case, native, report)
+        # Exercise both valid and blocked levels with the same browser validator
+        # and native binary. Keep this generator independent of the lap traces.
+        rng = random.Random(3007)
+        projects = []
+        for _ in range(fuzz):
+            width, height = rng.randint(5, 16), rng.randint(4, 10)
+            grid = [['#']*width for _ in range(height)]
+            inside = [(x, y) for x in range(1, width-1) for y in range(1, height-1)]
+            for x, y in inside:
+                grid[y][x] = rng.choice('.......#~')
+            rng.shuffle(inside)
+            for (x, y), tile in zip(inside, rng.choice(('SE', 'SEa', 'SEaA', 'SEbB', 'SEaAbB', 'SEA'))):
+                grid[y][x] = tile
+            level = dict(format='le/1', name='Trial', rows=[''.join(row) for row in grid])
+            if rng.random() < .35:
+                level['survey'] = dict(minSteps=rng.randint(0, 10), checkpoints=[inside[0]])
+            projects.append(dict(project, map=level))
+        script = """import {validate} from './site/agents/sdk.js';
+        console.log(JSON.stringify((await Bun.stdin.json()).map(input=>validate(input))));"""
+        reports = json.loads(run(['bun', '-e', script], json.dumps(projects).encode()))
+        accepted = sum(r['ok'] for r in reports)
+        if fuzz >= 100:
+            assert 0 < accepted < fuzz
+        for doc, report in zip(projects, reports, strict=True):
+            native = reply([CLI, 'validate'], json.dumps(doc).encode(), 0 if report['ok'] else 2,
+                           None if report['ok'] else 'PROJECT')
+            assert native == report, doc['map']
+        print('Project parity', accepted, 'accepted and', fuzz-accepted, 'rejected', flush=True)
     print('Network blocked' if offline else 'Normal run', '· 9 laps matched across API, SDK and Rust',
           '· CSV identical · malformed inputs and output collisions rejected',
           '· extra traces', fuzz, flush=True)
@@ -166,7 +307,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--offline', action='store_true', help='Repeat with sockets blocked in Linux child processes')
     parser.add_argument('--schemas', action='store_true', help='Also check the three schemas using Python jsonschema')
-    parser.add_argument('--fuzz', type=int, default=0, help='Extra deterministic cross-engine traces')
+    parser.add_argument('--fuzz', type=int, default=0, help='Extra deterministic traces and project maps per engine')
     args = parser.parse_args()
     schemas = validators(args.schemas)
     checks(False, schemas, 0 if args.offline else args.fuzz)

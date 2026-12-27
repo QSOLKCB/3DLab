@@ -57,10 +57,13 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - Both engines run the same input sequence at 120 Hz. [Parity checks](docs/GAME-KIT.md) compare route selection, movement, blocked axes, jumps, relay activation, gate openings and crossings, flag pickup, return and capture. Automated runs leave local records unchanged.
 - The native suite exercises the extracted ZIP with 1,022 traces, 15 invalid maps and a deliberate one-tick mismatch. Chromium exported matching custom ZIPs online and offline. A windowed Godot 4.8 session completed both the automatic replay and a separate keyboard-controlled capture.
 
-## 3DL-006 · API, SDK and Rust CLI for AI agents · implemented for Copper Run
+## 3DL-006 · API, SDK and Rust CLI for AI agents · implemented for 3DL-002 through 3DL-004
 
 - The [local JSON API and JavaScript SDK](docs/AGENT-API.md) expose discovery, validation, fixed-tick replays and grip sweeps with versioned schemas and TypeScript declarations. The [native Rust CLI](cli/README.md) supports files, stdin, structured errors and exclusive CSV export.
 - The same [Copper Run JSON](site/agents/Copper-Run.json) matched all nine [3DL-002 results](docs/test-track.csv) through the three interfaces with networking blocked. The native CSV matched byte for byte. Another 1,000 traces agreed across the two engines at the published precision.
+- [Terrain](site/agents/Terrain.json) replays 1, 5 and 20 km flights. The fixed-camera cost model matched both renderers at all 501 [stations](docs/terrain.csv) per reference seed. Each 20 km flight compared 43,050 vertex pairs.
+- [Lighting](site/agents/Lighting.json) rebuilds the cascades, ground bake and contact rays for chase, overhead and kerb. The five budget rows and four isolated passes per view matched [3DL-004](docs/lighting.json).
+- Native [project validation](cli/src/project.rs) checks the six configurations, sound recipes, Level-Edit maps and plans, including reachability and survey constraints. The parity suite runs across all three interfaces with networking blocked.
 
 ### Remaining work and verification
 
@@ -79,4 +82,4 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 | Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
 | Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
-| Agent tools | Copper Run replay and sweep. The JavaScript API and SDK also validate full project JSON. The Rust CLI validates traces. | Extend commands to terrain and lighting, compare additional architectures and test native project validation. Keep execution offline and check against the existing experiment results. |
+| Agent tools | Offline replays on Linux x86-64. Terrain uses the reference aspect ratio, lighting uses three fixed prepasses and project validation accepts JSON. | Repeat the comparisons on ARM64. Compare additional viewport sizes and lighting poses against fresh browser captures. Add bounded native inspection of portable ZIPs and embedded GLBs. |

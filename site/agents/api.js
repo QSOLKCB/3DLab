@@ -1,5 +1,8 @@
-// The same synchronous contract serves local scripts, stdin and loopback HTTP.
-// No timers, rendering or access to a live game's state.
+// The same contract serves local scripts, stdin and loopback HTTP.
+// Only the lighting prepass loads asynchronously. No live game state is read.
+import {terrainInput,surveyRoute} from './terrain.js';
+import {lightingInput,measureLight,views,budgets} from './lighting.js';
+import {routes,interval} from '../src/survey.js';
 import {experiment,maxTicks,readTest} from '../src/test-track.js';
 import {chassis,handlingLimits} from '../src/sim.js';
 import {readProject} from '../src/project.js';
@@ -44,18 +47,31 @@ export function request(message){
   const keys=['format','command'];
   if(command!=='list')keys.push('input');
   if(command==='replay'||command==='sweep')keys.push('ticks','lateral');
-  if(!['list','validate','replay','sweep'].includes(command)||Object.keys(message).some(k=>!keys.includes(k))){
+  if(!['list','validate','replay','sweep','terrain','lighting'].includes(command)||Object.keys(message).some(k=>!keys.includes(k))){
     return failure('REQUEST','Unknown command or field.');
   }
   if(command==='list')return success({experiments:[{id:'3DL-002',name:'Copper Run',
     input:'3dlab.track/1',hz:HZ,maxTicks,chassis:chassis.map(c=>c.name),
-    settings:structuredClone(settings),sweep:[...defaults]}]});
+    settings:structuredClone(settings),sweep:[...defaults]},
+    {id:'3DL-003',name:'Terrain',input:'3dlab.terrain/1',routes:[...routes],interval,seed:[0,4294967295]},
+    {id:'3DL-004',name:'Lighting',input:'3dl-lighting/1',views:[...views],sizes:[...budgets],tick:480}]});
 
   let data,total;
   const project=command==='validate'&&input?.format==='3dlab.project/1';
   try{
     if(new TextEncoder().encode(JSON.stringify(input)).length>maxBytes){
       return failure('SIZE','Input exceeds 1 MiB.');
+    }
+    if(command==='terrain'||(command==='validate'&&input?.format==='3dlab.terrain/1')){
+      const options=terrainInput(input);
+      if(!options)return failure('TERRAIN','Invalid terrain survey.');
+      return success(command==='validate'?options:surveyRoute(options));
+    }
+    if(command==='lighting'||(command==='validate'&&input?.format==='3dl-lighting/1')){
+      const options=lightingInput(input);
+      if(!options)return failure('LIGHTING','Invalid lighting capture.');
+      if(command==='validate')return success(options);
+      return measureLight(options).then(success).catch(()=>failure('IO','Cannot rebuild lighting prepass.'));
     }
     if(project){
       const {format,scene}=readProject(input);

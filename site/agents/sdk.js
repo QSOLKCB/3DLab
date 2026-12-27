@@ -3,6 +3,8 @@ import {format,request} from './api.js';
 
 export const list=()=>request({format,command:'list'});
 export const validate=input=>request({format,command:'validate',input});
+export const terrain=input=>request({format,command:'terrain',input});
+export const lighting=async input=>request({format,command:'lighting',input});
 export const replay=(input,options={})=>request({...options,format,command:'replay',input});
 export const sweep=(input,options={})=>request({...options,format,command:'sweep',input});
 

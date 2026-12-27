@@ -1,5 +1,6 @@
 // Native port of site/src/{sim,test-track}.js and site/vendor/grip.js.
 // The browser export can include stock and runs. Neither enters this model.
+use crate::integer;
 use serde_json::{json, Value};
 use std::fmt::Write;
 
@@ -9,13 +10,13 @@ const DT: f64 = 1.0 / HZ as f64;
 const CARS: [(&str, f64); 3] = [("Jackal", 1.15), ("Mako", 1.0), ("Rampart", 1.48)];
 pub const SWEEP: [usize; 3] = [60, 100, 140];
 
-pub fn catalogue() -> Value {
-    json!({"experiments":[{
+pub fn descriptor() -> Value {
+    json!({
         "id":"3DL-002","name":"Copper Run","input":"3dlab.track/1",
         "hz":HZ,"maxTicks":MAX_TICKS,"chassis":CARS.map(|car|car.0),
         "settings":{"grip":[40,160],"power":[55,165],"mass":[60,180],"lateral":[40,160]},
         "sweep":SWEEP
-    }]})
+    })
 }
 
 pub struct Track {
@@ -25,11 +26,6 @@ pub struct Track {
     grip: usize,
     mass: usize,
     trace: Vec<(usize, f64, f64, bool)>,
-}
-
-fn integer(value: &Value, lo: usize, hi: usize) -> Option<usize> {
-    let n = value.as_f64()?;
-    (n.fract() == 0.0 && n >= lo as f64 && n <= hi as f64).then_some(n as usize)
 }
 
 impl Track {

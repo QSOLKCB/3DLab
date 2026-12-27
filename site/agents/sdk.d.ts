@@ -11,17 +11,60 @@ export type Run = {
   missedGates: number[]
 };
 export type Report = {hz: 120, ticks: number, setup: Setup, runs: Run[]};
+export type Terrain = {
+  format: '3dlab.terrain/1', seed: number, metres: 1000 | 5000 | 20000
+};
+export type TerrainStats = {
+  generated:number, retired:number, edges:number, pairs:number, mismatches:number,
+  maxGap:number, maxNormal:number, maxColor:number
+};
+export type Survey = {
+  seed:number, metres:Terrain['metres'], interval:40, simulationHz:120, residentTiles:49,
+  model:'3DL-003/764x451',
+  samples:(TerrainStats & {
+    station:number, tick:number, tileX:number, tileS:number, x:number, y:number, forward:number,
+    softwareCalls:number, softwareTriangles:number, webgl2Calls:number, webgl2Triangles:number
+  })[],
+  summary:TerrainStats & {
+    verifiedMetres:number, ticks:number,
+    firstFault:null | {metres:number, tile:[number,number], neighbour:[number,number],
+      gap:number, normal:number, color:number, first:number}
+  }
+};
+export type Size = 1024 | 512 | 256 | 128 | 0;
+export type Lighting = {
+  format:'3dl-lighting/1', view:'chase' | 'overhead' | 'kerb',
+  selectedSize?:Size, baked?:boolean, contacts?:boolean
+};
+export type Measurement = {
+  size:Size, depthTexels:number, depthBytes:number, bakeBytes:number, contactSteps:0 | 16,
+  overlap:number, edgePixels:number, recall:number, precision:number, edgeF1:number
+};
+export type Capture = Required<Lighting> & {
+  renderer:'software', width:960, height:540, scene:string, tick:480, hz:120, metres:number,
+  camera:{world:number[], projection:number[]},
+  light:{time:string, sun:number, fill:number, haze:number, direction:number[]},
+  splits:number[], edgeThreshold:51, edgeTolerancePx:1, referenceSize:1024, contactSamples:number,
+  measurements:Measurement[], isolated:Record<'cascades' | 'baked' | 'contacts' | 'unshadowed',Measurement>
+};
 export type Experiment = {
   id: '3DL-002', name: 'Copper Run', input: Track['format'], hz: 120, maxTicks: number,
   chassis: Chassis[], settings: Record<keyof Setup | 'lateral',[number,number]>, sweep: number[]
+} | {
+  id:'3DL-003', name:'Terrain', input:Terrain['format'], routes:Terrain['metres'][], interval:40, seed:[0,4294967295]
+} | {
+  id:'3DL-004', name:'Lighting', input:Lighting['format'], views:Lighting['view'][], sizes:Size[], tick:480
 };
-export type ErrorCode = 'VERSION' | 'REQUEST' | 'JSON' | 'SIZE' | 'TRACE' | 'PROJECT' |
+export type ErrorCode = 'VERSION' | 'REQUEST' | 'JSON' | 'SIZE' | 'TRACE' | 'PROJECT' | 'TERRAIN' | 'LIGHTING' |
   'TICKS' | 'LATERAL' | 'IO' | 'USAGE';
 export type Response<C extends string,T> = {format:'3dlab.agent/1'} & (
   {ok:true, command:C, result:T} | {ok:false, error:{code:ErrorCode, message:string}});
 export function list(): Response<'list',{experiments: Experiment[]}>;
 export function validate(input: unknown): Response<'validate',
-  {format:'3dlab.track/1',hz:120,ticks:number} | {format:'3dlab.project/1',scene:string}>;
+  {format:'3dlab.track/1',hz:120,ticks:number} | {format:'3dlab.project/1',scene:string} |
+  Terrain | Required<Lighting>>;
+export function terrain(input:Terrain): Response<'terrain',Survey>;
+export function lighting(input:Lighting): Promise<Response<'lighting',Capture>>;
 export function replay(input: Track, options?: {ticks?:number, lateral?:number}): Response<'replay',Report>;
 export function sweep(input: Track, options?: {ticks?:number, lateral?:number[]}): Response<'sweep',Report>;
 export function compare(result: Report, from: number, to: number): {

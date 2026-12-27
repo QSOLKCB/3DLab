@@ -96,3 +96,42 @@ test('opt-in loopback endpoint accepts only bounded JSON POST requests from loca
     }
   }finally{server.stop(true);}
 });
+
+test('agent discovery and validation cover both surveys without running them',async()=>{
+  const terrain={format:'3dlab.terrain/1',seed:0,metres:5000};
+  const light={format:'3dl-lighting/1',view:'kerb'};
+  const [,flight,shadow]=list().result.experiments;
+  expect(flight.routes).toEqual([1000,5000,20000]);
+  expect(shadow.views).toEqual(['chase','overhead','kerb']);
+  shadow.sizes.length=0;
+  flight.routes.reverse();
+  expect(list().result.experiments[2].sizes).toEqual([1024,512,256,128,0]);
+  expect(validate({...terrain,summary:{mismatches:1}}).result).toEqual(terrain);
+  expect(validate(light).result).toEqual({...light,selectedSize:256,baked:true,contacts:true});
+  for(const [command,input] of [['terrain',terrain],['lighting',light]]){
+    for(const extra of [{ticks:1},{lateral:100},{url:'remote'}]){
+      rejected(await request({format,command,input,...extra}),'REQUEST');
+    }
+    rejected(validate({...input,tick:0,simulationHz:0}),command.toUpperCase());
+  }
+  rejected(await request({format,command:'terrain',input:light}),'TERRAIN');
+  rejected(await request({format,command:'lighting',input:terrain}),'LIGHTING');
+});
+
+test('loopback replays surveys from the local inputs and waits for lighting',async()=>{
+  const server=serve(0);
+  try{
+    const post=async(command,input)=>{
+      const response=await fetch(server.url+'v1',{method:'POST',
+        headers:{'content-type':'application/json'},body:JSON.stringify({format,command,input})});
+      expect(response.status).toBe(200);
+      return (await response.json()).result;
+    };
+    const sample=await post('terrain',{format:'3dlab.terrain/1',seed:1983,metres:1000});
+    expect(sample.samples).toHaveLength(26);
+    expect(sample.samples[0]).toMatchObject({softwareCalls:24,softwareTriangles:29839,webgl2Calls:25,webgl2Triangles:31359});
+    const [chase]=await Bun.file(new URL('../docs/lighting.json',import.meta.url)).json();
+    const capture=await post('lighting',{format:'3dl-lighting/1',view:'chase'});
+    expect(capture).toEqual(chase);
+  }finally{server.stop(true);}
+},15000);

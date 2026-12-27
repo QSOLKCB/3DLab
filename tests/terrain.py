@@ -59,6 +59,22 @@ def run(browser,url,offline,software,long_run):
         raw=export('#flightcsv')
         doc=json.loads(data)
         samples=doc['samples']
+        sdk='lab/agents/sdk.js' if offline else './agents/sdk.js'
+        replay=page.evaluate("""async ([module,input])=>{
+            const {terrain}=await import(module);
+            return terrain(input);
+        }""",[sdk,doc])
+        assert replay['ok']
+        for actual,model in zip(samples,replay['result']['samples'],strict=True):
+            for key in ('station','tick','tileX','tileS','edges','pairs','generated','retired','mismatches'):
+                assert actual[key]==model[key]
+            for key in ('x','y','forward'):
+                assert abs(actual[key]-model[key])<0.00000051
+            # The cost model uses the reference viewport. A resized panel can
+            # submit a different set of tiles at the same flight position.
+            if doc['settings']['aspect']==764/451:
+                assert actual['calls']==model[mode+'Calls']
+                assert actual['triangles']==model[mode+'Triangles']
         rows=list(csv.DictReader(io.StringIO(raw.decode())))
         assert doc['seed']==seed and doc['metres']==length
         assert doc['renderer']==('Software' if software else 'WebGL 2')

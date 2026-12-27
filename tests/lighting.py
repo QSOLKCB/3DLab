@@ -105,6 +105,12 @@ def check(browser,url,offline,renderer):
             el('#lightView').select_option(view)
             el('#lightBody').wait_for()
         report=download()
+        sdk='lab/agents/sdk.js' if offline else './agents/sdk.js'
+        replay=page.evaluate("""async ([module,input])=>{
+            const {lighting}=await import(module);
+            return lighting(input);
+        }""",[sdk,report])
+        assert replay['ok'] and replay['result']==report,view
         assert report['view']==view and report['tick']==480 and report['hz']==120
         assert report['renderer']=='software' and report['selectedSize']==256
         assert report['baked'] and report['contacts'] and report['contactSamples']>0

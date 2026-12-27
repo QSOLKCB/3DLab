@@ -117,3 +117,23 @@ export function bakeGround(heights,n,cell){
   }
   return smooth;
 }
+
+export function groundMask(cpu,world,uv,depth,vertical){
+  const {w:width,h:height}=cpu;
+  const n=bakeSize,radius=18;
+  const heights=depth.map(z=>Math.max(0,(z-vertical[1])/vertical[0]));
+  const texture=bakeGround(heights,n,2*radius/n);
+  const result=new Uint8Array(width*height);
+  for(let y=0;y<height;y++)for(let x=0,i=y*width;x<width;x++,i++){
+    if(!cpu.receivers[i])continue;
+    const d=1/cpu.depth[i],px=(x+.5-width/2)*d/cpu.f,py=(height/2-y-.5)*d/cpu.f;
+    const h=world[1]*px+world[5]*py-world[9]*d+world[13];
+    if(h<-.07||h>.015)continue;
+    const u=uv[0]*px+uv[4]*py-uv[8]*d+uv[12]-.5,v=uv[1]*px+uv[5]*py-uv[9]*d+uv[13]-.5;
+    if(u<0||v<0||u>=n-1||v>=n-1)continue;
+    const a=u|0,b=v|0,j=b*n+a,fx=u-a,fy=v-b;
+    result[i]=Math.round((texture[j]*(1-fx)+texture[j+1]*fx)*(1-fy)
+      +(texture[j+n]*(1-fx)+texture[j+n+1]*fx)*fy);
+  }
+  return result;
+}

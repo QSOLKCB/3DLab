@@ -1,19 +1,10 @@
 import * as T from 'three';
-import {cells,width,spacing,radius,randomAt,stream} from './terrain.js';
+import {width,radius,forest,inHorizon,stream} from './terrain.js';
 
 // Conifers share the ground tile's indexed draw. Only the south-west corner
 // of each cell owns a tree, so a shared vertex cannot sprout two copies.
 function geometry(t,seed){
-  const trees=[];
-  for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
-    const k=(j*(cells+1)+i)*3,h=t.position[k+1];
-    if(h<3||h>61||t.normal[k+1]<.8)continue;
-    const x=t.x*cells+i,s=t.s*cells+j,r=randomAt(seed^71,x,s);
-    const cover=randomAt(seed^95,Math.floor(x/6),Math.floor(s/6));
-    if(r>cover*.72)continue;
-    const size=5+randomAt(seed^52,x,s)*10;
-    trees.push([i*spacing+3*Math.sin(r*71),h,j*spacing+3*Math.cos(r*81),size,r]);
-  }
+  const trees=forest(t,seed);
   const g=new T.BufferGeometry(),count=t.position.length+trees.length*18;
   const pos=new Float32Array(count),normal=new Float32Array(count),color=new Float32Array(count);
   const idx=new Uint16Array(t.index.length+trees.length*15);
@@ -49,9 +40,7 @@ function geometry(t,seed){
 const inner=380**2,outer=(radius*width-32)**2;
 function horizon(t,x,s){
   const dx=t.x*width-x,ds=t.s*width-s;
-  const nearest=Math.max(0,Math.abs(dx+width/2)-width/2-spacing)**2+
-    Math.max(0,Math.abs(ds+width/2)-width/2-spacing)**2;
-  t.mesh.visible=nearest<outer;
+  t.mesh.visible=inHorizon(dx,ds);
   if(!t.mesh.visible)return;
   const position=t.mesh.geometry.attributes.position,src=t.original;
   let changed=false;

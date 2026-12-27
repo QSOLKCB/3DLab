@@ -136,3 +136,23 @@ export function stream(seed,add=()=>{},remove=()=>{}){
   }
   return {tiles,stats,move,clear(){for(const t of tiles.values())discard(t);cx=cs=undefined;}};
 }
+
+// Shared by the renderer and the headless survey cost model.
+export function forest(t,seed){
+  const trees=[];
+  for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
+    const k=(j*(cells+1)+i)*3,h=t.position[k+1];
+    if(h<3||h>61||t.normal[k+1]<.8)continue;
+    const x=t.x*cells+i,s=t.s*cells+j,r=randomAt(seed^71,x,s);
+    const cover=randomAt(seed^95,Math.floor(x/6),Math.floor(s/6));
+    if(r>cover*.72)continue;
+    const size=5+randomAt(seed^52,x,s)*10;
+    trees.push([i*spacing+3*Math.sin(r*71),h,j*spacing+3*Math.cos(r*81),size,r]);
+  }
+  return trees;
+}
+export function inHorizon(dx,ds){
+  const nearest=Math.max(0,Math.abs(dx+width/2)-width/2-spacing)**2+
+    Math.max(0,Math.abs(ds+width/2)-width/2-spacing)**2;
+  return nearest<(radius*width-32)**2;
+}

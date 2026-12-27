@@ -28,6 +28,8 @@ def build():
         code = re.sub(r"""from\s+['"](\.{1,2}/[^'"]+)['"]""",resolve,path.read_text())
         imports['three' if name=='vendor/three/three.module.min.js' else 'lab/'+name] = url('text/javascript',code.encode())
     media = {p.name:url(TYPES[p.suffix],p.read_bytes()) for p in sorted((SITE/'media').iterdir())}
+    for path in sorted((SITE/'agents/lighting').glob('*.z')):
+        media['lighting/'+path.name] = url('application/octet-stream',path.read_bytes())
     page = (SITE/'index.html').read_text()
     css = (SITE/'style.css').read_text().replace('./media/space.woff2',media.pop('space.woff2'))
     page = page.replace('<link rel="stylesheet" href="./style.css">','<style>'+css+'</style>')

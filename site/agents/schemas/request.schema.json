@@ -5,7 +5,7 @@
   "required": ["format", "command"],
   "properties": {
     "format": {"const": "3dlab.agent/1"},
-    "command": {"enum": ["list", "validate", "replay", "sweep"]},
+    "command": {"enum": ["list", "validate", "replay", "sweep", "terrain", "lighting"]},
     "input": {},
     "ticks": {"$ref": "#/$defs/ticks"},
     "lateral": {}
@@ -19,7 +19,7 @@
       "required": ["input"],
       "properties": {
         "command": {"const": "validate"}, "ticks": false, "lateral": false,
-        "input": {"oneOf": [{"$ref": "#/$defs/track"}, {"$ref": "#/$defs/project"}]}
+        "input": {"oneOf": [{"$ref": "#/$defs/track"}, {"$ref": "#/$defs/project"}, {"$ref": "#/$defs/terrain"}, {"$ref": "#/$defs/lighting"}]}
       }
     },
     {
@@ -35,9 +35,46 @@
         "command": {"const": "sweep"}, "input": {"$ref": "#/$defs/track"},
         "lateral": {"type": "array", "items": {"$ref": "#/$defs/grip"}, "minItems": 1, "maxItems": 121, "uniqueItems": true}
       }
+    },
+    {
+      "required": ["input"],
+      "properties": {"command": {"const": "terrain"}, "ticks": false, "lateral": false, "input": {"$ref": "#/$defs/terrain"}}
+    },
+    {
+      "required": ["input"],
+      "properties": {"command": {"const": "lighting"}, "ticks": false, "lateral": false, "input": {"$ref": "#/$defs/lighting"}}
     }
   ],
   "$defs": {
+    "terrain": {
+      "type": "object",
+      "required": ["format", "seed", "metres"],
+      "properties": {
+        "format": {"const": "3dlab.terrain/1"},
+        "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "metres": {"enum": [1000, 5000, 20000]},
+        "interval": {"const": 40},
+        "simulationHz": {"const": 120},
+        "tileWidth": {"const": 192},
+        "cells": {"const": 24},
+        "residentTiles": {"const": 49}
+      }
+    },
+    "lighting": {
+      "type": "object",
+      "required": ["format", "view"],
+      "properties": {
+        "format": {"const": "3dl-lighting/1"},
+        "view": {"enum": ["chase", "overhead", "kerb"]},
+        "selectedSize": {"enum": [1024, 512, 256, 128, 0]},
+        "baked": {"type": "boolean"},
+        "contacts": {"type": "boolean"},
+        "tick": {"const": 480},
+        "hz": {"const": 120},
+        "width": {"const": 960},
+        "height": {"const": 540}
+      }
+    },
     "ticks": {"type": "integer", "minimum": 1, "maximum": 10800},
     "grip": {"type": "integer", "minimum": 40, "maximum": 160},
     "axis": {"type": "number", "minimum": -1, "maximum": 1},
@@ -66,7 +103,7 @@
       }
     },
     "project": {
-      "description": "The browser's readProject additionally validates all options, map and sound recipes.",
+      "description": "Each implementation additionally validates all options, map and sound recipes.",
       "type": "object", "required": ["format", "scene", "config", "map", "sounds"],
       "properties": {
         "format": {"const": "3dlab.project/1"},
