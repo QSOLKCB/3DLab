@@ -56,7 +56,24 @@ export type Experiment = {
   id:'3DL-004', name:'Lighting', input:Lighting['format'], views:Lighting['view'][], sizes:Size[], tick:480
 };
 export type BinaryInput = ArrayBuffer | Uint8Array | Blob;
+export type Vec3 = [number,number,number];
+export type RGBA = [number,number,number,number];
+export type TextureBinding = {
+  index:number, image:number, texCoord:number, offset:[number,number], scale:[number,number],
+  rotation:number, wrapS:number, wrapT:number, magFilter:number, minFilter:number, srgb:boolean
+};
+export type MaterialInfo = {
+  index:number|null, name:string, unlit:boolean, doubleSided:boolean, alphaMode:'OPAQUE'|'MASK'|'BLEND',
+  alphaCutoff:number, baseColorFactor:RGBA, metallicFactor:number, roughnessFactor:number,
+  normalScale:number, occlusionStrength:number, emissiveFactor:Vec3, emissiveStrength:number,
+  maps:Partial<Record<'baseColorTexture'|'metallicRoughnessTexture'|'normalTexture'|'occlusionTexture'|'emissiveTexture',TextureBinding>>,
+  sample:{baseColor:RGBA, discard:boolean,
+    lit:null|{metallic:number,roughness:number,occlusion:number,normal:Vec3,emissive:Vec3}}
+};
 export type ModelInfo = {
+  bounds:{min:Vec3,max:Vec3,size:Vec3},
+  images:{mimeType:'image/png'|'image/jpeg',width:number,height:number,rgbaSHA256:string}[],
+  materials:MaterialInfo[],
   vertices:number, triangles:number, skins:number, clips:number, morphs:number, draco:boolean, meshopt:boolean
 };
 export type GLBReport = {format:'glb/2', size:number, sha256:string, info:ModelInfo};

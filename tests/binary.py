@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import struct
 import zlib
+import surfaces
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
@@ -111,6 +112,7 @@ def cases(preexec):
     yield 'full', 'zip', archive(list(models.values())), True
     yield 'duplicates', 'zip', archive([models['skin']]*2), True
     anim = models['animation']
+    yield from surfaces.cases(change, sparse_triangle(), archive, models)
     yield 'sparse', 'glb', sparse_triangle(), True
     yield 'texture', 'glb', textured_glb(anim), True
     yield 'texture-crc', 'glb', textured_glb(anim, True), False
@@ -224,6 +226,9 @@ def chromium(enabled):
             assert result['opened'] == expected['ok'], (path.name, result.get('reason'))
             if expected['ok']:
                 assert result['report'] == expected['result'], path.name
+            if result.get('delta') is not None:
+                print('Chromium image channel difference', path.name, result['delta'], flush=True)
+                assert result['delta'] <= (2 if path.name=='jpeg.glb' else 0)
             assert not external, external
         compare.page = page
         yield compare
@@ -315,8 +320,11 @@ def run():
             if ok:
                 valid += 1
                 result = answer['result']
+                surfaces.verify(name, result)
                 if kind == 'glb':
                     assert result['sha256'] == digest(data) and result['size'] == len(data)
+                if name == 'chart':
+                    assert data == (ROOT/'site/agents/Surface.glb').read_bytes()
                 if name == 'full':
                     assert len(result['models']) == 8 and result['triangles'] == 48488 and result['vertices'] == 76617
                 if name == 'studio':

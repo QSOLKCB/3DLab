@@ -41,15 +41,66 @@
       }
     },
     "sha256": {"type":"string", "pattern":"^[0-9a-f]{64}$"},
+    "vec2":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},
+    "vec3":{"type":"array","items":{"type":"number"},"minItems":3,"maxItems":3},
+    "rgba":{"type":"array","items":{"type":"number","minimum":0,"maximum":1},"minItems":4,"maxItems":4},
+    "bounds":{
+      "type":"object","required":["min","max","size"],"additionalProperties":false,
+      "properties":{"min":{"$ref":"#/$defs/vec3"},"max":{"$ref":"#/$defs/vec3"},"size":{"$ref":"#/$defs/vec3"}}
+    },
+    "image":{
+      "type":"object","additionalProperties":false,"required":["mimeType","width","height","rgbaSHA256"],
+      "properties":{
+        "mimeType":{"enum":["image/png","image/jpeg"]},"rgbaSHA256":{"$ref":"#/$defs/sha256"},
+        "width":{"type":"integer","minimum":1,"maximum":8192},"height":{"type":"integer","minimum":1,"maximum":8192}
+      }
+    },
+    "binding":{
+      "type":"object","additionalProperties":false,
+      "required":["index","image","texCoord","offset","scale","rotation","wrapS","wrapT","magFilter","minFilter","srgb"],
+      "properties":{
+        "index":{"type":"integer","minimum":0},"image":{"type":"integer","minimum":0},
+        "texCoord":{"type":"integer","minimum":0,"maximum":3},"rotation":{"type":"number"},
+        "offset":{"$ref":"#/$defs/vec2"},"scale":{"$ref":"#/$defs/vec2"},"srgb":{"type":"boolean"},
+        "wrapS":{"enum":[10497,33071,33648]},"wrapT":{"enum":[10497,33071,33648]},
+        "magFilter":{"enum":[9728,9729]},"minFilter":{"enum":[9728,9729,9984,9985,9986,9987]}
+      }
+    },
+    "material":{
+      "type":"object","additionalProperties":false,
+      "required":["index","name","unlit","doubleSided","alphaMode","alphaCutoff","baseColorFactor","metallicFactor",
+        "roughnessFactor","normalScale","occlusionStrength","emissiveFactor","emissiveStrength","maps","sample"],
+      "properties":{
+        "index":{"type":["integer","null"],"minimum":0},"name":{"type":"string"},
+        "unlit":{"type":"boolean"},"doubleSided":{"type":"boolean"},"alphaMode":{"enum":["OPAQUE","BLEND","MASK"]},
+        "alphaCutoff":{"type":"number","minimum":0},"baseColorFactor":{"$ref":"#/$defs/rgba"},
+        "metallicFactor":{"type":"number","minimum":0,"maximum":1},"roughnessFactor":{"type":"number","minimum":0,"maximum":1},
+        "normalScale":{"type":"number"},"occlusionStrength":{"type":"number","minimum":0,"maximum":1},
+        "emissiveFactor":{"$ref":"#/$defs/vec3"},"emissiveStrength":{"type":"number","minimum":0},
+        "maps":{"type":"object","propertyNames":{"enum":["baseColorTexture","metallicRoughnessTexture","normalTexture",
+           "occlusionTexture","emissiveTexture"]},"additionalProperties":{"$ref":"#/$defs/binding"}},
+        "sample":{"type":"object","additionalProperties":false,"required":["baseColor","discard","lit"],
+          "properties":{"baseColor":{"$ref":"#/$defs/rgba"},"discard":{"type":"boolean"},
+            "lit":{"type":["object","null"],"additionalProperties":false,
+              "required":["metallic","roughness","occlusion","normal","emissive"],
+              "properties":{"metallic":{"type":"number"},"roughness":{"type":"number"},"occlusion":{"type":"number"},
+                "normal":{"$ref":"#/$defs/vec3"},"emissive":{"$ref":"#/$defs/vec3"}}}
+          }
+        }
+      }
+    },
     "modelInfo": {
       "type": "object", "additionalProperties": false,
-      "required": ["triangles","vertices","clips","skins","morphs","draco","meshopt"],
+      "required": ["triangles","vertices","clips","skins","morphs","draco","meshopt","bounds","images","materials"],
       "properties": {
         "triangles": {"type":"integer","minimum":1,"maximum":750000},
         "vertices": {"type":"integer","minimum":1,"maximum":3000000},
         "clips": {"type":"integer","minimum":0,"maximum":128},
         "skins": {"type":"integer","minimum":0},
         "morphs": {"type":"integer","minimum":0,"maximum":512},
+        "bounds":{"$ref":"#/$defs/bounds"},
+        "images":{"type":"array","items":{"$ref":"#/$defs/image"},"maxItems":256},
+        "materials":{"type":"array","items":{"$ref":"#/$defs/material"},"maxItems":1025},
         "draco": {"type":"boolean"}, "meshopt": {"type":"boolean"}
       }
     },

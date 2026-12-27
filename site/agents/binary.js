@@ -1,12 +1,13 @@
 // No scene or canvas is created. The browser and Bun use the same preflight,
 // embedded codecs and pose rules. A caller supplies bytes, never a path.
-import {readGLB,maxBytes,imageContainer} from '../src/glb.js';
+import {readGLB,maxBytes} from '../src/glb.js';
 import {readPortable,validatedPose,hash,maxArchive} from '../src/portable.js';
-import {MeshoptDecoder} from '../vendor/meshopt_decoder.module.js';
+import {measure} from './bounds.js';
+import {viewOf,surfaces} from '../src/surface.js';
 import {wrapper,wasm} from '../vendor/draco.js';
 
 export {maxArchive};
-const DRACO='KHR_draco_mesh_compression',MESHOPT='EXT_meshopt_compression';
+const DRACO='KHR_draco_mesh_compression';
 const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
 const types={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array};
 
@@ -42,8 +43,8 @@ function dracoWorker(){
                 min=Math.min(min,a[i]);max=Math.max(max,a[i]);
                 if(a[i]!==a[i%arity])spread=true;
               }
+              attributes.push({min,max,spread,values:arity>=3?a.slice():null});
               d._free(ptr);
-              attributes.push({min,max,spread});
             }
             results.push(attributes);
           }finally{d.destroy(mesh);d.destroy(decoder);}
@@ -70,6 +71,9 @@ async function draco(jobs){
 
 // Walk strided values in place. Apply sparse replacements before checking
 // bounds, finite numbers and strictly increasing animation key times.
+function normalized(v,ty){
+  return Math.max(-1,v/({5120:127,5121:255,5122:32767,5123:65535})[ty]);
+}
 function scan(a,views,parts){
   if(a.bufferView===undefined&&!a.sparse)return null;
   const type=types[a.componentType],width=type.BYTES_PER_ELEMENT,arity=components[a.type];
@@ -78,6 +82,7 @@ function scan(a,views,parts){
   const base=views[a.bufferView],start=a.byteOffset??0;
   const first=new Float64Array(arity);
   let min=Infinity,max=-Infinity,last=-Infinity,increasing=true,spread=false;
+  const decoded=arity>=3?new Float32Array(a.count*arity):null;
   const {indices,values,count=0}=a.sparse??{};
   let next=-1,cursor=0;
   function advance(){
@@ -94,6 +99,7 @@ function scan(a,views,parts){
     for(let j=0;j<arity;j++){
       const value=src?read.call(src,pos+j*width,true):0;
       check(Number.isFinite(value));
+      if(decoded)decoded[i*arity+j]=a.normalized?normalized(value,a.componentType):value;
       if(i===0)first[j]=value;
       else if(value!==first[j])spread=true;
       min=Math.min(value,min);max=Math.max(value,max);
@@ -102,18 +108,12 @@ function scan(a,views,parts){
     }
     if(patch){cursor++;advance();}
   }
-  return {min,max,last,increasing,spread};
+  return {min,max,last,increasing,spread,values:decoded};
 }
 
 async function checkPayload(bytes,{doc,info,seen},pose){
-  const start=28+new DataView(bytes).getUint32(12,true);
-  const chunk=part=>new Uint8Array(bytes,start+(part.byteOffset??0),part.byteLength);
   const views=[];
-  for(const part of doc.bufferViews){
-    const m=part.extensions?.[MESHOPT];
-    const v=m?await MeshoptDecoder.decodeGltfBufferAsync(m.count,m.byteStride,chunk(m),m.mode,m.filter):chunk(part);
-    views.push(new DataView(v.buffer,v.byteOffset,v.length));
-  }
+  for(let i=0;i<doc.bufferViews.length;i++)views.push(await viewOf(bytes,doc,i));
   const stats=doc.accessors.map(a=>scan(a,views,doc.bufferViews)),jobs=[],parts=[];
   for(const i of seen){
     const node=doc.nodes[i];
@@ -139,7 +139,11 @@ async function checkPayload(bytes,{doc,info,seen},pose){
     const a=p.attributes;
     if(p.extensions?.[DRACO]){
       const {attrs}=jobs[job];
-      decoded[job++].forEach((values,i)=>{stats[attrs[i][2]]=values;});
+      decoded[job++].forEach((record,i)=>{
+        const index=attrs[i][2],a=doc.accessors[index];
+        if(a.normalized&&record.values)record.values=record.values.map(v=>normalized(v,a.componentType));
+        stats[index]=record;
+      });
     }else if(p.indices!==undefined)check(stats[p.indices].max<vertices);
     if(stats[a.POSITION].spread)spread=true;
     if(node.skin!==undefined){
@@ -148,11 +152,8 @@ async function checkPayload(bytes,{doc,info,seen},pose){
     }
   }
   check(spread);
-  for(const image of doc.images??[]){
-    if(doc.bufferViews[image.bufferView].extensions?.[MESHOPT]){
-      imageContainer(views[image.bufferView],image.mimeType);
-    }
-  }
+  info.bounds=measure(doc,stats);
+  Object.assign(info,await surfaces(bytes,doc,views));
   const durations=(doc.animations??[]).map(clip=>{
     let duration=0;
     for(const channel of clip.channels){

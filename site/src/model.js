@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {clone} from '../vendor/three/utils/SkeletonUtils.js';
-import {inspectGLB} from './glb.js';
+import {round,surfaces} from './surface.js';
+import {readGLB} from './glb.js';
 import {checkSizes,validatedPose} from './portable.js';
 import {decode} from './decode.js';
 import {asset,weapon,vec,dispose,source} from './art.js';
@@ -98,15 +99,18 @@ export async function openModels(inputs,selected,append,isCurrent){
       const file=input instanceof File;
       const bytes=file?await input.arrayBuffer():input.bytes;
       const name=file?input.name.replace(/\.glb$/i,'').replace(/[\\/\x00-\x1f\x7f]/g,'_').trim().slice(0,128)||'Model':input.name;
-      const info=file?inspectGLB(bytes):input.info;
+      const {info,doc}=readGLB(bytes);
       triangles+=info.triangles;
       if(triangles>1500000)throw Error('Combined models exceed 1,500,000 triangles.');
+      Object.assign(info,await surfaces(bytes,doc));
       const {scene,animations}=await decode(bytes,info);
       const item={name,bytes,scene,animations,info};
       pending.push(item);
       checkModel(scene,animations,info);
       item.pose=checkPose(file?null:input.pose,animations,scene);
-      item.dimensions=new T.Box3().setFromObject(scene,true).getSize(vec()).toArray();
+      const box=new T.Box3().setFromObject(scene,true);
+      item.dimensions=box.getSize(vec()).toArray();
+      info.bounds={min:box.min.toArray().map(round),max:box.max.toArray().map(round),size:item.dimensions.map(round)};
     }
     if(!isCurrent())return false;
     if(!append)for(const old of library)dispose(old.scene);

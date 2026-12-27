@@ -64,9 +64,12 @@ function accessors(doc){
   const widths={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4};
   const components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
   const implicit=new Set();
-  let total=0;
+  let total=0,scalars=0;
   for(const [i,a] of data.entries()){
     check(positive(a.count)&&a.count<=3000000,'Invalid or unsupported accessor.');
+    if(a.normalized!==undefined)check(typeof a.normalized==='boolean'&&(!a.normalized||a.componentType<=5123),'Invalid normalization.');
+    scalars+=components[a.type]*a.count;
+    check(scalars<=33554432,'Too many geometry components.');
     const width=widths[a.componentType],size=components[a.type]*width;
     check(positive(size),'Unsupported GLB data type.');
     total+=a.count;
@@ -112,7 +115,10 @@ function animations(doc,seen){
 
 // Validate the container without creating an image or expanding pixel data.
 export function imageContainer(v,mime){
-  const n=v.byteLength,valid=ok=>check(ok,'Invalid embedded image.');
+  // The Three.js exporter includes zero alignment bytes in image views.
+  let n=v.byteLength;
+  if(n%4===0)while(n>0&&v.byteLength-n<3&&v.getUint8(n-1)===0)n--;
+  const valid=ok=>check(ok,'Invalid embedded image.');
   if(mime==='image/png'){
     valid(n>=45&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a);
     let data=false;
@@ -121,7 +127,7 @@ export function imageContainer(v,mime){
       valid(end<=n&&crc32(new Uint8Array(v.buffer,v.byteOffset+i+4,4+length))===v.getUint32(end-4));
       if(i===8)valid(type===0x49484452&&length===13&&v.getUint32(i+8)>0&&v.getUint32(i+12)>0);
       if(type===0x49444154&&length)data=true;
-      if(type===0x49454e44){valid(data&&length===0&&end===n);return;}
+      if(type===0x49454e44){valid(data&&length===0&&end===n);return n;}
       i=end;
     }
     valid(false);
@@ -137,7 +143,7 @@ export function imageContainer(v,mime){
       valid(size>=8&&v.getUint16(i+3)>0&&v.getUint16(i+5)>0);
       frame=true;
     }
-    if(marker===0xda){valid(frame&&size>=6&&i+size<n-2);return;}
+    if(marker===0xda){valid(frame&&size>=6&&i+size<n-2);return n;}
     i+=size;
   }
   valid(false);
@@ -206,10 +212,26 @@ export function readGLB(bytes){
     for(const [key,size] of [['translation',3],['scale',3],['rotation',4],['matrix',16]]){
       if(n[key]!==undefined)check(Array.isArray(n[key])&&n[key].length===size&&n[key].every(Number.isFinite),'Invalid node transform.');
     }
+    if(n.matrix!==undefined){
+      const a=n.matrix;
+      check(n.translation===undefined&&n.rotation===undefined&&n.scale===undefined&&
+        !a[3]&&!a[7]&&!a[11]&&Math.abs(a[15]-1)<=1e-12,'Use one affine transform.');
+      const dot=(i,j)=>a[i]*a[j]+a[i+1]*a[j+1]+a[i+2]*a[j+2];
+      for(const i of [0,4,8]){
+        const j=(i+4)%12;
+        check(Math.abs(dot(i,j))<=1e-6*Math.sqrt(dot(i,i)*dot(j,j)),'Invalid matrix shear.');
+      }
+    }
+    if(n.rotation)check(Math.abs(n.rotation.reduce((s,x)=>s+x*x,0)-1)<1e-4,'Invalid rotation.');
     if(n.mesh!==undefined){
       const parts=at(doc.meshes,n.mesh)?.primitives;
       check(parts?.length,'Missing mesh primitives.');
-      for(const p of parts)primitive(p,n);
+      for(const p of parts){
+        for(const w of [n.weights,doc.meshes[n.mesh].weights]){
+          if(w!==undefined)check(Array.isArray(w)&&w.length===(p.targets?.length??0)&&w.every(Number.isFinite),'Invalid morph weights.');
+        }
+        primitive(p,n);
+      }
     }
     for(const c of n.children||[])visit(c,depth+1);
   }
@@ -224,6 +246,9 @@ export function readGLB(bytes){
       'Invalid skeleton or inverse bind matrices.');
   }
   const checked=new Set(),start=28+new DataView(bytes).getUint32(12,true);
+  for(const key of ['images','textures','samplers','materials']){
+    check(doc[key]===undefined||Array.isArray(doc[key]),'Invalid material list.');
+  }
   materials(doc);
   for(const image of doc.images||[]){
     const part=at(doc.bufferViews,image.bufferView);

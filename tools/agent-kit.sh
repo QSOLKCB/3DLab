@@ -9,7 +9,7 @@ kit="$tmp/lab3d"
 mkdir "$kit"
 cp cli/target/release/lab3d cli/README.md cli/Cargo.lock LICENSE NOTICE "$kit/"
 bun examples/portable.js > build/Portable.zip
-cp build/Portable.zip site/media/kite.glb site/agents/*.json docs/test-track.csv docs/terrain.csv "$kit/"
+cp build/Portable.zip site/media/kite.glb site/agents/Surface.glb site/agents/*.json docs/test-track.csv docs/terrain.csv "$kit/"
 cp docs/lighting.json "$kit/lighting-reference.json"
 registry="${CARGO_HOME:-$HOME/.cargo}/registry/src"
 cp -R site/agents/schemas "$kit/"
@@ -38,6 +38,7 @@ test -s "$kit/licenses/meshopt-pure-1.3.0-LICENSE.md"
     rm check.csv
     ./lab3d validate Project.json > project-check.json
     ./lab3d validate Portable.zip > portable-check.json
+    ./lab3d validate Surface.glb > surface-check.json
     ./lab3d validate kite.glb > glb-check.json
     ./lab3d terrain Terrain.json > flight.json
     ./lab3d lighting Lighting.json > shadows.json

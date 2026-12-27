@@ -122,6 +122,7 @@ pub(super) struct Stats {
     pub last: f64,
     pub increasing: bool,
     pub spread: bool,
+    pub values: Vec<f32>,
 }
 impl Stats {
     pub fn new() -> Self {
@@ -131,6 +132,7 @@ impl Stats {
             last: f64::NEG_INFINITY,
             increasing: true,
             spread: false,
+            values: Vec::new(),
         }
     }
     fn add(&mut self, x: f64) -> Option<()> {
@@ -149,6 +151,7 @@ pub(super) struct Accessor<'a> {
     pub count: usize,
     pub components: usize,
     pub stats: Option<Stats>,
+    normalized: bool,
 }
 fn width(ty: usize) -> Option<usize> {
     match ty {
@@ -169,6 +172,20 @@ fn scalar(bytes: &[u8], ty: usize) -> f64 {
         5126 => f32::from_le_bytes(bytes[..4].try_into().unwrap()) as f64,
         _ => unreachable!(),
     }
+}
+
+fn component(x: f64, ty: usize, normalized: bool) -> Option<f32> {
+    if !normalized {
+        return Some(x as f32);
+    }
+    let divisor = match ty {
+        5120 => 127.,
+        5121 => 255.,
+        5122 => 32767.,
+        5123 => 65535.,
+        _ => return None,
+    };
+    Some((x / divisor).max(-1.) as f32)
 }
 
 fn scan(a: &Value, views: &[View], n: usize, ty: usize, components: usize) -> Option<Stats> {
@@ -210,6 +227,10 @@ fn scan(a: &Value, views: &[View], n: usize, ty: usize, components: usize) -> Op
     let mut patch = patches.into_iter().peekable();
     let mut stats = Stats::new();
     let mut first = [0.; 16];
+    if components >= 3 {
+        stats.values.reserve_exact(n * components);
+    }
+    let normalized = a["normalized"] == true;
     for i in 0..n {
         let bytes = if patch.peek().is_some_and(|p| p.0 == i) {
             Some(patch.next()?.1)
@@ -219,6 +240,9 @@ fn scan(a: &Value, views: &[View], n: usize, ty: usize, components: usize) -> Op
         for (k, initial) in first[..components].iter_mut().enumerate() {
             let x = bytes.map_or(0., |buf| scalar(&buf[k * w..], ty));
             stats.add(x)?;
+            if components >= 3 {
+                stats.values.push(component(x, ty, normalized)?);
+            }
             if i == 0 {
                 *initial = x;
             } else {
@@ -233,6 +257,7 @@ pub(super) fn accessors<'a>(doc: &'a Value, views: &[View]) -> Option<Vec<Access
     let list = doc["accessors"].as_array()?;
     require(list.len() <= 16384)?;
     let mut total = 0;
+    let mut scalars = 0;
     let mut out = vec![];
     for a in list {
         let count = integer(&a["count"], 1, 3_000_000)?;
@@ -249,6 +274,11 @@ pub(super) fn accessors<'a>(doc: &'a Value, views: &[View]) -> Option<Vec<Access
             "MAT4" => 16,
             _ => return None,
         };
+        scalars += components * count;
+        require(scalars <= 32 * 1024 * 1024)?;
+        if let Some(v) = a.get("normalized") {
+            require(v.is_boolean() && (v == false || ty <= 5123))?;
+        }
         let stats = if a.get("bufferView").is_some() || a.get("sparse").is_some() {
             Some(scan(a, views, count, ty, components)?)
         } else {
@@ -260,6 +290,7 @@ pub(super) fn accessors<'a>(doc: &'a Value, views: &[View]) -> Option<Vec<Access
             count,
             components,
             stats,
+            normalized: a["normalized"] == true,
         });
     }
     Some(out)
@@ -307,6 +338,9 @@ pub(super) fn draco(
                 let values = attr.read_values_strict::<$t>(points).ok()?;
                 for (k, &v) in values.iter().enumerate() {
                     stats.add(v as f64)?;
+                    if a.components >= 3 {
+                        stats.values.push(component(v as f64, a.ty, a.normalized)?);
+                    }
                     stats.spread |= values[k % a.components] != v;
                 }
             }};

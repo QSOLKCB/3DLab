@@ -1,0 +1,13 @@
+[package]
+name = "lab3d-pixels"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+png = "=0.18.1"
+zune-jpeg = { version = "=0.5.19", default-features = false, features = ["std"] }

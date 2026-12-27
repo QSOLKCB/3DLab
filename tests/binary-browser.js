@@ -5,12 +5,37 @@ async () => {
   const {validate}=await import('lab/agents/sdk.js');
   const file=document.querySelector('#testBinary').files[0];
   const sdk=await validate(file);
+  // Compare the common decoder with the real ImageBitmap from GLTFLoader,
+  // then check Three's material inputs independently of the report builder.
+  async function probe({bytes,scene,info}){
+    const {readGLB}=await import('lab/src/glb.js');
+    const {decodeImages}=await import('lab/src/surface.js');
+    const [{width,height,rgba}]=await decodeImages(bytes,readGLB(bytes).doc);
+    let m;
+    scene.traverse(o=>{if(o.isMesh)m=o.material;});
+    const image=m.map.image;
+    if(image.width!==width||image.height!==height)throw Error('Image dimensions');
+    const ctx=new OffscreenCanvas(width,height).getContext('2d');
+    ctx.drawImage(image,0,0);
+    const data=ctx.getImageData(0,0,width,height).data;
+    const error=Math.max(...data.map((x,i)=>Math.abs(x-rgba[i])));
+    const [surface]=info.materials;
+    const {offset,scale}=surface.maps.baseColorTexture;
+    const pairs=[[m.name,surface.name],[m.opacity,surface.baseColorFactor[3]],[m.alphaTest,surface.alphaCutoff],
+      [m.map.offset.toArray(),offset],[m.map.repeat.toArray(),scale],[m.color.toArray(),surface.baseColorFactor.slice(0,3)],
+      [!!m.isMeshBasicMaterial,surface.unlit]];
+    if(!surface.unlit)pairs.push([m.metalness,surface.metallicFactor],[m.roughness,surface.roughnessFactor],
+      [m.aoMapIntensity,surface.occlusionStrength],[m.emissiveIntensity,surface.emissiveStrength]);
+    if(!pairs.every(([a,b])=>JSON.stringify(a)===JSON.stringify(b)))throw Error('Loaded material differs');
+    return error;
+  }
   const before=models();
   try{
     if(file.name.endsWith('.glb')){
       await openModels([file],0,false,()=>true);
       const [{bytes,info}]=models();
-      return {sdk,opened:true,report:{format:'glb/2',size:bytes.byteLength,sha256:await hash(bytes),info}};
+      const delta=['chart.glb','jpeg.glb','unlit.glb'].includes(file.name)?await probe(models()[0]):null;
+      return {sdk,opened:true,delta,report:{format:'glb/2',size:bytes.byteLength,sha256:await hash(bytes),info}};
     }
     const bundle=await unpackProject(file);
     await openModels(bundle.models,bundle.selected,false,()=>true);

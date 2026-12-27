@@ -151,17 +151,34 @@ The SDK accepts a `Blob`, `File`, `Uint8Array` or `ArrayBuffer`. Use `await vali
 | Project | Both metadata files fit 256 KiB each. The project hash, settings, sound recipes, level rules, model list, selection and display names passed. |
 | Model library | Up to eight GLBs, 32 MiB each and 64 MiB combined. Every model matches its declared path, byte length and SHA-256. The scene limits are 750,000 triangles per file and 1,500,000 combined. |
 | Geometry | GLB 2 with a single embedded buffer payload and one scene. Local buffer ranges, strided and sparse values, topology, positions, indices, skin joints, morphs, animation times and saved poses are checked. Draco and Meshopt are decoded locally. External data references are rejected. |
-| Textures | Material and texture references, PNG chunk boundaries and CRCs, and JPEG frame and scan headers are checked. The studio performs pixel decoding, world-space bounds and rendering. |
+| Textures | All embedded images are decoded, including unused images. Validation resolves texture references and reports materials and transformed bounds. |
 
 The response command is `validate`. A ZIP result has format `3dlab.portable/1`, the project SHA-256, active scene, zero-based selection (null for an empty library), display flag, aggregate geometry and ordered models. Each model includes its archived path, name, size, hash, pose and geometry report. A standalone `glb/2` result has `size`, `sha256` and `info`. Failure returns `PORTABLE` for a rejected archive including an invalid member, `GLB` for a rejected standalone model or `SIZE` for an over-limit input. The agent returns no partial library. Checksums establish consistency with the supplied manifest. They do not identify its author.
 
-The [comparison suite](../tests/binary.py) fed the same bytes to Rust via path and stdin, the API, the SDK, and an offline [Chromium import](../tests/binary-browser.js) using the studio’s actual loader. All accepted 14 cases and rejected 69. Those cases include correctly rehashed bad geometry in the final model slot. All rejected a further 1,000 single-bit ZIP mutations. The native, API and SDK checks also cover the two maximum byte sizes and one byte above each. These are fixture results on Linux x86-64. A passing report does not guarantee a particular rendered appearance or acceptance of every possible glTF extension.
+The [comparison suite](../tests/binary.py) fed the same bytes to Rust via path and stdin, the API, the SDK, and an offline [Chromium import](../tests/binary-browser.js) using the studio’s actual loader. All accepted 24 cases and rejected 101. Those cases include correctly rehashed bad geometry in the final model slot. All rejected a further 1,000 single-bit ZIP mutations. The native, API and SDK checks also cover the two maximum byte sizes and one byte above each. These are fixture results on Linux x86-64. A passing report does not guarantee a particular rendered appearance or acceptance of every possible glTF extension.
 
 The [studio round trip](../tests/portable.py) creates a separate ZIP with a textured Kite, a custom level, edited sound and saved poses. Six models and 25,628 triangles matched across all four interfaces. The project reopened in a clean offline session with both Chromium SwiftShader and software rendering. A bad pose on the last model left the existing library intact.
 
 | Reproducible sample | SHA-256 |
 | --- | --- |
 | `bun examples/portable.js` → `Portable.zip` | `19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908` |
+
+### Texture, bounds and material reports
+
+Download [Surface.glb](https://qsolkcb.github.io/3DLab/agents/Surface.glb) or use the copy in the Linux kit. Run `./lab3d validate Surface.glb` and compare the result with `surface-check.json`. In the SDK, pass the same bytes to `await validate(file)`. The CLI, API and SDK return these fields under `result.info` for GLBs or `result.models[i].info` for ZIP members.
+
+| Field | Meaning |
+| --- | --- |
+| `images` | One record per embedded image in source order. `rgbaSHA256` covers every decoded byte in row-major, straight RGBA8, starting at the top left. PNG palette entries and transparency are expanded. Sixteen-bit PNGs use the high byte. JPEGs have opaque alpha. ICC profiles, EXIF orientation, GPU compression and premultiplication do not enter this digest. |
+| `bounds` | World-space minimum, maximum and size in metres computed from decoded positions. Includes nested matrices or TRS, instances of shared mesh data, morph defaults, joint transforms, normalised weights and inverse binds. This is the imported pose before playback, recentering or a saved pose override. Sizes use the unrounded extrema. Values are reported to six decimal places. |
+| `materials` | Each declared material and its factors, alpha mode, cutoff, double-sided flag, unlit flag and texture bindings. A primitive without a material adds one default entry with a null index. Texture bindings report the image index, UV set, transform, wrap, filter and colour space. |
+| `materials[i].sample` | A reproducible evaluation at UV (0.5, 0.5) on every UV set, using level zero and the magnification filter. Transform UVs, apply wrap modes, convert base colour and emissive texels from sRGB to linear light before filtering, then apply factors. `discard` tests MASK coverage. `lit` contains metallic (blue), roughness (green), occlusion (red), tangent-space normal and emissive output. Unlit materials return null for this group. |
+
+The probe tests material inputs. Final frame colour also depends on vertex attributes, the camera, lights, shadows and display conversion. For the [sample chart](../tests/surfaces.py), the bounds run from (−2, −3, 3) to (1, −1, 3). The transformed colour lookup yields linear RGBA (0.6, 0, 0, 0.5), below the 0.55 alpha cutoff. The other maps sample the lower right texel.
+
+The reader accepts up to three zero bytes at the end of a four-byte-aligned image view, as written by Three.js r169. Per GLB the reader allows 256 images, 8,192 pixels per axis, 16,777,216 pixels per image and 33,554,432 pixels combined. It accepts static PNG and JPEG, up to 1,024 declared materials and 33,554,432 accessor components. Limits apply before large output buffers are allocated. A bad texture in the final ZIP member rejects the import.
+
+The scalar [Rust decoder](../cli/pixels/src/lib.rs) also runs as local WebAssembly in the JS interfaces. [Chromium checks](../tests/binary-browser.js) independently read Three.js image bitmaps into a canvas and inspect loaded material properties. On the opaque test charts the largest absolute channel difference was zero for PNG and progressive JPEG. The test allows JPEG differences of two levels across browser decoders. The browser uses precise Three.js scene bounds independently of the agent implementations. Neither the comparison nor the pixel digest asserts GPU frame identity.
 
 ## Standalone Rust CLI
 

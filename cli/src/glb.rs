@@ -1,6 +1,8 @@
 // Independent implementation of the 3D Lab binary scene contract. Only the
 // supplied slice is visible to the parser and geometry decoders.
+mod bounds;
 mod buffers;
+mod surface;
 use crate::{integer, portable};
 use buffers::{Accessor, View};
 use serde_json::{json, Value};
@@ -97,11 +99,14 @@ pub struct Info {
     clips: usize,
     draco: bool,
     meshopt: bool,
+    bounds: Value,
+    images: Value,
+    materials: Value,
 }
 impl Info {
     pub fn report(&self) -> Value {
         json!({"triangles":self.triangles,"vertices":self.vertices,"morphs":self.morphs,
-            "skins":self.skins,"clips":self.clips,"draco":self.draco,"meshopt":self.meshopt})
+            "skins":self.skins,"clips":self.clips,"draco":self.draco,"meshopt":self.meshopt,"bounds":self.bounds,"images":self.images,"materials":self.materials})
     }
 }
 fn primitive(
@@ -247,8 +252,18 @@ pub fn pose_summary(pose: &Value) -> Value {
 }
 
 // Validate PNG chunk boundaries and CRCs or the JPEG frame and scan headers.
-// Pixel decoding stays with the studio.
-fn image_container(b: &[u8], mime: &str) -> Option<()> {
+// Reject invalid framing before passing any bytes to the pixel decoder.
+// Three r169 includes up to three zero alignment bytes in the image view.
+// Both PNG IEND and JPEG EOI have a nonzero final byte.
+fn image_container<'a>(mut b: &'a [u8], mime: &str) -> Option<&'a [u8]> {
+    if b.len() % 4 == 0 {
+        for _ in 0..3 {
+            let Some(shorter) = b.strip_suffix(&[0]) else {
+                break;
+            };
+            b = shorter;
+        }
+    }
     let u32be = |i| Some(u32::from_be_bytes(b.get(i..i + 4)?.try_into().ok()?));
     let u16be = |i| Some(u16::from_be_bytes(b.get(i..i + 2)?.try_into().ok()?) as usize);
     if mime == "image/png" {
@@ -267,7 +282,7 @@ fn image_container(b: &[u8], mime: &str) -> Option<()> {
                 data = true;
             }
             if kind == b"IEND" {
-                return require(data && len == 0 && end == b.len());
+                return (data && len == 0 && end == b.len()).then_some(b);
             }
             i = end;
         }
@@ -290,46 +305,11 @@ fn image_container(b: &[u8], mime: &str) -> Option<()> {
             frame = true;
         }
         if marker == 0xda {
-            return require(frame && size >= 6 && i + size < b.len() - 2);
+            return (frame && size >= 6 && i + size < b.len() - 2).then_some(b);
         }
         i += size;
     }
     None
-}
-
-fn materials(doc: &Value, views: &[View]) -> Option<()> {
-    let mut checked = HashSet::new();
-    let images = list(doc, "images")?;
-    for image in images {
-        let i = index(views, &image["bufferView"])?;
-        let mime = image["mimeType"].as_str()?;
-        if checked.insert((i, mime)) {
-            image_container(&views[i].data, mime)?;
-        }
-    }
-    let textures = list(doc, "textures")?;
-    for t in textures {
-        at(images, &t["source"])?;
-        if let Some(id) = t.get("sampler") {
-            at(list(doc, "samplers")?, id)?;
-        }
-    }
-    for m in list(doc, "materials")? {
-        let p = &m["pbrMetallicRoughness"];
-        for t in [
-            m.get("normalTexture"),
-            m.get("occlusionTexture"),
-            m.get("emissiveTexture"),
-            p.get("baseColorTexture"),
-            p.get("metallicRoughnessTexture"),
-        ]
-        .into_iter()
-        .flatten()
-        {
-            at(textures, &t["index"])?;
-        }
-    }
-    Some(())
 }
 
 pub fn inspect(bytes: &[u8], pose: &Value) -> Option<Info> {
@@ -408,7 +388,8 @@ pub fn inspect(bytes: &[u8], pose: &Value) -> Option<Info> {
             require(a.shape == "MAT4" && a.ty == 5126 && a.count == joints.len())?;
         }
     }
-    materials(&doc, &views)?;
+    info.bounds = bounds::measure(&doc, &data)?;
+    (info.images, info.materials) = surface::evaluate(&doc, &views)?;
     let durations = animations(&doc, &seen, &data)?;
     info.clips = durations.len();
     check_pose(pose, &durations, info.morphs)?;
@@ -420,6 +401,20 @@ pub fn validate(bytes: &[u8]) -> Option<Value> {
     Some(
         json!({"format":"glb/2","size":bytes.len(),"sha256":portable::sha256(bytes),"info":info.report()}),
     )
+}
+
+fn vector<const N: usize>(obj: &Value, key: &str, mut out: [f64; N]) -> Option<[f64; N]> {
+    if let Some(v) = obj.get(key) {
+        let arr = v.as_array()?;
+        require(arr.len() == N)?;
+        for (d, n) in out.iter_mut().zip(arr) {
+            *d = n.as_f64()?;
+        }
+    }
+    Some(out)
+}
+fn round(x: f64) -> f64 {
+    (x * 1e6).round() / 1e6
 }
 
 #[cfg(test)]
@@ -439,6 +434,24 @@ mod tests {
             bad[start] = 0;
             assert!(inspect(&bad, &Value::Null).is_none());
         }
+    }
+    #[test]
+    fn chart_decodes_every_channel_and_transforms_vertices() {
+        let info = inspect(
+            include_bytes!("../../site/agents/Surface.glb"),
+            &Value::Null,
+        )
+        .unwrap();
+        assert_eq!(info.bounds["min"], json!([-2.0, -3.0, 3.0]));
+        assert_eq!(info.bounds["max"], json!([1.0, -1.0, 3.0]));
+        let expected = [
+            255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 64, 128, 192, 255,
+        ];
+        assert_eq!(info.images[0]["rgbaSHA256"], portable::sha256(&expected));
+        let probe = &info.materials[0]["sample"];
+        assert_eq!(probe["discard"], true);
+        assert_eq!(probe["baseColor"], json!([0.6, 0.0, 0.0, 0.5]));
+        assert_eq!(probe["lit"]["metallic"], round(0.5 * 192. / 255.));
     }
     #[test]
     fn pose_duration_comes_from_the_keys() {

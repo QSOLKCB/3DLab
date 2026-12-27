@@ -18,6 +18,8 @@ The tyreGrip kernel allocates one force budget to braking, steering and accelera
 
 [The ZIP reader](../cli/src/portable.rs) implements the stored-entry profile in [archive.js](../site/src/archive.js). It uses crc32fast 1.5.0 for ZIP and PNG checksums and sha2 0.10.9 for manifest verification. [The GLB parser](../cli/src/glb.rs) follows the 3D Lab import profile. The [native decoder adapter](../cli/src/glb/buffers.rs) uses draco-core 2.7.1 and meshopt-pure 1.3.0 with Rust 1.88.0. The SDK uses the existing bundled WebAssembly decoders. The [kit builder](../tools/agent-kit.sh) copies the locked crates’ licence and notice files into the download.
 
+[Pixel decoding](../cli/pixels/src/lib.rs) uses png 0.18.1 and zune-jpeg 0.5.19. The local [Wasm module](../site/vendor/pixels.js) and [third-party notices](../site/vendor/Pixels-LICENSE.txt) ship in both browser editions. With Rust 1.88.0, the wasm32-unknown-unknown standard library and the locked crates cached, run `python3 tools/pixels.py --check` to verify the decoder or omit `--check` to rebuild it. The [original test charts](../tests/surfaces.py) include a 3 × 2 progressive JPEG and a 2 × 2 PNG with a known pixel digest.
+
 [The portable example](../examples/portable.js) uses the five studio fixtures and the original Kite. The build generates the ZIP from those local files and publishes the same bytes in the CLI kit and on Pages.
 
 ## [Demolab](https://github.com/QSOLKCB/Demolab/blob/28cfe6df6611051c2722886a1d9aa76a890918d6/web/engine.js)
