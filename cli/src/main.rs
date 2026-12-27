@@ -1,4 +1,6 @@
+mod glb;
 mod lighting;
+mod portable;
 mod project;
 mod terrain;
 mod track;
@@ -18,8 +20,8 @@ lab3d replay [FILE|-] [--ticks N] [--lateral N] [--csv NEW_FILE]
 lab3d sweep [FILE|-] [--ticks N] [--lateral N,N,...] [--csv NEW_FILE]
 lab3d terrain [FILE|-] [--csv NEW_FILE]
 lab3d lighting [FILE|-] [--csv NEW_FILE]
-Input defaults to stdin. Validate accepts track, terrain, lighting or project JSON.";
-const MAX_BYTES: u64 = 1048576;
+Input defaults to stdin. Validate accepts experiment or project JSON, original portable ZIPs and binary GLBs.";
+const MAX_BYTES: usize = 1048576;
 type Measurement = (Value, &'static str, &'static str);
 type Error = (&'static str, &'static str);
 const USAGE: Error = ("USAGE", HELP);
@@ -47,21 +49,62 @@ fn table(rows: &[Value], columns: &str) -> String {
     out
 }
 
-fn input(path: &str) -> Result<Value, Error> {
-    let reader: Box<dyn Read> = if path == "-" {
+enum Input {
+    Json(Value),
+    Validated(Value),
+}
+
+fn input(path: &str, validate: bool) -> Result<Input, Error> {
+    let mut reader: Box<dyn Read> = if path == "-" {
         Box::new(io::stdin())
     } else {
         Box::new(File::open(path).map_err(|_| ("IO", "Cannot open input."))?)
     };
     let mut buf = Vec::new();
+    let error = ("IO", "Cannot read input.");
     reader
-        .take(MAX_BYTES + 1)
+        .by_ref()
+        .take(4)
         .read_to_end(&mut buf)
-        .map_err(|_| ("IO", "Cannot read input."))?;
-    if buf.len() as u64 > MAX_BYTES {
-        return Err(("SIZE", "Input exceeds 1 MiB."));
+        .map_err(|_| error)?;
+    let ext = Path::new(path)
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("");
+    // Treat an explicit binary suffix as a format requirement, even if a
+    // corrupt header would otherwise look like another supported input.
+    let zip = validate
+        && (ext.eq_ignore_ascii_case("zip")
+            || (!ext.eq_ignore_ascii_case("glb") && buf.starts_with(b"PK")));
+    let model = validate && (buf == b"glTF" || ext.eq_ignore_ascii_case("glb"));
+    let limit = if zip {
+        portable::LIMIT
+    } else if model {
+        glb::LIMIT
+    } else {
+        MAX_BYTES
+    };
+    reader
+        .take((limit + 1 - buf.len()) as u64)
+        .read_to_end(&mut buf)
+        .map_err(|_| error)?;
+    if buf.len() > limit {
+        return Err(("SIZE", "Input exceeds its byte limit."));
     }
-    serde_json::from_slice(&buf).map_err(|_| ("JSON", "Expected one UTF-8 JSON input."))
+    if zip || model {
+        let (parsed, error) = if zip {
+            (
+                portable::validate(&buf),
+                ("PORTABLE", "Invalid portable project ZIP."),
+            )
+        } else {
+            (glb::validate(&buf), ("GLB", "Invalid embedded GLB."))
+        };
+        return parsed.map(Input::Validated).ok_or(error);
+    }
+    portable::json_bytes(&buf)
+        .map(Input::Json)
+        .ok_or(("JSON", "Expected one UTF-8 JSON input."))
 }
 
 // Write all bytes before publishing an exclusive destination. A source path,
@@ -129,8 +172,11 @@ fn run() -> Result<Value, Error> {
             _ => return Err(USAGE),
         }
     }
-    let data = input(file.as_deref().unwrap_or("-"))?;
     let validate = command == "validate";
+    let data = match input(file.as_deref().unwrap_or("-"), validate)? {
+        Input::Json(data) => data,
+        Input::Validated(report) => return ok(report),
+    };
     if validate && data["format"] == "3dlab.project/1" {
         return ok(project::validate(&data).ok_or(("PROJECT", "Invalid 3D Lab project."))?);
     }

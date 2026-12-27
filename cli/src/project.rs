@@ -81,7 +81,7 @@ fn settings(v: &Value) -> Option<()> {
     Some(())
 }
 
-fn trim(name: &str) -> &str {
+pub(crate) fn trim(name: &str) -> &str {
     // Match ECMAScript trim for room labels, including the byte order mark.
     name.trim_matches(|c: char| c == '\u{feff}' || c.is_whitespace() && c != '\u{85}')
 }

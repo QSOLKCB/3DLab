@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {clone} from '../vendor/three/utils/SkeletonUtils.js';
 import {inspectGLB} from './glb.js';
-import {checkSizes} from './portable.js';
+import {checkSizes,validatedPose} from './portable.js';
 import {decode} from './decode.js';
 import {asset,weapon,vec,dispose,source} from './art.js';
 
@@ -82,12 +82,7 @@ function checkPose(pose,animations,scene){
   if(pose==null)return null;
   let count=0;
   scene.traverse(n=>{count+=n.morphTargetInfluences?.length||0;});
-  const {clip,time,rate,weights}=pose;
-  if(!Number.isInteger(clip)||clip< -1||clip>=animations.length||
-     !Number.isFinite(time)||time<0||time>(animations[clip]?.duration??0)||
-     ![.25,.5,1,2].includes(rate)||!Array.isArray(weights)||weights.length!==count||
-     !weights.every(Number.isFinite))throw Error('Invalid saved model pose.');
-  return {clip,time,rate,weights};
+  return validatedPose(pose,animations.map(c=>c.duration),count);
 }
 
 // Validate and decode the entire selection before committing any changes.

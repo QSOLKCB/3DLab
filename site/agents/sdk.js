@@ -1,5 +1,6 @@
 import {gates} from '../src/sim.js';
 import {format,request} from './api.js';
+export {validateBinary} from './api.js';
 
 export const list=()=>request({format,command:'list'});
 export const validate=input=>request({format,command:'validate',input});

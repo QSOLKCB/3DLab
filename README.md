@@ -60,9 +60,13 @@ cmp my-laps.csv docs/test-track.csv
 cli/target/release/lab3d terrain site/agents/Terrain.json --csv my-flight.csv
 cli/target/release/lab3d lighting site/agents/Lighting.json --csv my-shadows.csv
 cli/target/release/lab3d validate site/agents/Project.json
+bun examples/portable.js | cli/target/release/lab3d validate -
+cli/target/release/lab3d validate site/media/kite.glb
 ```
 
 With networking blocked, the three interfaces matched all nine [Copper Run laps](docs/test-track.csv), the renderer counts at [1,503 terrain stations](docs/terrain.csv) and all three [lighting reports](docs/lighting.json). Terrain models the reference camera’s draw costs. Lighting rebuilds the shadows from fixed camera depth and geometry. All three interfaces check project JSON, including the level’s route and relay rules.
+
+**[Validate a portable ZIP or GLB](docs/AGENT-API.md#portable-zip-and-glb-validation)** with the [six-model sample](https://qsolkcb.github.io/3DLab/agents/Portable.zip) or your own export. The native CLI checks the archive in memory, verifies project and model hashes, decodes geometry and validates saved poses. Offline Chromium, the local API, the SDK and Rust agreed on all 83 fixtures and rejected 1,000 damaged copies. The studio handles texture pixel decoding and rendering.
 
 [Request, result and error schemas](site/agents/schemas) · [Linux CLI kit](cli/README.md)
 
@@ -198,6 +202,6 @@ godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"
 
 See the [device test instructions](docs/DEVICES.md#repeat-the-checks) for the desktop GPU, stereo recording and isolated Godot tests.
 
-GitHub Actions runs Bun 1.3.6, builds and tests the Rust 1.85.1 CLI, checks agent parity with sockets blocked, verifies both Godot ZIPs against source, runs the native replay suite with checksum-pinned Godot 4.8, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. Windowed browser, desktop and Blender checks run locally.
+GitHub Actions runs Bun 1.3.6, builds and tests the Rust 1.88.0 CLI, checks agent parity with sockets blocked, verifies both Godot ZIPs against source, runs the native replay suite with checksum-pinned Godot 4.8, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. Windowed browser, desktop and Blender checks run locally.
 
 [Apache 2.0](LICENSE) · [Credits](NOTICE) · [Roadmap](ROADMAP.md) · [2D Lab](https://github.com/QSOLKCB/2DLab)

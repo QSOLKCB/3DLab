@@ -22,10 +22,11 @@ jobs:
       - run: bun test
       - name: Test all three experiments and project validation across API, SDK and Rust
         run: |
-          rustup toolchain install 1.85.1 --profile minimal --no-self-update
-          cargo +1.85.1 test --locked --manifest-path cli/Cargo.toml
-          cargo +1.85.1 build --release --locked --offline --manifest-path cli/Cargo.toml
+          rustup toolchain install 1.88.0 --profile minimal --no-self-update
+          cargo +1.88.0 test --locked --manifest-path cli/Cargo.toml
+          cargo +1.88.0 build --release --locked --offline --manifest-path cli/Cargo.toml
           python3 tests/agents.py --offline --fuzz 1000
+          python3 tests/binary.py --offline --mutations 1000 --limits
           sh tools/agent-kit.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -43,6 +44,7 @@ jobs:
       - run: python3 tools/standalone.py
       - run: sha256sum -c docs/SHA256SUMS
       - run: cp build/3DLab.html site/3DLab.html
+      - run: cp build/Portable.zip site/agents/Portable.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: 3DLab-offline

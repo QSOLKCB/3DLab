@@ -1,6 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "3D Lab local request v1",
+  "description": "JSON transport. For validate, an original ZIP or GLB body may instead be supplied as application/zip or model/gltf-binary. Binary bodies are outside the JSON envelope.",
   "type": "object",
   "required": ["format", "command"],
   "properties": {

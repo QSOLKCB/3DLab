@@ -22,7 +22,7 @@ To supply a personal trace, open [Test track](https://qsolkcb.github.io/3DLab/?t
 | Command | Local API and SDK | Native CLI |
 | --- | --- | --- |
 | `list` | Discover all three experiments, accepted inputs and choices | `lab3d list` |
-| `validate` | Check track, terrain, lighting or full project JSON | `lab3d validate FILE` |
+| `validate` | Check experiment or project JSON, portable ZIPs and GLBs | `lab3d validate FILE` |
 | `replay` | Run all three chassis at one grip setting | `lab3d replay FILE --lateral 100 --ticks 1324` |
 | `sweep` | Run the same inputs at multiple grip settings | `lab3d sweep FILE --lateral 60,100,140` |
 | `terrain` | Compare tile borders and model draw costs | `lab3d terrain Terrain.json --csv flight.csv` |
@@ -68,7 +68,7 @@ console.log(first.result.runs);
 console.log(compare(trial.result, 100, 140));
 ```
 
-In the running site, import `./agents/sdk.js` from the page. The single-file edition maps the module to `lab/agents/sdk.js`. Pass an already parsed JSON object in browsers. [JavaScript](../examples/copper-run.js) and [TypeScript](../examples/replay.ts) examples run directly with Bun.
+In the running site, import `./agents/sdk.js` from the page. The single-file edition maps the module to `lab/agents/sdk.js`. For JSON validation in browsers, pass an already parsed object. [JavaScript](../examples/copper-run.js) and [TypeScript](../examples/replay.ts) examples run directly with Bun.
 
 `compare(result, from, to)` subtracts the first setting from the second for each chassis. It requires both settings in the same sweep and raises `RangeError` for an absent setting. It returns a null finish delta when either run is unfinished. Added and recovered misses count only gates reached by both runs.
 
@@ -108,13 +108,60 @@ The `3DL-003/764x451` model uses the reference camera aspect, terrain visibility
 
 The [prepasses](SOURCES.md#3dl-006--local-replay-data) contain camera transforms, receiver flags, depth and mesh data. JavaScript and Rust rasterise the light maps, build the ground bake, trace the contact rays and compare masks. `measurements` includes overlap, edge precision, recall and F1, shadow storage and the step budget. `isolated` separates cascades, bake, contacts and unshadowed output. `contactSamples` counts the rays’ depth samples for the reference calculation even when the selected budget disables contacts. [3DL-004](LIGHTING.md) provides the visual comparisons and PNG exports.
 
-The browser SDK reads two same-origin inputs on demand. The [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) and Rust executable embed them. Bun reads the local copies. The lighting SDK method returns a promise. The other methods remain synchronous. Use `await request(message)` for generic in-process clients.
+The browser SDK reads two same-origin inputs on demand. The [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) and Rust executable embed them. Bun reads the local copies. Lighting and binary validation return promises. JSON validation, terrain, discovery and driving remain synchronous. Use `await request(message)` for generic in-process clients.
 
 ### Native project checks
 
 Pass a [project JSON](../site/agents/Project.json) to `validate`. The independent [Rust validator](../cli/src/project.rs) and browser loader check all six scene configurations, optional sky settings, all six sound recipes and the map. The validator compiles `plan/1` or reads `le/1`, checks rooms and marks, then searches over position and collected relays. It verifies minimum path length, mandatory checkpoints and reachable optional rooms by repeating the search with each region excluded. Isolated floor cells alone are warnings in Level-Edit and do not fail validation.
 
-Success returns the format and scene. Malformed projects return `PROJECT`. Invalid survey and light controls return `TERRAIN` and `LIGHTING`. Validation reads JSON only. Use the browser to inspect a portable project ZIP or import a GLB.
+Success returns the format and scene. Malformed projects return `PROJECT`. Invalid survey and light controls return `TERRAIN` and `LIGHTING`.
+
+### Portable ZIP and GLB validation
+
+Use [Portable.zip](https://qsolkcb.github.io/3DLab/agents/Portable.zip) or a ZIP downloaded from **Export → Portable project**. The sample includes six models, a selected morph target and three saved poses. It also ships in the Linux kit. From a checkout with the CLI built, these commands generate the same ZIP and compare the two reports by JSON value.
+
+```sh
+mkdir -p build
+bun examples/portable.js > build/Portable.zip
+cli/target/release/lab3d validate build/Portable.zip > build/native.json
+bun tools/agent-api.js < build/Portable.zip > build/api.json
+bun -e 'import {validate} from "./site/agents/sdk.js";
+const sdk = await validate(Bun.file("build/Portable.zip"));
+const native = await Bun.file("build/native.json").json();
+const api = await Bun.file("build/api.json").json();
+if (!sdk.ok || !Bun.deepEquals(sdk, native) || !Bun.deepEquals(sdk, api)) process.exit(1);
+console.log(sdk.result.triangles, sdk.result.models.map(m => m.name));'
+cli/target/release/lab3d validate - < site/media/kite.glb
+```
+
+Pass original bytes to the API. On stdin, a ZIP starts with `PK` and a GLB starts with `glTF`. A damaged signature may require an explicit file suffix or media type to classify the error. For loopback HTTP use the same `POST /v1` endpoint as JSON. The media type selects the validator. The body is the file itself.
+
+```sh
+curl --noproxy '*' -sS http://127.0.0.1:8176/v1 \
+  -H 'Content-Type: application/zip' --data-binary @build/Portable.zip
+curl --noproxy '*' -sS http://127.0.0.1:8176/v1 \
+  -H 'Content-Type: model/gltf-binary' --data-binary @site/media/kite.glb
+```
+
+The SDK accepts a `Blob`, `File`, `Uint8Array` or `ArrayBuffer`. Use `await validate(input)` for detection or `await validateBinary(input, 'zip')` and `await validateBinary(input, 'glb')` to enforce the type. In-process API calls also accept these objects in `request({format:'3dlab.agent/1', command:'validate', input})`. The JSON request schema covers the JSON transport. Binary bodies never need base64 or a server-side path.
+
+| Check | What a pass establishes |
+| --- | --- |
+| ZIP layout | Original 3D Lab stored entries, exact names and order, matching local headers, directory, CRCs and footer. No extraction, arbitrary paths, extra files or ZIP decompression. |
+| Project | Both metadata files fit 256 KiB each. The project hash, settings, sound recipes, level rules, model list, selection and display names passed. |
+| Model library | Up to eight GLBs, 32 MiB each and 64 MiB combined. Every model matches its declared path, byte length and SHA-256. The scene limits are 750,000 triangles per file and 1,500,000 combined. |
+| Geometry | GLB 2 with a single embedded buffer payload and one scene. Local buffer ranges, strided and sparse values, topology, positions, indices, skin joints, morphs, animation times and saved poses are checked. Draco and Meshopt are decoded locally. External data references are rejected. |
+| Textures | Material and texture references, PNG chunk boundaries and CRCs, and JPEG frame and scan headers are checked. The studio performs pixel decoding, world-space bounds and rendering. |
+
+The response command is `validate`. A ZIP result has format `3dlab.portable/1`, the project SHA-256, active scene, zero-based selection (null for an empty library), display flag, aggregate geometry and ordered models. Each model includes its archived path, name, size, hash, pose and geometry report. A standalone `glb/2` result has `size`, `sha256` and `info`. Failure returns `PORTABLE` for a rejected archive including an invalid member, `GLB` for a rejected standalone model or `SIZE` for an over-limit input. The agent returns no partial library. Checksums establish consistency with the supplied manifest. They do not identify its author.
+
+The [comparison suite](../tests/binary.py) fed the same bytes to Rust via path and stdin, the API, the SDK, and an offline [Chromium import](../tests/binary-browser.js) using the studio’s actual loader. All accepted 14 cases and rejected 69. Those cases include correctly rehashed bad geometry in the final model slot. All rejected a further 1,000 single-bit ZIP mutations. The native, API and SDK checks also cover the two maximum byte sizes and one byte above each. These are fixture results on Linux x86-64. A passing report does not guarantee a particular rendered appearance or acceptance of every possible glTF extension.
+
+The [studio round trip](../tests/portable.py) creates a separate ZIP with a textured Kite, a custom level, edited sound and saved poses. Six models and 25,628 triangles matched across all four interfaces. The project reopened in a clean offline session with both Chromium SwiftShader and software rendering. A bad pose on the last model left the existing library intact.
+
+| Reproducible sample | SHA-256 |
+| --- | --- |
+| `bun examples/portable.js` → `Portable.zip` | `19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908` |
 
 ## Standalone Rust CLI
 
@@ -155,7 +202,7 @@ The schemas describe JSON structure. The runtime also validates total duration, 
 ```
 
 - Each trace row contains a positive tick count, pedal and steering in [−1, 1], and a boolean drift flag. The entire trace must be valid even when only a prefix will be used. Total duration is 1–10,800 ticks at 120 Hz.
-- The input limit is 1 MiB. The CLI measures file bytes. The JavaScript API measures serialised input and permits an additional 4 KiB for the wire envelope. Only Copper Run accepts the top-level `ticks` and `lateral` options.
+- The JSON input limit is 1 MiB. The CLI measures file bytes. The JavaScript API measures serialised input and permits an additional 4 KiB for the wire envelope. Only Copper Run accepts the top-level `ticks` and `lateral` options.
 - The optional top-level `ticks` sets a positive prefix up to the trace duration. Each car stops at the earlier of its finish or the cap. Top-level `lateral` overrides the saved percentage for replay. For sweeps supply an ordered array of distinct integers from 40 to 160. The default is `[60,100,140]`.
 - Branch on `ok`. On success read `result`. On failure inspect `error.code` and `error.message`. A failure has no partial result. The native CLI sends its error envelope to stderr.
 - `result.ticks` is the input budget. Each row's `ticks` is active time. `finishSeconds` is null on DNF. `missedGates` contains one-based IDs. `unreached` counts later checkpoints separately. Distance and time use three decimal places, speeds and tyre saturation percentages use two. JSON numbers may omit trailing zeros.
@@ -171,13 +218,14 @@ The fixture was downloaded from the offline 3DL-002 panel at 60%. It has 125 con
 
 The same suite compares every seed-specific draw and triangle count for both renderers over **1,503 stations**. Each 20 km run checked **43,050 border pairs** with zero differences. All three [lighting reports](lighting.json) matched in full. Three further cases changed the layer switches. The 1,000 generated project maps produced **605 acceptances and 395 rejections** in both validators. Separate fixtures exercise malformed settings, sound limits, room names, gate order, plans and surveys. The checks run with network creation blocked on Linux x86-64.
 
-Reproduce with Bun 1.3.6 and Rust 1.85.1. The default Python check uses the standard library. The optional `--offline` check uses Linux libseccomp. The optional `--schemas` check uses Python jsonschema with draft 2020-12 support.
+Reproduce with Bun 1.3.6 and Rust 1.88.0. The default Python check uses the standard library. The optional `--offline` check uses Linux libseccomp. The optional `--schemas` check uses Python jsonschema with draft 2020-12 support.
 
 ```sh
 bun test tests/agents.test.js tests/track.test.js
 cargo test --locked --manifest-path cli/Cargo.toml
 cargo build --release --locked --offline --manifest-path cli/Cargo.toml
 python3 tests/agents.py --offline --schemas --fuzz 1000
+python3 tests/binary.py --offline --schemas --mutations 1000 --limits
 ```
 
 The [browser check](../tests/track.py) additionally passes each fresh JSON download through the SDK on HTTP and in the network-disabled single-file build. Both WebGL 2 via SwiftShader and Canvas 2D matched the reference. The optional loopback HTTP test runs separately from socket-blocked replay.
@@ -187,6 +235,9 @@ With Python Playwright and Chromium available, rebuild the single-file edition a
 ```sh
 uv run --offline --no-project python tools/standalone.py
 python3 tools/lighting-inputs.py --check
+python3 tests/binary.py --browser --offline --mutations 1000
+python3 tests/portable.py --agents
+SOFTWARE=1 python3 tests/portable.py --agents
 python3 tests/lighting.py
 python3 tests/terrain.py
 SOFTWARE=1 python3 tests/terrain.py

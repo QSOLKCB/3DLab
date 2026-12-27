@@ -135,3 +135,36 @@ test('loopback replays surveys from the local inputs and waits for lighting',asy
     expect(capture).toEqual(chase);
   }finally{server.stop(true);}
 },15000);
+
+test('raw binary validation preserves the JSON limits and supports local HTTP',async()=>{
+  const {validateBinary}=await import('../site/agents/sdk.js');
+  const {packProject}=await import('../site/src/portable.js');
+  const bytes=await Bun.file('site/media/kite.glb').arrayBuffer();
+  const models=Array.from({length:4},(_,i)=>({name:'Kite '+i,bytes}));
+  const zip=await packProject(project('studio',initialMap,{}),models,2,true);
+  expect(zip.size).toBeGreaterThan(maxRequest);
+  const reply=await validate(zip);
+  expect(reply.result).toMatchObject({format:'3dlab.portable/1',selected:2,showModel:true,triangles:4*4436});
+  const padded=new Uint8Array(zip.size+8);
+  padded.set(new Uint8Array(await zip.arrayBuffer()),4);
+  expect(await handle(padded.subarray(4,-4))).toEqual(reply);
+  expect(await validateBinary(bytes,'glb')).toEqual(await validate(new Uint8Array(bytes)));
+  rejected(await validateBinary('file.glb'),'REQUEST');
+  rejected(await validateBinary(zip,'glb'),'GLB');
+  rejected(await validateBinary(new Uint8Array(10),'zip'),'PORTABLE');
+  rejected(await validateBinary(new Blob([new Uint8Array(32*1024*1024+1)]),'glb'),'SIZE');
+  const server=serve(0);
+  try{
+    const post=async(type,body,status)=>{
+      const res=await fetch(server.url+'v1',{method:'POST',headers:{'Content-Type':type},body});
+      expect(res.status).toBe(status);
+      return res.json();
+    };
+    expect(await post('application/zip',zip,200)).toEqual(reply);
+    expect(await post('model/gltf-binary',bytes,200)).toEqual(await validate(bytes));
+    rejected(await post('application/zip',zip.slice(0,-1),400),'PORTABLE');
+    rejected(await post('model/gltf-binary',zip,400),'GLB');
+    rejected(await post('application/json',zip,413),'SIZE');
+    rejected(await post('application/octet-stream',bytes,415),'REQUEST');
+  }finally{server.stop(true);}
+},15000);

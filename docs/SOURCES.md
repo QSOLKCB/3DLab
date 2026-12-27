@@ -14,6 +14,12 @@ The tyreGrip kernel allocates one force budget to braking, steering and accelera
 
 [Lighting inputs](../site/agents/lighting) come from the 3DL-004 software renderer in this repository. The [capture script](../tools/lighting-inputs.js) records the unshadowed depth, receiver data and caster vertices. Four zlib streams each start with a little-endian 32-bit JSON header length and that many UTF-8 bytes. The shared geometry header contains the number of float32 coordinates per mesh, followed by triangle coordinates. Each view header contains the camera, sun, transforms and caster indices. Its buffers contain second differences of the reciprocal-depth float32 bit patterns and uint16 receiver values, all little-endian. Two cumulative sums modulo 2³² recover the original bits. The [generator](../tools/lighting-inputs.py) can check the raw data independently of compression settings. [Hashes](SHA256SUMS) pin the distributed streams and sample inputs.
 
+### Native portable project reader
+
+[The ZIP reader](../cli/src/portable.rs) implements the stored-entry profile in [archive.js](../site/src/archive.js). It uses crc32fast 1.5.0 for ZIP and PNG checksums and sha2 0.10.9 for manifest verification. [The GLB parser](../cli/src/glb.rs) follows the 3D Lab import profile. The [native decoder adapter](../cli/src/glb/buffers.rs) uses draco-core 2.7.1 and meshopt-pure 1.3.0 with Rust 1.88.0. The SDK uses the existing bundled WebAssembly decoders. The [kit builder](../tools/agent-kit.sh) copies the locked crates’ licence and notice files into the download.
+
+[The portable example](../examples/portable.js) uses the five studio fixtures and the original Kite. The build generates the ZIP from those local files and publishes the same bytes in the CLI kit and on Pages.
+
 ## [Demolab](https://github.com/QSOLKCB/Demolab/blob/28cfe6df6611051c2722886a1d9aa76a890918d6/web/engine.js)
 
 `28cfe6df6611051c2722886a1d9aa76a890918d6` · `web/engine.js`

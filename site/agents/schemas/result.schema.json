@@ -40,9 +40,64 @@
         }
       }
     },
+    "sha256": {"type":"string", "pattern":"^[0-9a-f]{64}$"},
+    "modelInfo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["triangles","vertices","clips","skins","morphs","draco","meshopt"],
+      "properties": {
+        "triangles": {"type":"integer","minimum":1,"maximum":750000},
+        "vertices": {"type":"integer","minimum":1,"maximum":3000000},
+        "clips": {"type":"integer","minimum":0,"maximum":128},
+        "skins": {"type":"integer","minimum":0},
+        "morphs": {"type":"integer","minimum":0,"maximum":512},
+        "draco": {"type":"boolean"}, "meshopt": {"type":"boolean"}
+      }
+    },
+    "glb": {
+      "type": "object", "additionalProperties": false,
+      "required": ["format","size","sha256","info"],
+      "properties": {
+        "format": {"const":"glb/2"}, "size": {"type":"integer","minimum":28,"maximum":33554432},
+        "sha256": {"$ref":"#/$defs/sha256"}, "info": {"$ref":"#/$defs/modelInfo"}
+      }
+    },
+    "portable": {
+      "type":"object","additionalProperties":false,
+      "required":["format","projectSHA256","scene","selected","showModel","modelBytes","triangles","vertices","models"],
+      "properties": {
+        "format": {"const":"3dlab.portable/1"}, "projectSHA256": {"$ref":"#/$defs/sha256"},
+        "scene": {"enum":["road","range","sky","flag","studio","editor"]},
+        "selected": {"type":["integer","null"],"minimum":0,"maximum":7}, "showModel":{"type":"boolean"},
+        "modelBytes":{"type":"integer","minimum":0,"maximum":67108864},
+        "triangles":{"type":"integer","minimum":0,"maximum":1500000},
+        "vertices":{"type":"integer","minimum":0,"maximum":24000000},
+        "models": {
+          "type":"array","maxItems":8,
+          "items": {
+            "type":"object","additionalProperties":false,"required":["path","name","size","sha256","info","pose"],
+            "properties": {
+              "path":{"type":"string","pattern":"^models/0[1-8][.]glb$"},
+              "name":{"type":"string","minLength":1,"maxLength":128},
+              "size":{"type":"integer","minimum":28,"maximum":33554432},
+              "sha256":{"$ref":"#/$defs/sha256"}, "info":{"$ref":"#/$defs/modelInfo"},
+              "pose": {
+                "type":["object","null"],"additionalProperties":false,"required":["clip","time","rate","weights"],
+                "properties":{
+                  "clip":{"type":"integer","minimum":-1,"maximum":127},
+                  "time":{"type":"number","minimum":0},"rate":{"enum":[0.25,0.5,1,2]},
+                  "weights":{"type":"array","maxItems":512,"items":{"type":"number"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "validation": {
       "type": "object",
       "oneOf": [
+        {"$ref":"#/$defs/glb"},
+        {"$ref":"#/$defs/portable"},
         {
           "type": "object",
           "required": ["format", "seed", "metres"],

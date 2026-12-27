@@ -1,5 +1,7 @@
 // The same contract serves local scripts, stdin and loopback HTTP.
-// Only the lighting prepass loads asynchronously. No live game state is read.
+// Lighting and binary inputs are asynchronous. No live game state is read.
+import {inspectBinary,maxArchive} from './binary.js';
+export {maxArchive};
 import {terrainInput,surveyRoute} from './terrain.js';
 import {lightingInput,measureLight,views,budgets} from './lighting.js';
 import {routes,interval} from '../src/survey.js';
@@ -40,6 +42,18 @@ function prefix(trace,ticks){
   return rows;
 }
 
+const binaryErrors={
+  SIZE:'Input exceeds its byte limit.',GLB:'Invalid embedded GLB.',PORTABLE:'Invalid portable project ZIP.'
+};
+export async function validateBinary(input,kind){
+  if(!(input instanceof Blob||input instanceof ArrayBuffer||input instanceof Uint8Array)||
+      (kind!==undefined&&kind!=='zip'&&kind!=='glb'))return failure('REQUEST','Supply ZIP or GLB bytes.');
+  try{
+    const {result,code}=await inspectBinary(input,kind);
+    return code?failure(code,binaryErrors[code]):{format,ok:true,command:'validate',result};
+  }catch{return failure('IO','Cannot read binary input.');}
+}
+
 export function request(message){
   if(message?.format!==format)return failure('VERSION','Expected '+format+'.');
   const {command,input}=message;
@@ -56,6 +70,9 @@ export function request(message){
     {id:'3DL-003',name:'Terrain',input:'3dlab.terrain/1',routes:[...routes],interval,seed:[0,4294967295]},
     {id:'3DL-004',name:'Lighting',input:'3dl-lighting/1',views:[...views],sizes:[...budgets],tick:480}]});
 
+  if(command==='validate'&&(input instanceof Blob||input instanceof ArrayBuffer||input instanceof Uint8Array)){
+    return validateBinary(input);
+  }
   let data,total;
   const project=command==='validate'&&input?.format==='3dlab.project/1';
   try{
@@ -99,7 +116,13 @@ export function request(message){
 
 // A little space for the envelope in addition to the browser's 1 MiB trace.
 export const maxRequest=maxBytes+4096;
+export function binaryKind(bytes){
+  if(bytes[0]===80&&bytes[1]===75)return 'zip';
+  if(bytes[0]===103&&bytes[1]===108&&bytes[2]===84&&bytes[3]===70)return 'glb';
+}
 export function handle(bytes){
+  const kind=binaryKind(bytes);
+  if(kind)return validateBinary(bytes,kind);
   if(bytes.byteLength>maxRequest)return failure('SIZE','Request exceeds the byte limit.');
   let message;
   try{message=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}

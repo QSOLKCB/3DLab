@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import ZipFile
@@ -179,6 +180,13 @@ def run(p, clean):
     shutil.copyfile(ROOT/'build/3DLab.html', html)
     archive = clean/'transfer.zip'
     archive.write_bytes(data)
+    if '--agents' in sys.argv:
+        from binary import cli_and_agents, block_network
+        validation = cli_and_agents(archive, block_network)
+        assert validation['ok'] and validation['result']['selected'] == 2
+        for item, entry in zip(validation['result']['models'], manifest['models'], strict=True):
+            for key in ('size', 'path', 'name', 'sha256', 'pose'):
+                assert item[key] == entry[key]
     with session(p, html.as_uri(), offline=True) as page:
         el = page.locator
         assert el('#modelSlot').count() == 0
@@ -189,6 +197,13 @@ def run(p, clean):
         ready(page, 'morph')
         assert el('#modelSlot').input_value() == '2' and el('#modelSlot option').count() == len(names)
         assert el('#weight').input_value() == '61' and el('#timeline').input_value() == '350'
+        if '--agents' in sys.argv:
+            loaded = page.evaluate("""async () => {
+                const {models}=await import('lab/src/model.js');
+                return models().map(m=>m.info);
+            }""")
+            assert loaded == [m['info'] for m in validation['result']['models']]
+            print('Browser export matched across studio, API, SDK and Rust', validation['result']['triangles'], 'triangles')
         assert el('[data-key=sun]').input_value() == '147'
         for i, name in enumerate(names):
             after = snapshot(page, i, name)
@@ -217,6 +232,8 @@ def run(p, clean):
                 raw = json.dumps(manifest).encode() if entry.filename == 'manifest.json' else z.read(entry)
                 out.writestr(entry, raw)
                 entry.external_attr = 0  # Keep the original ZIP profile (no Unix file mode).
+        if '--agents' in sys.argv:
+            assert cli_and_agents(clean/'bad.zip', block_network)['error']['code'] == 'PORTABLE'
         el('#importProject').set_input_files(clean/'bad.zip')
         el('#error').wait_for(state='visible')
         assert 'Invalid saved model pose' in el('#error').inner_text(), el('#error').inner_text()

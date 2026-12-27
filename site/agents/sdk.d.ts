@@ -55,11 +55,26 @@ export type Experiment = {
 } | {
   id:'3DL-004', name:'Lighting', input:Lighting['format'], views:Lighting['view'][], sizes:Size[], tick:480
 };
-export type ErrorCode = 'VERSION' | 'REQUEST' | 'JSON' | 'SIZE' | 'TRACE' | 'PROJECT' | 'TERRAIN' | 'LIGHTING' |
+export type BinaryInput = ArrayBuffer | Uint8Array | Blob;
+export type ModelInfo = {
+  vertices:number, triangles:number, skins:number, clips:number, morphs:number, draco:boolean, meshopt:boolean
+};
+export type GLBReport = {format:'glb/2', size:number, sha256:string, info:ModelInfo};
+export type PortableReport = {
+  format:'3dlab.portable/1', scene:string, projectSHA256:string, selected:number|null, showModel:boolean,
+  modelBytes:number, vertices:number, triangles:number,
+  models:{
+    name:string, path:string, size:number, sha256:string, info:ModelInfo,
+    pose:null | {clip:number, time:number, rate:0.25|0.5|1|2, weights:number[]}
+  }[]
+};
+export type ErrorCode = 'GLB' | 'PORTABLE' | 'VERSION' | 'REQUEST' | 'JSON' | 'SIZE' | 'TRACE' | 'PROJECT' | 'TERRAIN' | 'LIGHTING' |
   'TICKS' | 'LATERAL' | 'IO' | 'USAGE';
 export type Response<C extends string,T> = {format:'3dlab.agent/1'} & (
   {ok:true, command:C, result:T} | {ok:false, error:{code:ErrorCode, message:string}});
 export function list(): Response<'list',{experiments: Experiment[]}>;
+export function validateBinary(input: BinaryInput, kind?: 'zip'|'glb'): Promise<Response<'validate',GLBReport|PortableReport>>;
+export function validate(input: BinaryInput): Promise<Response<'validate',GLBReport|PortableReport>>;
 export function validate(input: unknown): Response<'validate',
   {format:'3dlab.track/1',hz:120,ticks:number} | {format:'3dlab.project/1',scene:string} |
   Terrain | Required<Lighting>>;

@@ -1,6 +1,6 @@
 import {readArchive,writeArchive} from './archive.js';
 import {readProject} from './project.js';
-import {inspectGLB,maxBytes} from './glb.js';
+import {readGLB,maxBytes} from './glb.js';
 
 const format='3dlab.portable/1';
 export const maxModels=8,maxTotal=64*1024*1024,maxJSON=256*1024;
@@ -12,7 +12,7 @@ function json(data){
   if(raw.length>maxJSON)throw Error('Project metadata exceeds 256 KiB.');
   return raw;
 }
-async function hash(bytes){
+export async function hash(bytes){
   if(!globalThis.crypto?.subtle)throw Error('Open 3D Lab from the offline HTML, localhost or HTTPS to use portable projects.');
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');
@@ -47,8 +47,9 @@ export async function packProject(project,models,selected,showModel){
   return writeArchive([['manifest.json',manifest],['project.json',settings],...entries]);
 }
 
-export async function unpackProject(file){
-  if(file.size>maxTotal+2*maxJSON+4096)throw Error('Project archive is too large.');
+export const maxArchive=maxTotal+2*maxJSON+4096;
+export async function readPortable(file,checkModel){
+  if(file.size>maxArchive)throw Error('Project archive is too large.');
   const [manifest,settings,...parts]=readArchive(new Uint8Array(await file.arrayBuffer()),paths);
   const m=JSON.parse(text.decode(manifest));
   if(m?.format!==format||!Array.isArray(m.models)||m.models.length!==parts.length)
@@ -57,14 +58,33 @@ export async function unpackProject(file){
   checkSelection(parts.length,m.selected,m.showModel);
   if(m.projectSHA256!==await hash(settings))throw Error('Project JSON checksum mismatch.');
   const project=readProject(JSON.parse(text.decode(settings))),models=[];
+  let triangles=0;
   for(const [i,part] of parts.entries()){
     const entry=m.models[i];
     checkName(entry?.name);
     if(entry.path!==paths[i+2][0]||entry.size!==part.length||entry.sha256!==await hash(part))
       throw Error('Model '+(i+1)+' does not match its manifest.');
     const bytes=part.slice().buffer;
-    models.push({name:entry.name,bytes,info:inspectGLB(bytes),pose:entry.pose});
+    const parsed=readGLB(bytes),{info}=parsed;
+    triangles+=info.triangles;
+    if(triangles>1500000)throw Error('Combined models exceed 1,500,000 triangles.');
+    const pose=checkModel?await checkModel(bytes,parsed,entry.pose):entry.pose;
+    models.push({name:entry.name,bytes,info,pose});
   }
   if(m.showModel)project.config.studio.asset='Imported GLB';
-  return {project,models,selected:m.selected};
+  return {manifest:m,bundle:{project,models,selected:m.selected}};
+}
+
+export async function unpackProject(file){
+  return (await readPortable(file)).bundle;
+}
+
+export function validatedPose(pose,durations,count){
+  if(pose==null)return null;
+  const {clip,time,rate,weights}=pose;
+  if(!Number.isInteger(clip)||clip< -1||clip>=durations.length||
+     !Number.isFinite(time)||time<0||time>(durations[clip]??0)||
+     ![.25,.5,1,2].includes(rate)||!Array.isArray(weights)||weights.length!==count||
+     !weights.every(Number.isFinite))throw Error('Invalid saved model pose.');
+  return {clip,time,rate,weights};
 }

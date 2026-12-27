@@ -14,6 +14,10 @@ cmp my-flight.json flight.json
 ./lab3d lighting Lighting.json --csv my-shadows.csv > my-shadows.json
 cmp my-shadows.json shadows.json
 ./lab3d validate Project.json
+./lab3d validate Portable.zip > my-project.json
+cmp my-project.json portable-check.json
+./lab3d validate - < kite.glb > my-model.json
+cmp my-model.json glb-check.json
 ```
 
 Use a fresh filename for each CSV. Existing paths are protected. A replay uses the saved lateral grip unless you specify `--lateral 80`. A sweep defaults to 60%, 100% and 140%. Pass a comma-separated list such as `--lateral 70,100,130` for another comparison. Whole percentages from 40 to 160 are valid. All runs start from rest and stop on the finish tick or the last requested input.
@@ -22,7 +26,11 @@ Use a `3dlab.track/1` file from **Copper Run → Test track → JSON**. Omit the
 
 - **Terrain** accepts a browser survey or the three fields in `Terrain.json`. Set `seed` to any unsigned 32-bit integer and `metres` to 1000, 5000 or 20000. Each 40 m station includes seam checks and modelled costs for the 764 × 451 reference camera. Compare the matching seed columns in `terrain.csv`.
 - **Lighting** accepts a browser capture or `Lighting.json`. Choose `chase`, `overhead` or `kerb`. Set `selectedSize` to 1024, 512, 256, 128 or 0. The executable includes the caster geometry and camera buffers. It computes five budget rows and four isolated cases locally. The CSV holds the five budget rows. The three reference reports are in `lighting-reference.json`.
-- **Validate** accepts any experiment input or a `3dlab.project/1` JSON file. It checks every scene, sound recipe and map rule, including whether the exit is reachable with all relays active. It does not open portable ZIPs or follow file paths.
+- **Validate** accepts any experiment input or a `3dlab.project/1` JSON file. It checks every scene, sound recipe and map rule, including whether the exit is reachable with all relays active. It also accepts original 3D Lab portable ZIPs and standalone binary GLBs. The CLI reads the input in memory and never extracts archive entries or follows model links.
+
+The kit includes a six-model `Portable.zip` with 25,628 triangles. On success, read `result.models` for sizes, hashes, poses and geometry. `result.selected` is zero-based. ZIPs may hold eight files of up to 32 MiB each, 64 MiB combined, with a maximum of 750,000 triangles per model and 1,500,000 overall. Keep the original ZIP layout. A re-zipped folder may have different headers or compression. The native checks cover geometry including Draco and Meshopt, animation, skeletons, morphs, image containers and references. Open the project in the studio for texture pixel decoding, world-space bounds and display.
+
+A rejected ZIP reports `PORTABLE`, a rejected standalone model reports `GLB`, and an oversized input reports `SIZE`. A failure never emits a partial model list.
 
 | Exit | stdout | stderr |
 | --- | --- | --- |
@@ -30,6 +38,6 @@ Use a `3dlab.track/1` file from **Copper Run → Test track → JSON**. Omit the
 | 2 | Empty | Structured input or usage error |
 | 3 | Empty on input or export failure | Structured I/O error |
 
-To compile from a source checkout, use `cargo build --release --locked --manifest-path cli/Cargo.toml`. The executable is `cli/target/release/lab3d`. The first build needs the locked crates. Add `--offline` once they are cached.
+To compile from a source checkout with Rust 1.88 or newer, use `cargo build --release --locked --manifest-path cli/Cargo.toml`. The executable is `cli/target/release/lab3d`. The first build needs the locked crates. Add `--offline` once they are cached.
 
 [Source, schemas and verification](https://github.com/QSOLKCB/3DLab/blob/main/docs/AGENT-API.md)
