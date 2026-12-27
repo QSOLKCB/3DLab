@@ -1,5 +1,6 @@
 """Probe malformed inputs, rehashed ZIPs, cancelled imports and fresh studio exports."""
 import argparse
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -8,6 +9,23 @@ from binary import MEDIA, ROOT, archive, block_network, change, chromium, cli_an
 CHART = (ROOT/'site/agents/Surface.glb').read_bytes()
 RIG = (MEDIA/'skin.glb').read_bytes()
 ROTOR = (MEDIA/'animation.glb').read_bytes()
+
+
+def check_docs(root, bounds):
+    """Check each checkout independently, including the README shipped in the kit."""
+    guide = root/'GETTING_STARTED.md'
+    if '](GETTING_STARTED.md)' in (root/'README.md').read_text(encoding='utf-8'):
+        assert guide.is_file(), 'README links to missing GETTING_STARTED.md'
+    size = [hi-lo for lo, hi in zip(bounds['min'], bounds['max'], strict=True)]
+    assert bounds['size'] == size
+    expected = ' × '.join(f'{n:g}' for n in size)
+    for path in [root/'README.md', root/'cli/README.md', guide]:
+        if path == guide and not path.exists():
+            continue
+        text = path.read_text(encoding='utf-8')
+        if 'Surface.glb' in text:
+            dimensions = re.findall(r'(?:\d+(?:\.\d+)? × ){2}\d+(?:\.\d+)?(?= m(?:etres)?\b)', text)
+            assert expected in dimensions, f'{path.relative_to(root)} should document Surface.glb as {expected} metres'
 
 
 def cases():
@@ -64,6 +82,8 @@ def run():
     parser.add_argument('--images', action='store_true', help='Generate seven additional colour-mode charts with Pillow')
     parser.add_argument('--offline', action='store_true', help='Block process sockets on Linux')
     args = parser.parse_args()
+    chart = cli_and_agents(ROOT/'site/agents/Surface.glb', block_network if args.offline else None)
+    check_docs(ROOT, chart['result']['info']['bounds'])
     counters = [0, 0]
     with TemporaryDirectory() as tmp, chromium(args.browser) as compare:
         def check(path, ok):
