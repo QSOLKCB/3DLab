@@ -64,7 +64,7 @@ sha256sum -c SHA256SUMS
 ./lab3d validate Portable.zip | cmp - portable-check.json
 ```
 
-The test chart has one 2 × 2 PNG and world dimensions of 3 × 3 × 0 metres. A silent `cmp` means your portable report matches the reference. To build the CLI from source, follow the [Rust instructions](cli/README.md). To automate experiments, see the [local API and SDK](docs/AGENT-API.md).
+The test chart has one 2 × 2 PNG and world dimensions of 3 × 2 × 0 metres. A silent `cmp` means your portable report matches the reference. To build the CLI from source, follow the [Rust instructions](cli/README.md). To automate experiments, see the [local API and SDK](docs/AGENT-API.md).
 
 ## If something looks wrong
 
