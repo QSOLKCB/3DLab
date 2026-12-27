@@ -19,6 +19,7 @@ import {record,maxTicks} from './test-track.js';
 import {survey,flyTo,interval} from './survey.js';
 import {validSeed} from './terrain.js';
 import {bindTerrain,flightUI,terrainReadout,saveSurvey} from './terrain-panel.js';
+import {setupLighting} from './lighting-panel.js';
 import {setupTrack} from './track-panel.js';
 import {kitPanel} from './kit-panel.js';
 import {portablePanel} from './portable-panel.js';
@@ -233,6 +234,7 @@ function settings(){
     }else{if(key!=='metrics')view?.effects();dirty=true;}
   });
   if(o.terrain)bindTerrain(o,seed=>{o.seed=seed;restart();},runSurvey,download,pause);
+  if($('lightingLab'))$('lightingLab').onclick=openLighting;
   if($('testTrack'))$('testTrack').onclick=openTrack;
   if($('nativeKit'))$('nativeKit').onclick=openKit;
   if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
@@ -257,6 +259,7 @@ function settings(){
 }
 async function load(newScene=true){
   if($('flightPanel').open)$('flightPanel').close();
+  if($('lightingPanel').open)$('lightingPanel').close();
   if($('trackPanel').open)$('trackPanel').close();
   if($('devicePanel').open)$('devicePanel').close();
   const token=++epoch;
@@ -319,6 +322,12 @@ $('audio').onclick=()=>{
   $('audio').title=audio?'Mute sound':'Enable sound';$('audio').setAttribute('aria-label',$('audio').title);
   $('audio').innerHTML=icon(audio?'volume':'mute');
 };
+const showLighting=setupLighting(download);
+function openLighting(){
+  menu(false);
+  if(playing||surveyRun)pause();
+  showLighting();
+}
 const showTrack=setupTrack(download);
 function openTrack(){
   menu(false);
@@ -508,7 +517,7 @@ const query=new URLSearchParams(location.search);
 if(location.hash==='#terrain'&&query.get('seed')&&validSeed(Number(query.get('seed')))){
   config.sky={...opts('sky'),seed:Number(query.get('seed'))};
 }
-let autoCheck=query.get('devices')==='1',autoTrack=query.get('track')==='1';
+let autoCheck=query.get('devices')==='1',autoTrack=query.get('track')==='1',autoLighting=query.get('lighting')==='1';
 function frame(ms){
   requestAnimationFrame(frame);
   if(view&&(playing||dirty||surveyRun)){
@@ -538,9 +547,9 @@ function frame(ms){
       }
     }
     if(screen.dataset.scene!==id)screen.dataset.scene=id;
-    if(autoCheck||autoTrack){
-      const open=autoCheck?showDevices:openTrack;
-      autoCheck=autoTrack=false;
+    if(autoCheck||autoTrack||autoLighting){
+      const open=autoCheck?showDevices:autoTrack?openTrack:openLighting;
+      autoCheck=autoTrack=autoLighting=false;
       if(!document.querySelector('dialog[open]'))open();
     }
   }

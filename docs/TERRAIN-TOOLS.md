@@ -11,6 +11,12 @@ The [flight experiment](TERRAIN.md) uses JavaScript and Three.js. These optional
 | Porffor → C → FTLC wasm32-wasi | Passed in Bun and offline Chromium 158 | Requires a WASI host. This module is a command with standard output. |
 | Same module in Chromium 133 | **Failed to compile** | The default engine rejected WebAssembly opcode 0x1f in the generated runtime. The shipped JavaScript terrain works in this browser. |
 
+### Chromium 133 has two separate failure modes
+
+The terrain command failed at `WebAssembly.compile()` on Chromium 133.0.6943.0. The engine rejected opcode `0x1f` in `porf_gc_mark_cons_roots`. A diagnostic replay with `python3 tests/terrain_wasm.py build/probe.wasm --experimental-exnref` enabled V8's experimental exception handling in the test process. All 1,000 heights then matched offline. The default 133 check remains a failure. Chromium 158.0.8127.0 passed with default flags. The three runs used the same module, SHA-256 `37c2119a406e21e86a49020ff65e468f4c5af47eb1c4a0f5498b86076a9f6ff9`.
+
+The [DevTools regression](https://issues.chromium.org/issues/391283124) reported in [the duplicate](https://issues.chromium.org/issues/394906637) affected C/C++ source discovery. A module could run while the DWARF extension found zero source files. [Chromium change 6233835](https://chromium-review.googlesource.com/6233835) addressed empty symbol URLs. The reporter verified the fix in Canary 135.0.7001.0. Our headless probe checks compilation and execution only. It does not exercise DevTools or the DWARF extension.
+
 ## Bun, Lua and GDScript
 
 Run these commands from the repository root. The one-time install uses the [isolated lockfile](../tools/events/bun.lock). Subsequent replays use local files. Without an argument, Bun simulates the 20 km default route. Pass a saved survey JSON to replay a particular flight.

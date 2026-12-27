@@ -53,6 +53,9 @@ export class Software {
   getPixelRatio(){return this.ratio;}
   setSize(w,h){
     const ratio=(this.playing?Math.min(1,620/w,390/h):Math.min(1.35,1240/w,800/h))*(this.scale??1);
+    this.setBufferSize(w,h,ratio);
+  }
+  setBufferSize(w,h,ratio=1){
     const width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));
     this.ratio=ratio;
     if(this.w===width&&this.h===height)return;
@@ -77,7 +80,7 @@ export class Software {
     halo.addColorStop(0,'#fff7c8');halo.addColorStop(.001,'#ffefadba');halo.addColorStop(1,'#ffe19100');
     ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
   }
-  render(scene,camera){
+  render(scene,camera,captureReceivers=false){
     const start=performance.now();
     scene.updateMatrixWorld(true);
     this.f=this.h*camera.projectionMatrix.elements[5]*.5;
@@ -94,17 +97,19 @@ export class Software {
     this.fill=scene.children.find(n=>n.isHemisphereLight);
     this.power=sun.intensity/Math.PI;
     this.ambient=this.fill.intensity/Math.PI;
-    this.shadows=this.shadowMap.enabled&&sun.castShadow&&this.power>0;
+    // The lighting study records the unshadowed frame and receiver weights once.
+    const castShadows=!captureReceivers&&this.shadowMap.enabled&&sun.castShadow&&this.power>0;
+    this.shadows=captureReceivers||castShadows;
     if(this.shadows){
       this.receivers.fill(0);
-      this.shadowMap.begin(sun,camera,this.playing);
+      if(castShadows)this.shadowMap.begin(sun,camera,this.playing);
     }
     const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const transparent=[];
     scene.traverseVisible(n=>{
       if(!n.isMesh||n.material.isShaderMaterial||!n.material.visible)return;
       const visible=!n.frustumCulled||frustum.intersectsObject(n);
-      const cast=this.shadows&&n.castShadow&&(!n.frustumCulled||this.shadowMap.frustum.intersectsObject(n));
+      const cast=castShadows&&n.castShadow&&(!n.frustumCulled||this.shadowMap.frustum.intersectsObject(n));
       if(!visible&&!cast)return;
       const p=positions(n);
       if(cast)this.shadowMap.cast(n,p);
@@ -114,7 +119,7 @@ export class Software {
         transparent.push({n,p,depth});
       }else this.mesh(n,camera,p);
     });
-    if(this.shadows)this.shadowMap.apply(this);
+    if(castShadows)this.shadowMap.apply(this);
     for(const {n,p} of transparent.sort((a,b)=>a.depth-b.depth))this.mesh(n,camera,p);
     this.ctx.putImageData(image,0,0);
     this.info.render.ms=performance.now()-start;

@@ -197,3 +197,13 @@ export function landscape(root,sky){
   }
   return markers;
 }
+
+export function poseRoad(markers,vehicle,state){
+  const {s,offset,vx,speed}=state,x=course(s)+offset,yaw=-Math.atan(slope(s));
+  markers.sections.forEach((m,i)=>{m.visible=Math.abs(i*80-40-s)<220;});
+  vehicle.rig.position.set(x,0,-s);
+  vehicle.rig.rotation.y=yaw-Math.atan2(vx,12+speed);
+  vehicle.shell.rotation.z=-vx*.011;
+  vehicle.wheels.forEach(t=>t.rotation.x=-s/.425);
+  return {s,offset,x,yaw};
+}

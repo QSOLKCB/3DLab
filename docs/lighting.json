@@ -1,0 +1,557 @@
+[
+  {
+    "format": "3dl-lighting/1",
+    "renderer": "software",
+    "width": 960,
+    "height": 540,
+    "view": "chase",
+    "scene": "Copper Run · service gantry",
+    "tick": 480,
+    "hz": 120,
+    "metres": 61.44898176594192,
+    "camera": {
+      "world": [
+        0.8253072612498318,
+        0,
+        0.5646839155919903,
+        0,
+        0.08783291261365546,
+        0.9878290437185653,
+        -0.12837117997380418,
+        0,
+        -0.5578111723424908,
+        0.15554349998011766,
+        0.8152624826544095,
+        0,
+        16.926743603685228,
+        2.45,
+        -56.048981765941924,
+        1
+      ],
+      "projection": [
+        1.153295910888354,
+        0,
+        0,
+        0,
+        0,
+        2.0503038415792965,
+        0,
+        0,
+        0,
+        0,
+        -1.0000888928396816,
+        -1,
+        0,
+        0,
+        -0.16000711142717453,
+        0
+      ]
+    },
+    "light": {
+      "time": "Sunset",
+      "sun": 155,
+      "fill": 65,
+      "haze": 40,
+      "direction": [
+        -0.8004243503786854,
+        0.483977514182461,
+        0.3536758757487215
+      ]
+    },
+    "splits": [
+      0,
+      12,
+      32,
+      90
+    ],
+    "edgeThreshold": 51,
+    "edgeTolerancePx": 1,
+    "referenceSize": 1024,
+    "contactSamples": 5388728,
+    "selectedSize": 256,
+    "baked": true,
+    "contacts": true,
+    "measurements": [
+      {
+        "size": 1024,
+        "depthTexels": 3145728,
+        "depthBytes": 12582912,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 1,
+        "edgePixels": 15303,
+        "recall": 1,
+        "precision": 1,
+        "edgeF1": 1
+      },
+      {
+        "size": 512,
+        "depthTexels": 786432,
+        "depthBytes": 3145728,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.8932799952324799,
+        "edgePixels": 14890,
+        "recall": 0.9026334705613278,
+        "precision": 0.9315648085963734,
+        "edgeF1": 0.9168709684127315
+      },
+      {
+        "size": 256,
+        "depthTexels": 196608,
+        "depthBytes": 786432,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.7992931957852182,
+        "edgePixels": 13816,
+        "recall": 0.7659935960269229,
+        "precision": 0.8380138969310944,
+        "edgeF1": 0.800386882541309
+      },
+      {
+        "size": 128,
+        "depthTexels": 49152,
+        "depthBytes": 196608,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.694759829704932,
+        "edgePixels": 12075,
+        "recall": 0.6138665621120042,
+        "precision": 0.7539544513457557,
+        "edgeF1": 0.6767368281127143
+      },
+      {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.5339676593724992,
+        "edgePixels": 6693,
+        "recall": 0.41181467686074624,
+        "precision": 0.9051247572090243,
+        "edgeF1": 0.5660756292440827
+      }
+    ],
+    "isolated": {
+      "cascades": {
+        "size": 256,
+        "depthTexels": 196608,
+        "depthBytes": 786432,
+        "bakeBytes": 0,
+        "contactSteps": 0,
+        "overlap": 0.3881191631005762,
+        "edgePixels": 13413,
+        "recall": 0.5155851793765929,
+        "precision": 0.582718258406024,
+        "edgeF1": 0.5470999861256026
+      },
+      "baked": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 147456,
+        "contactSteps": 0,
+        "overlap": 0.4368825462164159,
+        "edgePixels": 2439,
+        "recall": 0.14892504737633144,
+        "precision": 0.915539155391554,
+        "edgeF1": 0.2561790462037831
+      },
+      "contacts": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 0,
+        "contactSteps": 16,
+        "overlap": 0.0971058152425428,
+        "edgePixels": 5873,
+        "recall": 0.27791936221655883,
+        "precision": 0.6846586071854248,
+        "edgeF1": 0.3953547442255822
+      },
+      "unshadowed": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 0,
+        "contactSteps": 0,
+        "overlap": 0,
+        "edgePixels": 0,
+        "recall": 0,
+        "precision": 1,
+        "edgeF1": 0
+      }
+    }
+  },
+  {
+    "format": "3dl-lighting/1",
+    "renderer": "software",
+    "width": 960,
+    "height": 540,
+    "view": "overhead",
+    "scene": "Copper Run · service gantry",
+    "tick": 480,
+    "hz": 120,
+    "metres": 61.44898176594192,
+    "camera": {
+      "world": [
+        0.9688627859122259,
+        1.3877787807814457e-17,
+        -0.24759826751090225,
+        0,
+        -0.18140649411276893,
+        0.6805898424778621,
+        -0.7098514987021389,
+        0,
+        0.16851286588303654,
+        0.7326646342740715,
+        0.6593981708466645,
+        0,
+        23.72674360368523,
+        10,
+        -55.44898176594192,
+        1
+      ],
+      "projection": [
+        1.153295910888354,
+        0,
+        0,
+        0,
+        0,
+        2.0503038415792965,
+        0,
+        0,
+        0,
+        0,
+        -1.0000888928396816,
+        -1,
+        0,
+        0,
+        -0.16000711142717453,
+        0
+      ]
+    },
+    "light": {
+      "time": "Sunset",
+      "sun": 155,
+      "fill": 65,
+      "haze": 40,
+      "direction": [
+        -0.8004243503786854,
+        0.483977514182461,
+        0.3536758757487215
+      ]
+    },
+    "splits": [
+      0,
+      12,
+      32,
+      90
+    ],
+    "edgeThreshold": 51,
+    "edgeTolerancePx": 1,
+    "referenceSize": 1024,
+    "contactSamples": 7328039,
+    "selectedSize": 256,
+    "baked": true,
+    "contacts": true,
+    "measurements": [
+      {
+        "size": 1024,
+        "depthTexels": 3145728,
+        "depthBytes": 12582912,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 1,
+        "edgePixels": 25300,
+        "recall": 1,
+        "precision": 1,
+        "edgeF1": 1
+      },
+      {
+        "size": 512,
+        "depthTexels": 786432,
+        "depthBytes": 3145728,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.8688746878174403,
+        "edgePixels": 24817,
+        "recall": 0.9073913043478261,
+        "precision": 0.9273481887415884,
+        "edgeF1": 0.9172612087287921
+      },
+      {
+        "size": 256,
+        "depthTexels": 196608,
+        "depthBytes": 786432,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.7641483162494087,
+        "edgePixels": 21511,
+        "recall": 0.6866798418972332,
+        "precision": 0.7950815861652178,
+        "edgeF1": 0.7369155216804884
+      },
+      {
+        "size": 128,
+        "depthTexels": 49152,
+        "depthBytes": 196608,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.6317711648231626,
+        "edgePixels": 17704,
+        "recall": 0.5100395256916996,
+        "precision": 0.7146407591504744,
+        "edgeF1": 0.5952492880769074
+      },
+      {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.3342829524191883,
+        "edgePixels": 9697,
+        "recall": 0.33055335968379446,
+        "precision": 0.8224193049396721,
+        "edgeF1": 0.4715696610299092
+      }
+    ],
+    "isolated": {
+      "cascades": {
+        "size": 256,
+        "depthTexels": 196608,
+        "depthBytes": 786432,
+        "bakeBytes": 0,
+        "contactSteps": 0,
+        "overlap": 0.5436878060982321,
+        "edgePixels": 18169,
+        "recall": 0.4930434782608696,
+        "precision": 0.6764268809510705,
+        "edgeF1": 0.5703571014796899
+      },
+      "baked": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 147456,
+        "contactSteps": 0,
+        "overlap": 0.25930930172625366,
+        "edgePixels": 4460,
+        "recall": 0.16719367588932807,
+        "precision": 0.9336322869955157,
+        "edgeF1": 0.2836005313367951
+      },
+      "contacts": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 0,
+        "contactSteps": 16,
+        "overlap": 0.0749599633899613,
+        "edgePixels": 6060,
+        "recall": 0.17972332015810277,
+        "precision": 0.6872937293729373,
+        "edgeF1": 0.2849372132498684
+      },
+      "unshadowed": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 0,
+        "contactSteps": 0,
+        "overlap": 0,
+        "edgePixels": 0,
+        "recall": 0,
+        "precision": 1,
+        "edgeF1": 0
+      }
+    }
+  },
+  {
+    "format": "3dl-lighting/1",
+    "renderer": "software",
+    "width": 960,
+    "height": 540,
+    "view": "kerb",
+    "scene": "Copper Run · service gantry",
+    "tick": 480,
+    "hz": 120,
+    "metres": 61.44898176594192,
+    "camera": {
+      "world": [
+        -0.7709617516270892,
+        3.469446951953614e-18,
+        0.6368814469962918,
+        0,
+        0.05635115257325764,
+        0.9960779700138874,
+        0.06821455311499601,
+        0,
+        -0.6343835788635737,
+        0.08847981494676156,
+        -0.7679380165190619,
+        0,
+        17.926743603685228,
+        1.38,
+        -66.04898176594192,
+        1
+      ],
+      "projection": [
+        1.153295910888354,
+        0,
+        0,
+        0,
+        0,
+        2.0503038415792965,
+        0,
+        0,
+        0,
+        0,
+        -1.0000888928396816,
+        -1,
+        0,
+        0,
+        -0.16000711142717453,
+        0
+      ]
+    },
+    "light": {
+      "time": "Sunset",
+      "sun": 155,
+      "fill": 65,
+      "haze": 40,
+      "direction": [
+        -0.8004243503786854,
+        0.483977514182461,
+        0.3536758757487215
+      ]
+    },
+    "splits": [
+      0,
+      12,
+      32,
+      90
+    ],
+    "edgeThreshold": 51,
+    "edgeTolerancePx": 1,
+    "referenceSize": 1024,
+    "contactSamples": 3488562,
+    "selectedSize": 256,
+    "baked": true,
+    "contacts": true,
+    "measurements": [
+      {
+        "size": 1024,
+        "depthTexels": 3145728,
+        "depthBytes": 12582912,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 1,
+        "edgePixels": 7377,
+        "recall": 1,
+        "precision": 1,
+        "edgeF1": 1
+      },
+      {
+        "size": 512,
+        "depthTexels": 786432,
+        "depthBytes": 3145728,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.9256171911227056,
+        "edgePixels": 7351,
+        "recall": 0.9479463196421309,
+        "precision": 0.9600054414365392,
+        "edgeF1": 0.9539377709756084
+      },
+      {
+        "size": 256,
+        "depthTexels": 196608,
+        "depthBytes": 786432,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.8529196891531807,
+        "edgePixels": 7146,
+        "recall": 0.8225565948217433,
+        "precision": 0.8512454520011196,
+        "edgeF1": 0.8366551608472708
+      },
+      {
+        "size": 128,
+        "depthTexels": 49152,
+        "depthBytes": 196608,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.7567355121943058,
+        "edgePixels": 6288,
+        "recall": 0.6173241154941033,
+        "precision": 0.7181933842239185,
+        "edgeF1": 0.6639495113517521
+      },
+      {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 147456,
+        "contactSteps": 16,
+        "overlap": 0.5857171885897609,
+        "edgePixels": 2938,
+        "recall": 0.34011115629659755,
+        "precision": 0.8172226004084411,
+        "edgeF1": 0.48032215765994535
+      }
+    ],
+    "isolated": {
+      "cascades": {
+        "size": 256,
+        "depthTexels": 196608,
+        "depthBytes": 786432,
+        "bakeBytes": 0,
+        "contactSteps": 0,
+        "overlap": 0.39874996117713235,
+        "edgePixels": 7201,
+        "recall": 0.6067507116714111,
+        "precision": 0.6222746840716568,
+        "edgeF1": 0.6144146552599173
+      },
+      "baked": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 147456,
+        "contactSteps": 0,
+        "overlap": 0.5421349567560667,
+        "edgePixels": 1675,
+        "recall": 0.2251592788396367,
+        "precision": 0.9713432835820895,
+        "edgeF1": 0.3655770745603824
+      },
+      "contacts": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 0,
+        "contactSteps": 16,
+        "overlap": 0.043586675259568705,
+        "edgePixels": 1309,
+        "recall": 0.12132303104242917,
+        "precision": 0.6142093200916731,
+        "edgeF1": 0.20262259380742123
+      },
+      "unshadowed": {
+        "size": 0,
+        "depthTexels": 0,
+        "depthBytes": 0,
+        "bakeBytes": 0,
+        "contactSteps": 0,
+        "overlap": 0,
+        "edgePixels": 0,
+        "recall": 0,
+        "precision": 1,
+        "edgeF1": 0
+      }
+    }
+  }
+]

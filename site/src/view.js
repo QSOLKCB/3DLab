@@ -5,7 +5,7 @@ import {Software} from './software.js';
 import {GLTFExporter} from '../vendor/three/exporters/GLTFExporter.js';
 import {car,asset,dispose,solid,group,vec} from './art.js';
 import {terrainView} from './terrain-view.js';
-import {landscape,illuminate} from './landscape.js';
+import {landscape,illuminate,poseRoad} from './landscape.js';
 import {flagArena,range} from './arena.js';
 import {course,slope} from './sim.js';
 
@@ -85,12 +85,7 @@ export async function createView(gl,id,a,o){
     const narrow=Math.max(1,1.36/cam.aspect);
     let focus=vec();
     if(id==='road'){
-      const {s,offset,vx,speed}=state,x=course(s)+offset,yaw=-Math.atan(slope(s));
-      markers.sections.forEach((m,i)=>{m.visible=Math.abs(i*80-40-s)<220;});
-      vehicle.rig.position.set(x,0,-s);
-      vehicle.rig.rotation.y=yaw-Math.atan2(vx,12+speed);
-      vehicle.shell.rotation.z=-vx*.011;
-      vehicle.wheels.forEach(t=>t.rotation.x=-s/.425);
+      const {s,offset,x,yaw}=poseRoad(markers,vehicle,state);
       focus.set(x,.78,-s);
       if(!playing&&!state.tick&&mode===0){
         orbit(focus,7.35*narrow,1.47,yaw-.63);

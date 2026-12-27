@@ -21,7 +21,8 @@ export function inspector(id,o,change){
   const link=(target,title)=>'<a class="wide" href="#'+target+'">'+title+' ↗</a>';
   const gun=select('gun','Model',['Swift S6','F-03 Driver']);
   const lighting=section('sun','Environment',select('time','Lighting',['Daylight','Sunset','Twilight'])+(id==='studio'?'':slider('haze','Haze'))+
-    slider('sun','Key light')+slider('fill','Fill light'));
+    slider('sun','Key light')+slider('fill','Fill light')+
+    '<button class="wide" id="lightingLab">'+icon('sun')+'Lighting · 3DL-004…</button>');
   const view=section('monitor','Rendering',
     row('Renderer','<select id="rendererMode"><option>Auto</option><option>Software</option></select>')+
     slider('resolution','Render scale')+

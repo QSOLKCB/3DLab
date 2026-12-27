@@ -24,8 +24,7 @@ export class Shadows {
     this.transform=new T.Matrix4();
     this.fromCamera=new T.Matrix4();
   }
-  begin(sun,camera,playing){
-    const n=playing?384:640;
+  begin(sun,camera,playing,n=playing?384:640){
     if(n!==this.n){this.n=n;this.depth=new Float32Array(n*n);}
     this.depth.fill(1);
     const shadow=sun.shadow,cam=shadow.camera;
@@ -72,7 +71,7 @@ export class Shadows {
   }
   // Reconstruct each visible receiver from reciprocal depth only once. The
   // upper byte is the slope bias, the lower byte is the direct light share.
-  apply({w,h,f,pixels,depth,receivers}){
+  apply({w,h,f,pixels,depth,receivers},mask=null,near=0,far=Infinity){
     const m=this.fromCamera.elements,n=this.n,map=this.depth,bias=this.bias/32;
     for(let y=0;y<h;y++){
       const py=(h*.5-y-.5)/f;
@@ -81,6 +80,7 @@ export class Shadows {
         const r=receivers[i];
         if(!r)continue;
         const px=(x+.5-w*.5)/f,d=1/depth[i];
+        if(mask&&(d<near||d>=far))continue;
         const u=(m[0]*px+a)*d+m[12]-.5,v=(m[1]*px+b)*d+m[13]-.5;
         if(u<0||v<0||u>=n-1||v>=n-1)continue;
         const z=(m[2]*px+c)*d+m[14]-(r>>8)*bias;
@@ -89,6 +89,7 @@ export class Shadows {
         const t=((z>map[o]?1-fx:0)+(z>map[o+1]?fx:0))*(1-fy)
           +((z>map[o+n]?1-fx:0)+(z>map[o+n+1]?fx:0))*fy;
         if(!t)continue;
+        if(mask){mask[i]=Math.round(255*t);continue;}
         const gain=Math.sqrt(1-t*(r&255)/255),col=pixels[i];
         pixels[i]=pack((col&255)*gain,(col>>8&255)*gain,(col>>16&255)*gain);
       }

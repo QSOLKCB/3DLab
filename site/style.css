@@ -388,3 +388,65 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
   #flightRuns button span:first-child{overflow-wrap:anywhere}
   #surveyDownloads button{padding:0 8px;font-size:12px}
 }
+
+/* 3DL-004 · locked camera comparison */
+#lightingPanel{width:min(1140px,97vw);max-width:97vw;max-height:96svh;padding:22px 24px 10px;font-variant-numeric:tabular-nums;overscroll-behavior:contain;scrollbar-width:thin}
+#lightingPanel::backdrop{background:#070910cb;backdrop-filter:blur(7px)}
+#lightingTitle{font-size:30px;margin-top:4px}
+.lightTools,.lightBar,.lightControls label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lightTools{margin-left:auto}
+.lightTools button,.lightTools select{min-width:0;background:var(--low);border:1px solid #41434e;font-size:13px;padding:0 12px}
+.lightTools button:hover,#lightingLab:hover{background:#343741}
+.lightTools svg{width:14px}
+#lightStatus{margin:10px 0 16px;color:#bfc4d0;font-size:13px}
+.lightBody{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:18px;align-items:start}
+.lightStage{min-width:0}
+#lightFrame{border-radius:10px;position:relative;overflow:hidden;isolation:isolate}
+#lightImage{display:block;width:100%;height:auto}
+#lightSplit,#lightWipe{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize}
+#lightSplit{opacity:0;touch-action:pan-y}
+#lightWipe:focus-within{box-shadow:inset 0 0 0 3px var(--hot)}
+#lightWipe span{position:absolute;top:12px;background:#0d0e14dc;color:#fff;padding:5px 10px;border-radius:5px;font-weight:600;font-size:12px}
+#lightWipe span:first-child{left:12px}
+#lightChoice{right:12px}
+#lightLine{position:absolute;inset:0 auto 0 44%;width:2px;background:#fff;box-shadow:0 0 5px #16171b85;transform:translateX(-50%)}
+#lightLine:before{content:'‹ ›';display:grid;place-content:center;white-space:pre;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:32px;border-radius:50%;font:bold 19px Arial;color:#151619;background:white;box-shadow:0 1px 6px #15161980}
+.lightBar{margin-top:12px;flex-wrap:wrap}
+#lightHint{font-size:13px;color:#bac0cb;white-space:pre-wrap}
+.lightControls{background:#13151a;border:1px solid #363940;border-radius:11px;padding:17px 14px 12px}
+.lightControls h3{font-size:18px;font-weight:600;letter-spacing:-.4px;margin-bottom:10px}
+.lightHeading,#lightResults button{display:grid;grid-template-columns:1.3fr .75fr 1fr 1fr;gap:6px;text-align:right;width:100%;padding:0 8px;font-size:13px}
+.lightHeading{font-size:12px;color:#aab0bc;margin-bottom:4px}
+.lightHeading span:first-child,#lightResults span:first-child{text-align:left}
+#lightResults{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+#lightResults button{height:39px;margin:2px 0;color:#d4d7dd}
+#lightResults button[aria-pressed=true]{background:#3c2a24;box-shadow:inset 0 0 0 1px #b65d36;color:#ffae84}
+.lightControls label{height:38px;cursor:pointer}
+#lightCost{border-top:1px solid var(--line);color:#afdfd1;padding-top:11px;margin:8px 0 0;font-size:13px;line-height:1.55}
+#lightAbout{margin-top:16px;border-top:1px solid var(--line)}
+#lightAbout summary{height:44px;font-size:14px}
+#lightAbout p{font-size:13px;margin:0 0 10px}
+@media(max-width:1000px){
+  #lightingPanel{padding:16px}
+  .lightBody{grid-template-columns:minmax(0,1fr) 288px;gap:12px}
+  .lightControls{padding:12px 10px}
+  #lightResults button{height:34px}
+}
+@media(max-width:800px){
+  #lightingPanel{width:min(650px,97vw);padding:14px}
+  #lightingPanel .trackHead{flex-wrap:wrap;justify-content:space-between;gap:9px}
+  .lightTools{order:3;width:100%;gap:6px}
+  .lightTools button,.lightTools select{flex:auto;padding:0 6px;gap:5px}
+  #lightStatus{margin:8px 0 10px}
+  .lightBody{grid-template-columns:100%}
+  #lightingPanel .trackSegments{flex:1}
+  #lightingPanel .trackSegments button{flex:1;padding:0 6px}
+  #lightHint{width:100%;text-align:center;font-size:12px}
+  #lightingTitle{font-size:25px}
+  #lightWipe span{top:7px;padding:3px 6px;font-size:11px}
+}
+@media(max-width:370px){
+  .lightTools svg{display:none}
+  #lightingPanel{padding:10px}
+  .lightHeading,#lightResults button{font-size:12px}
+}
