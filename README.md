@@ -1,6 +1,6 @@
 # 3D Lab · The Proving Ground
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Test track](https://qsolkcb.github.io/3DLab/?track=1) · [Terrain](https://qsolkcb.github.io/3DLab/#terrain) · [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Test track](https://qsolkcb.github.io/3DLab/?track=1) · [Terrain](https://qsolkcb.github.io/3DLab/#terrain) · [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) · [Agent API, SDK and Rust CLI](docs/AGENT-API.md) · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
 
 3D Lab is QSOL-IMC’s browser workshop for making 3D games. Drive a canyon pass, tune the tyre grip and run it again. Paint a wall, check the shortest route and walk the new layout in first person. Export a model to Blender or open it in the included Godot viewer.
 
@@ -46,6 +46,19 @@ At Copper Run tick 480, three 512² maps used 75% fewer depth texels than three 
 ![The exported Switchyard level running in Godot after relay A opens the gate](docs/signal-rush.png)
 
 The [parity report and reproduction steps](docs/GAME-KIT.md) cover the 34-step default route, a custom map exported in Chromium, blocked gates, lava, jumping, wall sliding and capture timing. The separate [GLB viewer](#blender-and-godot) remains available for inspecting models.
+
+## 3DL-006 · API, SDK and Rust CLI for AI agents
+
+**[Replay Copper Run headlessly](docs/AGENT-API.md)** using one [browser export](site/agents/Copper-Run.json). The local API accepts JSON over stdin or optional loopback HTTP. The JavaScript SDK includes TypeScript declarations. The native Rust CLI reads files or stdin and can export a new CSV.
+
+```sh
+bun examples/copper-run.js --compare
+cargo build --release --locked --manifest-path cli/Cargo.toml
+cli/target/release/lab3d sweep site/agents/Copper-Run.json --csv my-laps.csv
+cmp my-laps.csv docs/test-track.csv
+```
+
+All nine 3DL-002 laps matched with networking blocked. Another 1,000 seeded traces produced matching measurements in JavaScript and Rust. [Request, result and error schemas](site/agents/schemas) · [Linux CLI kit](cli/README.md)
 
 ## 3DL-001E · Device coverage
 
@@ -179,6 +192,6 @@ godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"
 
 See the [device test instructions](docs/DEVICES.md#repeat-the-checks) for the desktop GPU, stereo recording and isolated Godot tests.
 
-GitHub Actions runs Bun 1.3.6, verifies both Godot ZIPs against source, runs the native replay suite with checksum-pinned Godot 4.8, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. Windowed browser, desktop and Blender checks run locally.
+GitHub Actions runs Bun 1.3.6, builds and tests the Rust 1.85.1 CLI, checks agent parity with sockets blocked, verifies both Godot ZIPs against source, runs the native replay suite with checksum-pinned Godot 4.8, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. Windowed browser, desktop and Blender checks run locally.
 
 [Apache 2.0](LICENSE) · [Credits](NOTICE) · [Roadmap](ROADMAP.md) · [2D Lab](https://github.com/QSOLKCB/2DLab)

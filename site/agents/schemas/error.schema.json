@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D Lab error v1",
+  "type": "object", "additionalProperties": false, "required": ["format", "ok", "error"],
+  "properties": {
+    "format": {"const": "3dlab.agent/1"},
+    "ok": {"const": false},
+    "error": {
+      "type": "object", "additionalProperties": false, "required": ["code", "message"],
+      "properties": {
+        "code": {"enum": ["VERSION", "REQUEST", "JSON", "SIZE", "TRACE", "PROJECT", "TICKS", "LATERAL", "USAGE", "IO"]},
+        "message": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

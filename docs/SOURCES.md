@@ -6,7 +6,7 @@ All QSOLKCB code and artwork used here is distributed under Apache 2.0. See [NOT
 
 `297dc59b725ed71bc5f12805278798793d66ae38` · `src/grip.js`
 
-The tyreGrip kernel allocates one force budget to braking, steering and acceleration. The ES module uses VANILLAJS clamp. [Test track](TEST-TRACK.md) varies the lateral force limit in the Copper Run adapter and keeps the vendored kernel unchanged.
+The tyreGrip kernel allocates one force budget to braking, steering and acceleration. The ES module uses VANILLAJS clamp. [Test track](TEST-TRACK.md) varies the lateral force limit in the Copper Run adapter and keeps the vendored kernel unchanged. The [native Copper Run CLI](../cli/src/track.rs) ports these equations and the 3DL-002 lap rules to Rust. The [lockfile](../cli/Cargo.lock) records the JSON parser and its dependencies.
 
 ## [Demolab](https://github.com/QSOLKCB/Demolab/blob/28cfe6df6611051c2722886a1d9aa76a890918d6/web/engine.js)
 

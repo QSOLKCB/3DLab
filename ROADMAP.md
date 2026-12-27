@@ -57,6 +57,11 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - Both engines run the same input sequence at 120 Hz. [Parity checks](docs/GAME-KIT.md) compare route selection, movement, blocked axes, jumps, relay activation, gate openings and crossings, flag pickup, return and capture. Automated runs leave local records unchanged.
 - The native suite exercises the extracted ZIP with 1,022 traces, 15 invalid maps and a deliberate one-tick mismatch. Chromium exported matching custom ZIPs online and offline. A windowed Godot 4.8 session completed both the automatic replay and a separate keyboard-controlled capture.
 
+## 3DL-006 · API, SDK and Rust CLI for AI agents · implemented for Copper Run
+
+- The [local JSON API and JavaScript SDK](docs/AGENT-API.md) expose discovery, validation, fixed-tick replays and grip sweeps with versioned schemas and TypeScript declarations. The [native Rust CLI](cli/README.md) supports files, stdin, structured errors and exclusive CSV export.
+- The same [Copper Run JSON](site/agents/Copper-Run.json) matched all nine [3DL-002 results](docs/test-track.csv) through the three interfaces with networking blocked. The native CSV matched byte for byte. Another 1,000 traces agreed across the two engines at the published precision.
+
 ### Remaining work and verification
 
 | Area | Current boundary | Next check |
@@ -74,19 +79,4 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 | Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
 | Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
-
-## Proposed experiments
-
-| Mission | Question | Evidence to collect |
-| --- | --- | --- |
-| [3DL-006 · API, SDK and Rust CLI for AI agents](#3dl-006--api-sdk-and-rust-cli-for-ai-agents) | Can an agent run and verify a 3D Lab experiment offline without driving the UI? | Replay the same Copper Run JSON through all three interfaces and compare the results with 3DL-002. |
-
-### 3DL-006 · API, SDK and Rust CLI for AI agents
-
-Start with [Test track](docs/TEST-TRACK.md). Give agents one versioned set of commands and results that also works from a local script or terminal.
-
-- **Local API** — List experiments and settings, validate a project or trace, run a fixed number of simulation ticks and return measurements. Publish JSON schemas for requests, results and errors.
-- **SDK** — Provide a small JavaScript client with type definitions and examples for replaying inputs, sweeping a parameter and comparing runs. Reuse the browser’s simulation rules and file formats.
-- **Rust CLI** — Support headless runs with files or standard input, JSON on standard output, diagnostics on standard error and documented exit codes. Allow explicit CSV export. Keep runs offline and preserve source files.
-
-**First acceptance test** — Run the [reference sweep](docs/test-track.csv) at 60%, 100% and 140% lateral grip on all three chassis. Require matching finish ticks, saturation counts, missed gate IDs and average and peak speeds at the published precision. Repeat with networking disabled and verify that malformed traces return a structured error without creating a partial result.
+| Agent tools | Copper Run replay and sweep. The JavaScript API and SDK also validate full project JSON. The Rust CLI validates traces. | Extend commands to terrain and lighting, compare additional architectures and test native project validation. Keep execution offline and check against the existing experiment results. |

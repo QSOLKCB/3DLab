@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D Lab local request v1",
+  "type": "object",
+  "required": ["format", "command"],
+  "properties": {
+    "format": {"const": "3dlab.agent/1"},
+    "command": {"enum": ["list", "validate", "replay", "sweep"]},
+    "input": {},
+    "ticks": {"$ref": "#/$defs/ticks"},
+    "lateral": {}
+  },
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {"command": {"const": "list"}, "input": false, "ticks": false, "lateral": false}
+    },
+    {
+      "required": ["input"],
+      "properties": {
+        "command": {"const": "validate"}, "ticks": false, "lateral": false,
+        "input": {"oneOf": [{"$ref": "#/$defs/track"}, {"$ref": "#/$defs/project"}]}
+      }
+    },
+    {
+      "required": ["input"],
+      "properties": {
+        "command": {"const": "replay"}, "input": {"$ref": "#/$defs/track"},
+        "lateral": {"$ref": "#/$defs/grip"}
+      }
+    },
+    {
+      "required": ["input"],
+      "properties": {
+        "command": {"const": "sweep"}, "input": {"$ref": "#/$defs/track"},
+        "lateral": {"type": "array", "items": {"$ref": "#/$defs/grip"}, "minItems": 1, "maxItems": 121, "uniqueItems": true}
+      }
+    }
+  ],
+  "$defs": {
+    "ticks": {"type": "integer", "minimum": 1, "maximum": 10800},
+    "grip": {"type": "integer", "minimum": 40, "maximum": 160},
+    "axis": {"type": "number", "minimum": -1, "maximum": 1},
+    "track": {
+      "description": "Saved measurements are ignored. Total duration must be at most 10800 ticks and at least the requested prefix.",
+      "type": "object",
+      "required": ["format", "hz", "lateral", "setup", "trace"],
+      "properties": {
+        "format": {"const": "3dlab.track/1"}, "hz": {"const": 120},
+        "lateral": {"$ref": "#/$defs/grip"},
+        "setup": {
+          "type": "object", "required": ["power", "mass", "grip"],
+          "properties": {
+            "power": {"type": "integer", "minimum": 55, "maximum": 165},
+            "mass": {"type": "integer", "minimum": 60, "maximum": 180},
+            "grip": {"$ref": "#/$defs/grip"}
+          }
+        },
+        "trace": {
+          "type": "array", "minItems": 1, "maxItems": 10800,
+          "items": {
+            "type": "array", "minItems": 4, "maxItems": 4,
+            "prefixItems": [{"$ref": "#/$defs/ticks"}, {"$ref": "#/$defs/axis"}, {"$ref": "#/$defs/axis"}, {"type": "boolean"}]
+          }
+        }
+      }
+    },
+    "project": {
+      "description": "The browser's readProject additionally validates all options, map and sound recipes.",
+      "type": "object", "required": ["format", "scene", "config", "map", "sounds"],
+      "properties": {
+        "format": {"const": "3dlab.project/1"},
+        "scene": {"enum": ["road", "range", "sky", "flag", "studio", "editor"]},
+        "config": {"type": "object", "required": ["road", "range", "sky", "flag", "studio", "editor"]},
+        "map": {"type": "object", "required": ["format", "name"]},
+        "sounds": {"type": "object", "required": ["drive", "air", "shot", "rack", "ping", "bump"]}
+      }
+    }
+  }
+}

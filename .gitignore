@@ -2,3 +2,4 @@ build/
 .godot/
 *.uid
 __pycache__/
+/cli/target/

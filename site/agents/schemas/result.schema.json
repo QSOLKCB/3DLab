@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "3D Lab successful response v1",
+  "type": "object", "required": ["format", "ok", "command", "result"], "additionalProperties": false,
+  "properties": {
+    "format": {"const": "3dlab.agent/1"}, "ok": {"const": true}, "command": {}, "result": {}
+  },
+  "oneOf": [
+    {"properties": {"command": {"const": "list"}, "result": {"$ref": "#/$defs/catalogue"}}},
+    {"properties": {"command": {"const": "validate"}, "result": {"$ref": "#/$defs/validation"}}},
+    {"properties": {"command": {"enum": ["replay", "sweep"]}, "result": {"$ref": "#/$defs/report"}}}
+  ],
+  "$defs": {
+    "ticks": {"type": "integer", "minimum": 1, "maximum": 10800},
+    "count": {"type": "integer", "minimum": 0, "maximum": 10800},
+    "gates": {"type": "integer", "minimum": 0, "maximum": 10},
+    "grip": {"type": "integer", "minimum": 40, "maximum": 160},
+    "speed": {"type": "number", "minimum": 0, "maximum": 244.8},
+    "car": {"enum": ["Jackal", "Mako", "Rampart"]},
+    "catalogue": {
+      "type": "object", "required": ["experiments"], "additionalProperties": false,
+      "properties": {
+        "experiments": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "name", "input", "hz", "maxTicks", "chassis", "settings", "sweep"],
+            "properties": {
+              "id": {"const": "3DL-002"}, "name": {"const": "Copper Run"},
+              "input": {"const": "3dlab.track/1"}, "hz": {"const": 120}, "maxTicks": {"const": 10800},
+              "chassis": {"const": ["Jackal", "Mako", "Rampart"]}, "sweep": {"const": [60, 100, 140]},
+              "settings": {"const": {"power": [55, 165], "grip": [40, 160], "mass": [60, 180], "lateral": [40, 160]}}
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "oneOf": [
+        {
+          "required": ["format", "hz", "ticks"], "additionalProperties": false,
+          "properties": {"format": {"const": "3dlab.track/1"}, "hz": {"const": 120}, "ticks": {"$ref": "#/$defs/ticks"}}
+        },
+        {
+          "required": ["format", "scene"], "additionalProperties": false,
+          "properties": {"format": {"const": "3dlab.project/1"}, "scene": {"enum": ["road", "range", "sky", "flag", "studio", "editor"]}}
+        }
+      ]
+    },
+    "report": {
+      "type": "object", "required": ["hz", "ticks", "setup", "runs"], "additionalProperties": false,
+      "properties": {
+        "hz": {"const": 120}, "ticks": {"$ref": "#/$defs/ticks"},
+        "setup": {
+          "type": "object", "required": ["power", "grip", "mass"], "additionalProperties": false,
+          "properties": {
+            "power": {"type": "integer", "minimum": 55, "maximum": 165},
+            "grip": {"$ref": "#/$defs/grip"},
+            "mass": {"type": "integer", "minimum": 60, "maximum": 180}
+          }
+        },
+        "runs": {"type": "array", "minItems": 3, "maxItems": 363, "items": {"$ref": "#/$defs/run"}}
+      }
+    },
+    "run": {
+      "type": "object", "additionalProperties": false,
+      "required": ["chassis", "lateral", "ticks", "finishSeconds", "metres", "averageKmh", "peakKmh", "saturatedTicks", "saturatedPct", "barrierTicks", "missed", "unreached", "missedGates"],
+      "properties": {
+        "chassis": {"$ref": "#/$defs/car"}, "lateral": {"$ref": "#/$defs/grip"},
+        "ticks": {"$ref": "#/$defs/ticks"}, "finishSeconds": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 90},
+        "metres": {"type": "number", "minimum": 0, "maximum": 1000},
+        "averageKmh": {"$ref": "#/$defs/speed"}, "peakKmh": {"$ref": "#/$defs/speed"},
+        "saturatedTicks": {"$ref": "#/$defs/count"}, "saturatedPct": {"type": "number", "minimum": 0, "maximum": 100},
+        "barrierTicks": {"$ref": "#/$defs/count"}, "missed": {"$ref": "#/$defs/gates"}, "unreached": {"$ref": "#/$defs/gates"},
+        "missedGates": {"type": "array", "uniqueItems": true, "maxItems": 10, "items": {"type": "integer", "minimum": 1, "maximum": 10}}
+      }
+    }
+  }
+}

@@ -46,6 +46,23 @@ def check(browser,url,offline,renderer):
     assert el('#trackSource').input_value()=='reference'
     assert el('#trackSummary .miss').count()==8 and el('#trackSummary .hit').count()==22
     report=json.loads(download('json'))
+    # Drive the browser SDK from this exact download, including the one-file import map.
+    fixture=json.loads((ROOT/'site/agents/Copper-Run.json').read_bytes())
+    for key in ('format','hz','lateral','trace','setup'):
+        assert report[key]==fixture[key]
+    module='lab/agents/sdk.js' if offline else './agents/sdk.js'
+    agent=page.evaluate("""async ([path,input])=>{
+        const {sweep}=await import(path);
+        return sweep(input);
+    }""",[module,report])
+    assert agent['ok'] and agent['result']['ticks']==7200
+    with (ROOT/'docs/test-track.csv').open() as stream:
+        expected=list(csv.DictReader(stream))
+    for run,row in zip(agent['result']['runs'],expected,strict=True):
+        assert run['chassis']==row['chassis'] and run['lateral']==int(row['lateral_pct'])
+        assert run['ticks']==int(row['ticks']) and run['saturatedTicks']==int(row['saturated_ticks'])
+        assert run['averageKmh']==float(row['avg_kmh']) and run['peakKmh']==float(row['peak_kmh'])
+        assert run['missedGates']==list(map(int,row['missed_gates'].split()))
     assert [s['ticks'] for s in report['runs']]==[3029,2870,3395]
     assert [s['saturatedTicks'] for s in report['stock']]==[505,887,209]
     assert sum(r[0] for r in report['trace'])==7200
