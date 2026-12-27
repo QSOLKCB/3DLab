@@ -66,3 +66,14 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 | --- | --- | --- |
 | 3DL-003 · Terrain | How far can a player fly without seeing a seam? | Compare adjacent tile borders by seed and measure draw calls across a flight. |
 | 3DL-004 · Lighting | How much shadow detail survives a smaller render budget? | Capture the same camera and simulation tick with cascades, baked occlusion and contact shadows. |
+| [3DL-006 · API, SDK and Rust CLI for AI agents](#3dl-006--api-sdk-and-rust-cli-for-ai-agents) | Can an agent run and verify a 3D Lab experiment offline without driving the UI? | Replay the same Copper Run JSON through all three interfaces and compare the results with 3DL-002. |
+
+### 3DL-006 · API, SDK and Rust CLI for AI agents
+
+Start with [Test track](docs/TEST-TRACK.md). Give agents one versioned set of commands and results that also works from a local script or terminal.
+
+- **Local API** — List experiments and settings, validate a project or trace, run a fixed number of simulation ticks and return measurements. Publish JSON schemas for requests, results and errors.
+- **SDK** — Provide a small JavaScript client with type definitions and examples for replaying inputs, sweeping a parameter and comparing runs. Reuse the browser’s simulation rules and file formats.
+- **Rust CLI** — Support headless runs with files or standard input, JSON on standard output, diagnostics on standard error and documented exit codes. Allow explicit CSV export. Keep runs offline and preserve source files.
+
+**First acceptance test** — Run the [reference sweep](docs/test-track.csv) at 60%, 100% and 140% lateral grip on all three chassis. Require matching finish ticks, saturation counts, missed gate IDs and average and peak speeds at the published precision. Repeat with networking disabled and verify that malformed traces return a structured error without creating a partial result.
