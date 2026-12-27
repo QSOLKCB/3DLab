@@ -1,0 +1,76 @@
+# Getting started with 3D Lab
+
+[Open 3D Lab](https://qsolkcb.github.io/3DLab/) in a recent desktop browser. You can play without installing anything or creating an account. For a first visit, drive Copper Run, change one setting and save your project.
+
+## First drive
+
+1. Open [Copper Run](https://qsolkcb.github.io/3DLab/#road). Press **Play** or **Enter**.
+2. Hold **W** to accelerate, steer with **A** and **D**, and use **S** to brake. Aim for the ten gates. Hold **Space** through a turn to drift.
+3. Press **Esc** to pause. **Step** advances one simulation tick, or 1/120 of a second. Press **C** to change camera.
+4. In **Inspector → Handling**, change **Tyre grip** and drive again. Your steering will vary between attempts. For a controlled comparison, use the same recorded inputs below.
+
+## Run a repeatable experiment
+
+| Experiment | First action | What to look for |
+| --- | --- | --- |
+| [Test track](https://qsolkcb.github.io/3DLab/?track=1) | Choose the Jackal reference and compare 100% and 140% lateral grip. | Check Rampart at gate 3. Compare missed gates, speed and tyre saturation. An unreached gate is counted separately. |
+| [Terrain](https://qsolkcb.github.io/3DLab/#terrain) | Keep the initial seed and run the shortest survey. | Look for border mismatches in Flight reports. When comparing draw calls, keep the renderer, viewport and camera fixed. |
+| [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) | Keep the chase camera and switch from 1024 to 512. | Drag the divider across the gantry. Choose **Difference** to see which shadow edges changed. |
+
+The experiments export their own measurements. Save a project separately to keep the scene settings, edited level and applied sounds.
+
+## Take a project offline
+
+1. Save the [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) locally as `3DLab.html`. If it opens in the browser, use **Save page as** and choose HTML only.
+2. Download the [six-model example](https://qsolkcb.github.io/3DLab/agents/Portable.zip). Leave the ZIP intact.
+3. Open the saved HTML, then choose **Export → Open project…** and select the ZIP. You can also drop the ZIP onto the viewport. The studio should open with six entries and the third model, **morph**, selected.
+4. Switch **File** to another model or edit a pose. Choose **Export → Portable project…**, tick the models to keep and select **Download ZIP**.
+5. Close the tab. With networking disabled, open the saved HTML again and load your new ZIP. Check the selected model, pose and settings.
+
+![The portable project picker shows dimensions and byte sizes for the selected models](docs/portable.png)
+
+| What you want to keep | Choose |
+| --- | --- |
+| Settings, level and sounds without models | Save project JSON |
+| A project including embedded models and their poses | Portable project ZIP |
+| The original rig, animations and materials | Original GLB |
+| One frozen pose for a static viewer | Current pose GLB |
+
+To import your own model, open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Open GLB**. Embed the textures in the file. A project holds up to eight GLBs, 32 MiB per file and 64 MiB combined. See the [model limits](README.md#3dl-001b--model-exchange) for supported formats.
+
+## Build or inspect a level
+
+Open the [level editor](https://qsolkcb.github.io/3DLab/#editor). Paint a wall and check that both relays, the flag and the return route remain reachable. Choose **Godot game kit…** to export a playable project. Extract the ZIP, open `Signal-Rush/project.godot` in Godot 4.5 or later, press **F5** and then **Enter**. Press **T** to compare the exported browser replay with Godot. The [separate GLB viewer](README.md#blender-and-godot) is for model previews.
+
+## Optional local tools
+
+From a source checkout, serve the site on your own machine. Open [the local lab](http://127.0.0.1:8000/) and stop the server with **Ctrl+C**.
+
+```sh
+uv run --offline --no-project python -m http.server 8000 --directory site --bind 127.0.0.1
+```
+
+Use `python3` in place of `uv run --offline --no-project python` if you already have Python. To build the offline edition, run `python3 tools/standalone.py` and open `build/3DLab.html`. Opening the source `site/index.html` directly can block JavaScript module imports.
+
+### Check your first model in Rust
+
+On Linux x86-64, download **lab3d-linux-x86_64** from a successful [main build](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml?query=branch%3Amain). Extract the artifact ZIP, then run the following in its directory.
+
+```sh
+tar -xzf lab3d-linux-x86_64.tar.gz
+cd lab3d
+sha256sum -c SHA256SUMS
+./lab3d validate Surface.glb
+./lab3d validate Portable.zip | cmp - portable-check.json
+```
+
+The test chart has one 2 × 2 PNG and world dimensions of 3 × 3 × 0 metres. A silent `cmp` means your portable report matches the reference. To build the CLI from source, follow the [Rust instructions](cli/README.md). To automate experiments, see the [local API and SDK](docs/AGENT-API.md).
+
+## If something looks wrong
+
+- **The browser falls back to software rendering.** Lower the render scale or turn off software textures. The lab can continue without WebGL 2.
+- **There is no sound.** Start playback with a click, check the browser tab and output device, then run the [stereo check](docs/DEVICES.md).
+- **Your ZIP fails validation.** Use the original exported ZIP. Repacking it can change the entry layout or compression. Check standalone GLBs individually with `lab3d validate`.
+- **A model is missing after reopening.** Project JSON contains settings only. Check which files were selected in the portable project dialog.
+
+[All controls and experiments](README.md) · [Known limits and next checks](ROADMAP.md)
