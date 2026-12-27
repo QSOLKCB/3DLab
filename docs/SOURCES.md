@@ -66,7 +66,7 @@ The unmodified ballistic integrator drives first-person jumps.
 
 `ac3414dd1efd959544b5380875159f3ebd2638c7` · `src/flag-run.js`
 
-The timed capture rules keep a local best for each layout. The storage prefix is changed and 120 Hz ticks are converted to the 60 Hz timer scale. No third-party game media is included.
+The timed capture rules keep a local best for each layout. The storage prefix is changed and 120 Hz ticks are converted to the 60 Hz timer scale. 3DL-005 preserves half-ticks on reload and disables record storage for generated replays. No third-party game media is included.
 
 ## [2DLab](https://github.com/QSOLKCB/2DLab/blob/0794cac7533476c5e87cadfb8ed49bd81fe2e71e/tools/standalone.py)
 

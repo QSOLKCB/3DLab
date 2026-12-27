@@ -1,6 +1,6 @@
 # 3D Lab · The Proving Ground
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Source revisions](docs/SOURCES.md)
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · [Single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) · [Level editor](https://qsolkcb.github.io/3DLab/#editor) · [Model studio](https://qsolkcb.github.io/3DLab/#studio) · [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Source revisions](docs/SOURCES.md)
 
 3D Lab is QSOL-IMC’s browser workshop for making 3D games. Drive a canyon pass, tune the tyre grip and run it again. Paint a wall, check the shortest route and walk the new layout in first person. Export a model to Blender or open it in the included Godot viewer.
 
@@ -16,6 +16,18 @@
 | [Signal Rush](https://qsolkcb.github.io/3DLab/#flag) | Touch both relays, collect the red flag and bring it back to the green spawn. The local timer keeps your best for each layout. | WASD, mouse look, Shift sprint, Space jump |
 
 Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz tick. Use **C** to change cameras in the driving, flight and studio views. Drag to orbit and scroll to zoom. First-person keyboard alternatives are I/J/K/L for look and F for fire. Touch controls appear during play on coarse pointers. A standard gamepad can move and aim after starting a scene. The inspector includes lighting, shadows, wireframe and live measurements.
+
+## 3DL-005 · Signal Rush game kit
+
+**[Download the playable Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip)** or build one from your own map in the [level editor](https://qsolkcb.github.io/3DLab/#editor). Choose **Godot game kit…** in the Inspector or Export menu, review the route and download the ZIP. Both browser editions include the exporter.
+
+1. Extract the ZIP, open `Signal-Rush/project.godot` in Godot 4.5+ and press **F5**.
+2. Press **Enter** to play. Use **WASD**, mouse look, **Shift** to sprint and **Space** to jump. Activate the relays, take the flag and bring it home. **Esc** pauses and **R** restarts.
+3. Press **T** to replay the browser inputs. Godot runs its own movement, collision and objective rules and reports the first difference or **Browser replay matched**. Replays leave personal bests unchanged.
+
+![The exported Switchyard level running in Godot after relay A opens the gate](docs/signal-rush.png)
+
+The [parity report and reproduction steps](docs/GAME-KIT.md) cover the 34-step default route, a custom map exported in Chromium, blocked gates, lava, jumping, wall sliding and capture timing. The separate [GLB viewer](#blender-and-godot) remains available for inspecting models.
 
 ## 3DL-001E · Device coverage
 
@@ -97,7 +109,7 @@ uv run --offline --no-project python tools/standalone.py
 
 ## Blender and Godot
 
-The **Export** menu includes both downloads in the web and single-file editions.
+The **Export** menu includes Blender source, the playable Signal Rush game kit and the GLB viewer in both editions.
 
 - [Kite.blend](https://qsolkcb.github.io/3DLab/media/Kite.blend) has 26 named mesh objects and five materials. Open in Blender 4.3.2 or later. To send edits to the studio, export selected meshes, armatures and clips as binary glTF.
 - [3DLab-Godot.zip](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip) contains a complete Godot 4.5+ preview project with Kite. Extract, open `project.godot` and press F5. Drop a GLB into the running viewer. Drag to orbit, scroll to zoom, press Space to spin or R to reset. The viewer reports mesh count and dimensions and provides its own lights. The three uncompressed examples are in `examples/`. Press P to pause or resume a clip and C to switch clips. Open Draco and Meshopt files in the browser first and send **Current pose GLB** to Godot.
@@ -116,6 +128,7 @@ The models are prebuilt. Rebuilding assets is optional. The [source index](docs/
 
 ```sh
 bun test
+bun tools/game-kit.js --check
 python3 tools/viewer.py --check
 sha256sum -c docs/SHA256SUMS
 python3 tools/standalone.py
@@ -133,6 +146,8 @@ SOFTWARE=1 python3 tests/browser.py "file://$PWD/build/3DLab.html"
 python3 tests/portable.py
 SOFTWARE=1 python3 tests/portable.py
 python3 tests/rendering.py
+sh tools/parity.sh
+python3 tests/game_kit.py
 python3 tests/devices.py
 SOFTWARE=1 python3 tests/devices.py
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb
@@ -141,6 +156,6 @@ godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"
 
 See the [device test instructions](docs/DEVICES.md#repeat-the-checks) for the desktop GPU, stereo recording and isolated Godot tests.
 
-GitHub Actions runs Bun 1.3.6, verifies that the zipped Godot viewer matches its sources, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. The browser and engine checks are local.
+GitHub Actions runs Bun 1.3.6, verifies both Godot ZIPs against source, runs the native replay suite with checksum-pinned Godot 4.8, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. Windowed browser, desktop and Blender checks run locally.
 
 [Apache 2.0](LICENSE) · [Credits](NOTICE) · [Roadmap](ROADMAP.md) · [2D Lab](https://github.com/QSOLKCB/2DLab)

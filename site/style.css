@@ -211,3 +211,18 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #devicePanel label span{color:var(--mute);font-weight:400}
 #deviceNotes{background:var(--bg);border:1px solid var(--line);font:inherit;color:var(--t);padding:10px;width:100%;border-radius:7px}
 @media(max-width:430px){#devicePanel{padding:14px}#devicePanel section{padding:10px}#devicePanel label{font-size:14px}#devicePanel select{max-width:135px}#checkFrame{width:78px}}
+
+#kitPanel{width:min(560px,95vw);max-height:92svh;padding:24px}
+#kitPanel .eyebrow{color:var(--hot);font-size:11px;margin-bottom:6px}
+#kitSummary{display:flex;gap:18px;align-items:center;margin:18px 0;padding:16px;border-radius:12px;background:var(--low);overflow-wrap:anywhere}
+#kitRoute{width:39%;max-height:160px;object-fit:contain;flex-shrink:0}
+#kitPanel p{font-size:14px}
+#kitSummary p{margin:5px 0}
+#kitTime{color:#75dfd6;font-size:14px;font-variant-numeric:tabular-nums}
+#kitEvents{margin:0;list-style:none;padding:0 0 8px;overflow:auto;max-height:24svh}
+#kitEvents li{display:flex;font-size:14px;line-height:1.95;gap:12px}
+#kitEvents span{color:var(--mute);width:110px;font-variant-numeric:tabular-nums}
+#kitError:empty{display:none}
+#kitError{color:#ffaf83}
+#saveKit{min-height:44px;font-size:15px}
+@media(max-width:470px){#kitPanel{padding:18px}#kitSummary{flex-direction:column;text-align:center}#kitRoute{width:70%;max-height:125px}}

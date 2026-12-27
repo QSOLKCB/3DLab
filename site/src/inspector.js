@@ -25,6 +25,7 @@ export function inspector(id,o,change){
     slider('resolution','Render scale')+
     '<label class="field" hidden>Textures<input type="checkbox" id="softwareTextures"></label>'+
     toggle('shadow','Shadows')+toggle('wire','Wireframe')+(id==='flag'?toggle('cull','Occlusion culling'):''));
+  const kit='<button id="nativeKit" class="wide">Godot game kit…</button>';
   const aim=slider('sens','Look sensitivity')+slider('jump','Jump impulse')+toggle('invert','Invert Y');
   let first='';
   if(id==='road'){
@@ -36,7 +37,7 @@ export function inspector(id,o,change){
   }else if(id==='range'){
     first=section('target','Loadout',gun+slider('strafe','Target motion')+'<a class="wide" id="editLoadout" href="#studio">Edit model ↗</a>')+section('mouse','Controls',aim);
   }else if(id==='flag'){
-    first=section('flag','Arena',slider('walk','Move speed')+link('editor','Edit level'))+section('mouse','Controls',aim);
+    first=section('flag','Arena',slider('walk','Move speed')+link('editor','Edit level')+kit)+section('mouse','Controls',aim);
   }else if(id==='studio'){
     first=section('cube','Model',select('asset','Source',['Loadout','Kite',...(hasModel()?['Imported GLB']:[])])+
       (o.asset==='Loadout'?gun+palette('coat','Finish',coats)+(o.gun==='Swift S6'?select('sight','Sight',['Blade','Arch'])+select('stock','Stock',['Loop','Fin']):'')+
@@ -61,7 +62,7 @@ export function inspector(id,o,change){
   }else if(id==='editor'){
     el.innerHTML=section('grid','Tile palette','<div class="brushes">'+Object.entries(tiles).map(([t,[name,col]])=>
       '<button data-tile="'+t+'"><span style="--sw:'+col+'">'+t+'</span>'+name+'</button>').join('')+'</div>')+
-      section('flag','Level-Edit','<button class="wide" id="open">Open map…</button><button class="wide" id="undo">Undo edit</button><button class="wide primary" id="try">Play in Signal Rush</button><p>Collect each relay to open its matching gates. Touch the flag after all relays are active, then return to spawn. Export JSON to keep your edits.</p>');
+      section('flag','Level-Edit','<button class="wide" id="open">Open map…</button><button class="wide" id="undo">Undo edit</button><button class="wide primary" id="try">Play in Signal Rush</button>'+kit+'<p>Collect each relay to open its matching gates. Touch the flag after all relays are active, then return to spawn. Export JSON to keep your edits.</p>');
     bindEditor();return;
   }
   el.innerHTML=first+lighting+view+section('gauge','Live measurements','<div id="metrics"></div>').replace('<details open>','<details>');

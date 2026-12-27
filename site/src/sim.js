@@ -41,12 +41,12 @@ export const defaults={model:0,paint:0,grip:110,power:100,speed:100,response:100
   time:'Sunset',haze:55,shadow:true,wire:false,gun:'Swift S6',coat:0,sight:'Blade',stock:'Loop',
   asset:'Loadout',sun:100,fill:100,resolution:100,mass:100,thrust:100,jump:100,
   sens:100,invert:false,walk:100,strafe:100,cull:true};
-export function fresh(id,map=initialMap) {
+export function fresh(id,map=initialMap,{persist=true}={}) {
   const g=Level.world(map),flag=id==='flag';
   return {id,tick:0,done:'',flash:'',fade:0,score:0,passed:0,s:0,offset:0,speed:0,vx:0,grip:0,
     plane:createBody({position:[0,32,0]}),x:flag?g.start%g.w*4:0,z:flag?Math.floor(g.start/g.w)*4:9,
     yaw:0,pitch:0,y:0,vy:0,ads:false,mag:8,reload:0,cool:0,hit:0,targets:[true,true,true,true,true,true],
-    world:g,mask:0,taken:false,run:flag?new FlagRun(JSON.stringify(map.rows),'solo','runner'):null};
+    world:g,blocked:0,mask:0,taken:false,run:flag?new FlagRun(JSON.stringify(map.rows),'solo','runner',persist):null};
 }
 export const drone=(index,t,options)=>[
   [-6,0,6,-8,3,8][index]+Math.sin(t*(.9+index*.1)*options.strafe/100+index*2)*1.45,
@@ -103,8 +103,11 @@ function walk(a,k,o,sound){
       if(Level.blocked(g.cells[cell(g,x+dx,z+dz)],a.mask,g.need))return false;
     return true;
   };
+  a.blocked=0;
   if(safe(x,a.z))a.x=x;
+  else a.blocked|=1;
   if(safe(a.x,z))a.z=z;
+  else a.blocked|=2;
   if(k.jump&&a.y===0)a.vy=JUMP_IMPULSE*o.jump/100;
   const step=ballisticStep(a.y,a.vy,dt);
   a.y=step.elevation;a.vy=step.velocity;

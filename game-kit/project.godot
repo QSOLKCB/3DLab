@@ -1,0 +1,20 @@
+; 3DL-005. Extract the game kit and open with Godot 4.5+.
+config_version=5
+
+[application]
+config/name="Signal Rush"
+run/main_scene="res://game.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=12
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

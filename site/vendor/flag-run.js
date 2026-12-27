@@ -8,13 +8,15 @@ export function runTime(ticks) {
 }
 
 export class FlagRun {
-  constructor(map, team, cls) {
+  constructor(map, team, cls, persist = true) {
     this.key = `3dlab.run.v1.${map}.${team}.${cls}`;
     this.start = this.split = this.finish = this.best = null;
     this.record = false;
+    this.persist = persist;
+    if (!persist) return;
     try {
       const ticks = Number(localStorage.getItem(this.key));
-      if (Number.isSafeInteger(ticks) && ticks > 0) this.best = ticks;
+      if (Number.isSafeInteger(ticks * 2) && ticks > 0) this.best = ticks;
     } catch {} // Private browsing and file URLs may deny storage.
   }
 
@@ -32,6 +34,7 @@ export class FlagRun {
     if (this.best == null || this.finish < this.best) {
       this.record = true;
       this.best = this.finish;
+      if (!this.persist) return;
       try { localStorage.setItem(this.key, String(this.best)); } catch {}
     }
   }

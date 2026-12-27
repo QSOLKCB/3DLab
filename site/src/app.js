@@ -15,6 +15,7 @@ import {setupDevices,trial} from './device-panel.js';
 import {setupSoundPanel} from './sound-panel.js';
 import {opts,project,readProject} from './project.js';
 import {maxJSON,unpackProject} from './portable.js';
+import {kitPanel} from './kit-panel.js';
 import {portablePanel} from './portable-panel.js';
 
 let screen=document.getElementById('screen'),forceSoftware=false,softwareTextures=true,importId=0;
@@ -192,6 +193,7 @@ function settings(){
       load(false);
     }else{if(key!=='metrics')view?.effects();dirty=true;}
   });
+  if($('nativeKit'))$('nativeKit').onclick=openKit;
   if($('editLoadout'))$('editLoadout').onclick=()=>{if(config.studio)config.studio.asset='Loadout';};
   if($('openGLB'))$('openGLB').onclick=()=>$('importGLB').click();
   if($('modelSlot')){
@@ -327,6 +329,12 @@ vp.ondrop=e=>{
   if(files.length===1&&/\.(json|zip)$/i.test(files[0].name))openProject(files[0]);
   else openGLBs(files);
 };
+function openKit(){
+  menu(false);
+  if(playing)pause();
+  try{kitPanel(current(),config.flag,download);}
+  catch(e){notify('Game kit needs a playable map · '+e.message,5500);}
+}
 $('export').onclick=()=>{
   if(!$('menu').hidden){menu(false);return;}
   if(playing)pause();
@@ -338,6 +346,7 @@ $('export').onclick=()=>{
     button('portable','Save portable project ZIP','cube','Portable project…')+
     button('projectJSON','Save project JSON','save','Save project JSON')+
     button('openProject','Open project ZIP or JSON','layers','Open project…')+'<hr>'+
+    button('gameKit','Export playable Signal Rush project','flag','Godot game kit…')+
     button('devices','Device checks','monitor','Device checks…')+
     '<a id="blender" download="Kite.blend">'+icon('plane')+'Blender source</a>'+
     '<a id="godot" download="3DLab-Godot.zip">'+icon('cube')+'Godot viewer ZIP</a>');
@@ -346,6 +355,7 @@ $('export').onclick=()=>{
     link.href=source(link.download);
     link.onclick=()=>menu(false);
   }
+  $('gameKit').onclick=openKit;
   $('devices').onclick=()=>{menu(false);showDevices();};
   $('openProject').onclick=()=>{menu(false);$('importProject').click();};
   $('portable').onclick=()=>{
