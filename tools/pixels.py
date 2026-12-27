@@ -10,10 +10,10 @@ import zlib
 root = Path(__file__).resolve().parents[1]
 home = Path(os.environ.get("CARGO_HOME", Path.home()/".cargo")).resolve()
 target = "wasm32-unknown-unknown"
-flags = f"--remap-path-prefix={home}=/cargo --remap-path-prefix={root}=/3DLab"
+flags = f"--remap-path-prefix={root}=/3DLab --remap-path-prefix={home}=/cargo"
 cmd = ["cargo", "build", "--offline", "--locked", "--manifest-path", "cli/Cargo.toml",
        "--target", target, "-p", "lab3d-pixels", "--profile", "decoder"]
-subprocess.run(cmd, cwd=root, env=dict(os.environ, RUSTFLAGS=flags), check=True)
+subprocess.run(cmd, cwd=root, env=dict(os.environ, CARGO_HOME=str(home), RUSTFLAGS=flags), check=True)
 wasm = (root/"cli/target"/target/"decoder/lab3d_pixels.wasm").read_bytes()
 out = root/"site/vendor/pixels.js"
 print("Decoder SHA-256", sha256(wasm).hexdigest())
