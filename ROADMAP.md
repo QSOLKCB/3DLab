@@ -30,6 +30,11 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - Software mode samples local base-colour maps, clips perspective-correct UVs and projects moving casters into a filtered shadow map. Rendering has independent texture and shadow switches. Live measurements shows CPU render time and buffer size.
 - [Results and test protocol](docs/RENDERING.md) cover the texture targets, two shadow positions and five timed scenes. [Bun checks](tests/rendering.test.js) include 1,000 generated scanline cases. The offline project test verifies an embedded texture with the software renderer.
 
+## 3DL-001E · Device coverage · hardware verification open
+
+- The [Device checks](https://qsolkcb.github.io/3DLab/?devices=1) panel works online and offline through **Export → Device checks**. Each local report separates observations from operator confirmations.
+- [Recorded checks](docs/DEVICES.md) cover five distinct frames in Chromium, touch emulation across all four games in both renderers, stereo channel separation on a WebKitGTK virtual output and a windowed Thunar → Godot drop sequence on Linux X11.
+
 ### Remaining work and verification
 
 | Area | Current boundary | Next check |
@@ -37,7 +42,10 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
 | Software rendering | Base colour, face lighting and one directional map. Transparent cutouts cast solid silhouettes. Copper Run took 51 ms at the median in the recorded run. | Test alpha-aware casters, mip filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
-| Device coverage | Chromium browser tests use SwiftShader or Canvas 2D. Godot model imports run headlessly. | Check physical GPUs, mobile touch controls, audible output on hardware and interactive Godot drag-and-drop on desktop. |
+| Physical GPUs | SwiftShader, Mesa llvmpipe and Canvas 2D exercised. No exposed GPU. | Run the [desktop probe](tests/native_gpu.py) on discrete and integrated GPUs. Check the five previews against browser diagnostics and record the actual adapter and driver. |
+| Mobile touch | Chromium emulation passed driving, flight, movement, aim, firing and interruption checks. | Repeat on Android Chrome and iOS Safari. Check two fingers, rotation, release and background/resume on physical screens. |
+| Hardware audio | Web Audio signals and a PulseAudio virtual monitor measured. | Listen on speakers and stereo headphones. Check channel order, game sound, mute and recovery after backgrounding. |
+| Desktop drops | Thunar → packaged Godot 4.8 passed on a virtual X11 desktop. | Repeat with a physical mouse on native Wayland, Windows Explorer and macOS Finder, including rejection and recovery. |
 | Godot gameplay | The project previews geometry with its own camera and lights. | Use 3DL-005 to test game rules, collision and objective parity. |
 
 ## Proposed experiments

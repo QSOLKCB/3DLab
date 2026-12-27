@@ -17,6 +17,12 @@
 
 Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz tick. Use **C** to change cameras in the driving, flight and studio views. Drag to orbit and scroll to zoom. First-person keyboard alternatives are I/J/K/L for look and F for fire. Touch controls appear during play on coarse pointers. A standard gamepad can move and aim after starting a scene. The inspector includes lighting, shadows, wireframe and live measurements.
 
+## 3DL-001E · Device coverage
+
+**[Run device checks](https://qsolkcb.github.io/3DLab/?devices=1)** or choose **Export → Device checks** in either edition. The panel samples the current frame, lets you try two controls together and plays a left-to-right stereo check. It also links to the Godot viewer. Save a local JSON report with observed results, your confirmations and optional notes.
+
+The [device test record](docs/DEVICES.md) covers five desktop views, touch emulation across all four games, a measured virtual stereo output and file drops from Thunar into windowed Godot 4.8. Physical GPU acceleration, a real touchscreen and audible speaker or headphone output still need on-device confirmation.
+
 ## 3DL-001D · Software rendering
 
 [Compare the captured frames](https://qsolkcb.github.io/3DLab/references.html) · [Measurements and reproduction steps](docs/RENDERING.md)
@@ -127,9 +133,13 @@ SOFTWARE=1 python3 tests/browser.py "file://$PWD/build/3DLab.html"
 python3 tests/portable.py
 SOFTWARE=1 python3 tests/portable.py
 python3 tests/rendering.py
+python3 tests/devices.py
+SOFTWARE=1 python3 tests/devices.py
 blender --background --factory-startup --python-exit-code 1 --python tools/audit_glb.py -- build/*.glb
 godot --headless --path godot -- "$PWD/build/3DLab-studio.glb"
 ```
+
+See the [device test instructions](docs/DEVICES.md#repeat-the-checks) for the desktop GPU, stereo recording and isolated Godot tests.
 
 GitHub Actions runs Bun 1.3.6, verifies that the zipped Godot viewer matches its sources, builds the single-file edition and checks the vendor and media hashes. A successful main build publishes `site/` and its offline edition to GitHub Pages. The browser and engine checks are local.
 

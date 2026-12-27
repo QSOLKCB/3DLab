@@ -11,6 +11,7 @@ import {cue,unlock,mix,engine,replaceSound} from './audio.js';
 
 import {bindMotion} from './motion-panel.js';
 import {modelName,openModels,exampleFile,models,selectedModel,selectModel,removeModel} from './model.js';
+import {setupDevices,trial} from './device-panel.js';
 import {setupSoundPanel} from './sound-panel.js';
 import {opts,project,readProject} from './project.js';
 import {maxJSON,unpackProject} from './portable.js';
@@ -35,7 +36,7 @@ let gl,view,id,o,state,epoch=0,playing=false,audio=true,dirty=true,drag,mouseFir
 const fp=()=>id==='range'||id==='flag';
 const pressed=key=>keys.has(key)||[...touchKeys.values()].includes(key);
 function resetInput(){
-  keys.clear();touchKeys.clear();drag=null;mouseFire=ads=suppressTrigger=false;
+  keys.clear();touchKeys.clear();trial.cancel();drag=null;mouseFire=ads=suppressTrigger=false;
 }
 function controls(){
   let pad;
@@ -102,8 +103,16 @@ function touchControls(){
   $('touch').innerHTML=(id==='studio'?'':[fp()?move:move.slice(0,2),right].map(group=>
     '<div>'+group.map(([key,label])=>'<button data-key="'+key+'">'+label+'</button>').join('')+'</div>').join(''));
   for(const b of $('touch').querySelectorAll('button')){
-    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touchKeys.set(e.pointerId,b.dataset.key);};
-    b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>touchKeys.delete(e.pointerId);
+    b.onpointerdown=e=>{
+      e.preventDefault();b.setPointerCapture(e.pointerId);
+      touchKeys.set(e.pointerId,b.dataset.key);b.classList.add('held');
+      trial.down(e,b.dataset.key);
+    };
+    b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{
+      touchKeys.delete(e.pointerId);
+      if(![...touchKeys.values()].includes(b.dataset.key))b.classList.remove('held');
+      if(trial.up(e))showDevices();
+    };
     b.oncontextmenu=e=>e.preventDefault();
   }
 }
@@ -144,12 +153,12 @@ function lock(){
   if(document.pointerLockElement||matchMedia('(pointer:coarse)').matches)return;
   try{screen.requestPointerLock()?.catch(()=>{});}catch{}
 }
-function toggle(){
+function toggle(event){
   if(!view||id==='editor')return;
-  if(playing){pause();return;}
+  if(playing){if(trial.armed)showDevices();else pause();return;}
   if(state.done)state=fresh(id,current());
   playing=true;clock.reset();screen.focus({preventScroll:true});sceneUI();
-  if(fp())lock();
+  if(fp()&&event?.pointerType!=='touch'&&!trial.armed)lock();
   unlock(audio);mix(audio,id);
 }
 function replaceCanvas(){
@@ -204,6 +213,7 @@ function settings(){
   }
 }
 async function load(newScene=true){
+  if($('devicePanel').open)$('devicePanel').close();
   const token=++epoch;
   importId++;
   delete screen.dataset.scene;
@@ -262,6 +272,7 @@ $('audio').onclick=()=>{
   $('audio').title=audio?'Mute sound':'Enable sound';$('audio').setAttribute('aria-label',$('audio').title);
   $('audio').innerHTML=icon(audio?'volume':'mute');
 };
+const showDevices=setupDevices(()=>({gl,id,playable:!!view&&!!scenes[id]}),pause,toggle,download);
 const showSound=setupSoundPanel(download);
 $('sound').onclick=()=>{menu(false);pause();showSound(id);};
 $('help').onclick=()=>{pause();$('guide').showModal();};
@@ -327,6 +338,7 @@ $('export').onclick=()=>{
     button('portable','Save portable project ZIP','cube','Portable project…')+
     button('projectJSON','Save project JSON','save','Save project JSON')+
     button('openProject','Open project ZIP or JSON','layers','Open project…')+'<hr>'+
+    button('devices','Device checks','monitor','Device checks…')+
     '<a id="blender" download="Kite.blend">'+icon('plane')+'Blender source</a>'+
     '<a id="godot" download="3DLab-Godot.zip">'+icon('cube')+'Godot viewer ZIP</a>');
   for(const name of ['blender','godot']){
@@ -334,6 +346,7 @@ $('export').onclick=()=>{
     link.href=source(link.download);
     link.onclick=()=>menu(false);
   }
+  $('devices').onclick=()=>{menu(false);showDevices();};
   $('openProject').onclick=()=>{menu(false);$('importProject').click();};
   $('portable').onclick=()=>{
     menu(false);
@@ -391,6 +404,7 @@ function bindCanvas(){
   screen.onpointerdown=e=>{
     if(!view)return;
     if(fp()&&playing&&e.pointerType==='mouse'&&document.pointerLockElement!==screen){suppressTrigger=true;lock();}
+    if(drag&&drag.id!==e.pointerId)return;
     drag={x:e.clientX,y:e.clientY,id:e.pointerId};
     if(!document.pointerLockElement)screen.setPointerCapture(e.pointerId);
   };
@@ -399,7 +413,7 @@ function bindCanvas(){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     if(fp())look(dx,dy);else{view?.drag(dx,dy);dirty=true;}
   };
-  screen.onpointerup=screen.onpointercancel=()=>{drag=null;};
+  screen.onpointerup=screen.onpointercancel=screen.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null;};
   screen.onmousedown=e=>{
     if(suppressTrigger||!playing||document.pointerLockElement!==screen||id!=='range')return;
     if(e.button===0)mouseFire=true;
@@ -428,6 +442,7 @@ window.onkeyup=e=>keys.delete(e.code);
 window.onblur=()=>{if(playing)pause();else resetInput();};
 window.onhashchange=()=>{menu(false);load();};
 new ResizeObserver(()=>{dirty=true;if(id==='editor')draw();}).observe(vp);
+let autoCheck=new URLSearchParams(location.search).get('devices')==='1';
 function frame(ms){
   requestAnimationFrame(frame);
   if(view&&(playing||dirty)){
@@ -435,6 +450,7 @@ function frame(ms){
     if(playing){
       const k=controls();
       clock.frame(ms,()=>{
+        if(trial.armed)trial.sample();
         if(view.motion?.active)view.motion.tick(dt);
         else if(id==='studio')view.drag(-1,0);
         else advance(state,k,o,cue);
@@ -444,6 +460,10 @@ function frame(ms){
     }
     view.render(state,playing);view.sync?.();hud();dirty=false;
     if(screen.dataset.scene!==id)screen.dataset.scene=id;
+    if(autoCheck){
+      autoCheck=false;
+      if(!document.querySelector('dialog[open]'))showDevices();
+    }
   }
 }
 load();requestAnimationFrame(frame);

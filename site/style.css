@@ -89,10 +89,10 @@ input[type=checkbox]:before{content:"";display:block;height:13px;width:13px;bord
 dialog{color:var(--t);border:1px solid #464851;background:var(--panel);border-radius:15px;padding:26px;width:min(470px,95vw)}
 dialog::backdrop{background:#050609aa}dialog p{margin:15px 0;line-height:1.55;color:#c5c7cc}dialog a{color:var(--hot)}dialog #close{position:absolute;top:12px;right:12px}
 #touch{display:none;user-select:none}
-@media (pointer:coarse){
+@media (any-pointer:coarse){
 .playing #touch{display:flex;position:absolute;bottom:20px;left:15px;right:15px;justify-content:space-between;align-items:end;pointer-events:none}
 #touch div{display:grid;grid-template-columns:1fr 1fr;gap:7px}#touch button{font-size:16px;background:#0c0d14b8;border:1px solid #fff5;min-width:47px;height:47px;touch-action:none;padding:4px}
-.playing #transport{bottom:10px;transform:translateX(-50%) scale(.86)}
+.playing #transport{bottom:10px}
 .playing #map{bottom:auto;top:65px}
 }
 @media(max-width:1050px){
@@ -123,12 +123,12 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #map{top:auto!important;bottom:120px!important}
 .playing #transport{bottom:5px;transform:translateX(-50%) scale(.78)}
 .playing #transport button:not(.primary){display:none}
-#touch div{gap:3px}#touch button{min-width:39px;height:39px;font-size:13px}
+#touch div{gap:3px}#touch button{min-width:44px;height:44px;font-size:13px}
 #hints{padding-bottom:8px}.shelfTitle{margin:7px 0}
 #result{min-width:215px;padding:14px 18px}#result h2{font-size:22px}#result p{font-size:13px}
 }
 @media(max-height:520px) and (orientation:landscape){#viewport{height:88svh;min-height:290px}#map{max-width:100px;top:56px!important}}
-@media(pointer:fine){
+@media (pointer:fine) and (not (any-pointer:coarse)){
 .playing:not(.turntable) #transport{left:auto;right:18px;transform:none;bottom:18px;padding:4px}
 .playing:not(.turntable) #transport button:not(.primary){display:none}
 .playing:not(.turntable) #transport .primary{height:33px;min-width:0;font-size:13px;padding:0 12px;background:transparent;color:white}
@@ -185,3 +185,29 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #packageError:empty{display:none}#packageError{color:#ffaf83}
 #savePackage{height:auto;min-height:42px;font-size:14px}
 @media(max-width:480px){#packagePanel{padding:18px}#packageTitle{font-size:23px}}
+
+#touch button.held{background:var(--hot);color:#16171b;border-color:var(--hot)}
+@media (any-pointer:coarse){
+#transport button{min-height:44px;min-width:44px}
+.playing #transport{bottom:14px;transform:translateX(-50%);padding:4px}
+}
+@media(max-width:410px) and (any-pointer:coarse){
+.playing:not(.turntable) #transport .primary{font-size:0;gap:0;padding:0;min-width:44px;height:44px}
+.playing #touch{left:8px;right:8px}
+}
+#devicePanel{width:min(520px,95vw);padding:23px;max-height:92svh;overscroll-behavior:contain}
+#devicePanel .eyebrow{font-size:11px;color:var(--mute)}
+#deviceTitle{font-size:26px;margin-top:4px}
+#devicePanel p{font-size:14px;margin:8px 0 16px}
+#devicePanel section{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--low);padding:14px;border-radius:10px;margin:10px 0}
+#devicePanel label{font-weight:600;font-size:15px}
+#devicePanel select{background:var(--bg);min-width:0;max-width:100%;height:38px}
+#devicePanel .wide{margin:0;min-height:44px;gap:8px;grid-column:1/-1;background:var(--panel)}
+#devicePanel .wide.primary{background:var(--hot);margin-top:12px;font-size:15px}
+#devicePanel .readout{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+#devicePanel small,#gpuPath{font-size:13px;line-height:1.42;overflow-wrap:anywhere;color:#c5c7cc;grid-column:1/-1}
+#checkFrame{width:100px;flex-shrink:0;border-radius:5px;max-height:105px;object-fit:contain}
+#devicePanel>label{display:block;margin:16px 0 8px}
+#devicePanel label span{color:var(--mute);font-weight:400}
+#deviceNotes{background:var(--bg);border:1px solid var(--line);font:inherit;color:var(--t);padding:10px;width:100%;border-radius:7px}
+@media(max-width:430px){#devicePanel{padding:14px}#devicePanel section{padding:10px}#devicePanel label{font-size:14px}#devicePanel select{max-width:135px}#checkFrame{width:78px}}

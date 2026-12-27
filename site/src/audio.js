@@ -99,3 +99,33 @@ export async function audition(wav){
   const gain=ctx.createGain();gain.gain.value=.29;gain.connect(ctx.destination);
   preview=ctx.createBufferSource();preview.buffer=buffer;preview.connect(gain);preview.start();
 }
+
+// Low-level stereo test through the same AudioContext and destination as the
+// game. Finishing playback is a graph event. It cannot establish audibility.
+export async function stereoCheck(){
+  unlock(true);
+  if(!ctx)throw Error('Web Audio unavailable');
+  stopPreview();
+  const ticket=previewId;
+  await ctx.resume();
+  if(ticket!==previewId)return null;
+  const rate=ctx.sampleRate,buffer=ctx.createBuffer(2,Math.round(rate*1.6),rate);
+  for(let channel=0;channel<2;channel++){
+    const data=buffer.getChannelData(channel),start=Math.round((.15+channel*.76)*rate);
+    const n=Math.round(.4*rate),hz=channel?760:510;
+    for(let i=0;i<n;i++){
+      const envelope=Math.min(1,i/(rate*.02),(n-i)/(rate*.05));
+      data[start+i]=.08*envelope*Math.sin(2*Math.PI*hz*i/rate);
+    }
+  }
+  const node=ctx.createBufferSource();
+  preview=node;node.buffer=buffer;node.connect(ctx.destination);
+  return new Promise(resolve=>{
+    node.onended=()=>{
+      node.disconnect();
+      if(preview===node)preview=null;
+      resolve(ticket===previewId?{sampleRate:rate,channels:ctx.destination.channelCount,completed:true}:null);
+    };
+    node.start();
+  });
+}
