@@ -21,12 +21,17 @@ function manifest(bytes){
   const doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(bytes,20,end-20)),(k,val)=>{
     check(k!=='uri'&&k!=='url','Only embedded GLB data is allowed. Pack textures into the file.');
     check(!['__proto__','constructor','prototype'].includes(k),'Invalid metadata key.');
-    if(k==='extensions')check(Object.keys(val).every(name=>supported.has(name)),'Unsupported GLB extension.');
+    if(k==='extensions')check(val&&typeof val==='object'&&!Array.isArray(val)&&
+      Object.entries(val).every(([name,obj])=>supported.has(name)&&obj&&typeof obj==='object'&&!Array.isArray(obj)),
+      'Unsupported GLB extension.');
     if(typeof val==='number')check(Number.isFinite(val),'Invalid GLB number.');
     return val;
   });
   const length=doc.buffers?.[0]?.byteLength;
   check(doc.asset?.version==='2.0'&&positive(length)&&length<=u32(end)&&length>=u32(end)-3,'Invalid GLB buffer.');
+  for(const key of ['extensionsUsed','extensionsRequired']){
+    check(doc[key]===undefined||Array.isArray(doc[key]),'Invalid extension list.');
+  }
   check([...(doc.extensionsRequired||[]),...(doc.extensionsUsed||[])].every(e=>supported.has(e)),'Unsupported GLB extension.');
   return doc;
 }
@@ -174,11 +179,20 @@ export function readGLB(bytes){
     const pos=at(data,p.attributes.POSITION),index=at(data,p.indices);
     check(pos?.type==='VEC3'&&(pos.componentType===5126||uses.includes('KHR_mesh_quantization')&&
       [5120,5121,5122,5123].includes(pos.componentType)),'Invalid vertex positions.');
-    check(p.indices===undefined||(index?.type==='SCALAR'&&[5121,5123,5125].includes(index.componentType)),'Invalid triangle indices.');
+    check(p.indices===undefined||(index?.type==='SCALAR'&&!index.normalized&&[5121,5123,5125].includes(index.componentType)),'Invalid triangle indices.');
     const count=index?.count??pos.count;
     vertices+=pos.count;triangles+=count/3;
     check(vertices<=3000000&&count%3===0&&triangles<=750000,'Use complete triangles, up to 750,000.');
-    for(const id of Object.values(p.attributes))check(at(data,id)?.count===pos.count,'Inconsistent vertex attributes.');
+    for(const [key,id] of Object.entries(p.attributes)){
+      const a=at(data,id);
+      check(a?.count===pos.count,'Inconsistent vertex attributes.');
+      const unsigned=[5121,5123].includes(a.componentType);
+      const normalized=unsigned&&a.normalized;
+      if(key==='JOINTS_0')check(a.type==='VEC4'&&unsigned&&!a.normalized,'Invalid joint indices.');
+      if(key==='WEIGHTS_0')check(a.type==='VEC4'&&(a.componentType===5126||normalized),'Invalid joint weights.');
+      if(key.startsWith('TEXCOORD_'))check(a.type==='VEC2'&&(a.componentType===5126||normalized||
+        uses.includes('KHR_mesh_quantization')&&a.componentType<=5123),'Invalid texture coordinates.');
+    }
     const d=p.extensions?.[DRACO];
     if(d){
       check(uses.includes(DRACO)&&at(doc.bufferViews,d.bufferView)&&uint(d.attributes?.POSITION),'Invalid Draco mesh.');
@@ -219,6 +233,9 @@ export function readGLB(bytes){
       const dot=(i,j)=>a[i]*a[j]+a[i+1]*a[j+1]+a[i+2]*a[j+2];
       for(const i of [0,4,8]){
         const j=(i+4)%12;
+        // GLTFLoader decomposes matrices to TRS. A zero basis vector has
+        // no rotation to extract, even if another axis still has extent.
+        check(dot(i,i)>0,'Singular node matrix.');
         check(Math.abs(dot(i,j))<=1e-6*Math.sqrt(dot(i,i)*dot(j,j)),'Invalid matrix shear.');
       }
     }

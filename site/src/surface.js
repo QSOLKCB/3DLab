@@ -11,6 +11,12 @@ const unit=x=>Number.isFinite(x)&&x>=0&&x<=1;
 const pair=a=>Array.isArray(a)&&a.length===2&&a.every(Number.isFinite);
 const coord=n=>Number.isInteger(n)&&n>=0&&n<4;
 export const round=x=>Math.sign(x)*Math.round(Math.abs(x)*1e6)/1e6;
+// Renderers upload positions as float32. Reject overflowing world positions
+// even if JavaScript can still represent their extrema as double precision.
+export function boundsReport(min,max,size){
+  if(![...min,...max].every(x=>Number.isFinite(Math.fround(x))))throw Error('Unbounded scene.');
+  return {min:min.map(round),max:max.map(round),size:size.map(round)};
+}
 let compiled;
 async function compile(){
   const compressed=Uint8Array.from(atob(pixels),c=>c.charCodeAt(0));

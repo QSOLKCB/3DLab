@@ -30,6 +30,8 @@ fn local(n: &Value) -> Option<Mat> {
         for i in [0, 4, 8] {
             let j = (i + 4) % 12;
             let dot = |i: usize, j: usize| (0..3).map(|k| a[i + k] * a[j + k]).sum::<f64>();
+            // Match the studio's TRS decomposition, which needs three basis vectors.
+            require(dot(i, i) > 0.)?;
             require(dot(i, j).abs() <= 1e-6 * (dot(i, i) * dot(j, j)).sqrt())?;
         }
         return Some(a);
@@ -167,7 +169,7 @@ pub(super) fn measure(doc: &Value, data: &[Accessor]) -> Option<Value> {
                     point(&world[i], q)
                 };
                 for k in 0..3 {
-                    require(r[k].is_finite())?;
+                    require((r[k] as f32).is_finite())?;
                     lo[k] = lo[k].min(r[k]);
                     hi[k] = hi[k].max(r[k]);
                 }
