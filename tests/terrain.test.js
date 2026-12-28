@@ -100,3 +100,56 @@ test('terrain settings round trip and old projects keep the ring course',()=>{
   delete d.config.sky.terrain;
   expect(readProject(d).config.sky).toMatchObject({terrain:false,seed:1983});
 });
+
+test('1,000 Living joins retain reference collision and anchor jittered trees on the actual triangle',async()=>{
+  const {forest}=await import('../site/src/terrain.js');
+  let checked=0;
+  for(let i=0;i<1000;i++){
+    const seed=i===1?0xffffffff:Math.imul(i,2654435761)>>>0;
+    const x=i%23-11,s=i===2?2**24:i*11-5000;
+    const a=tile(seed,x,s,true),b=tile(seed,x+i%2,s+1-i%2,true);
+    expect(border(a,b)).toEqual({gap:0,normal:0,color:0,first:null});
+    expect(a.position).toEqual(tile(seed,x,s).position);
+    for(const [u,y,v] of forest(a,seed,true)){
+      if(u<=0||u>=width||v<=0||v>=width)throw Error('Invalid tree owner');
+      expect(y).toBeCloseTo(ground(seed,x*width+u,s*width+v),4);
+      checked++;
+    }
+  }
+  expect(checked).toBeGreaterThan(1000);
+});
+
+test('invalid moves are atomic, reversals and eviction preserve a Living tile',()=>{
+  const field=stream(42,undefined,undefined,true);
+  field.move(0,0);
+  const first=field.tiles.get('0,0');
+  for(const n of [NaN,Infinity,-Infinity,Number.MAX_VALUE,'1',null]){
+    expect(()=>field.move(n,0)).toThrow();
+    expect(()=>field.move(0,n)).toThrow();
+    expect(field.tiles.get('0,0')).toBe(first);
+  }
+  for(let i=0;i<1000;i++){
+    const sign=i%2?-1:1;
+    field.move(sign*width,sign*width);
+    expect(field.tiles.size).toBe(49);
+  }
+  field.move(-1e9,1e9);
+  field.move(0,0);
+  expect(field.tiles.get('0,0')).toEqual(first);
+  expect(field.tiles.get('0,0')).not.toBe(first);
+  expect(field.stats.mismatches).toBe(0);
+  field.clear();
+  expect(field.stats.retired).toBe(field.stats.generated);
+},30000);
+
+test('a displaced or mislit Living seam identifies its axis, neighbour and vertex',()=>{
+  for(const [attribute,metric] of [['position','gap'],['normal','normal']]){
+    const field=stream(0,t=>{
+      if(t.x===0&&t.s===0)t[attribute][3*11*(cells+1)+1]+=.25;
+    },undefined,true);
+    field.move(0,0);
+    expect(field.stats.mismatches).toBe(1);
+    expect(field.stats.firstFault).toMatchObject({tile:[0,0],neighbour:[-1,0],first:11});
+    expect(field.stats.firstFault[metric]).toBeCloseTo(.25,5);
+  }
+});
