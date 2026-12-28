@@ -1,4 +1,5 @@
 """Offline terrain benchmark. Pass an older standalone file to repeat the control."""
+import base64
 import json
 from pathlib import Path
 import sys
@@ -24,16 +25,35 @@ with sync_playwright() as p:
         page.goto(html.as_uri()+'#terrain')
         page.locator('#runSurvey:enabled').wait_for()
         startup = (perf_counter()-start)*1000
-        for detail,scale in ([('baseline',100)] if baseline else [('low',60),('medium',80),('high',100)]):
-            result = page.evaluate(script,dict(cpu=cpu,detail=detail,resolution=scale,metres=4000,stress=False))
+        long_run = '--100km' in sys.argv
+        levels = [('baseline',100)] if baseline else [('low',60),('medium',80),('high',100)]
+        for detail,scale in ([('high',100)] if long_run else levels):
+            result = page.evaluate(script,dict(cpu=cpu,detail=detail,resolution=scale,metres=100000 if long_run else 4000,stress=False))
             result.update(browser=browser.version,startupMs=startup)
             name = result['renderer']+'-'+detail
+            if long_run:
+                name += '-100km'
+                last = result['frames'][-1]
+                assert (last['tick'],last['generated'],last['pairs'])==(446360,4479,207350)
             (OUT/(name+'.json')).write_text(json.dumps(result)+'\n')
             for crossing in (False,True):
                 rows = [f for f in result['frames'][1:] if f['crossing']==crossing]
                 times = sorted(f['ms'] for f in rows)
                 print(name,crossing,len(rows),[round(times[int((len(rows)-1)*q)],2) for q in (.5,.95,.99,1)],
                       sum(f['triangles'] for f in rows)//len(rows),flush=True)
+        if not baseline and not long_run:
+            for detail in ('reference','high'):
+                captures = page.evaluate(script,dict(cpu=cpu,detail=detail,resolution=100,metres=0,stress=True))
+                name = captures['renderer']+'-'+detail
+                for pair in captures['transitions']:
+                    path = OUT/f"{name}-{pair['label']}-{int(pair['shadow'])}.png"
+                    path.write_bytes(base64.b64decode(pair.pop('png')))
+                    if pair['changed']:
+                        print(name,pair,flush=True)
+                (OUT/(name+'-seams.json')).write_text(json.dumps(captures)+'\n')
+                assert all(t['changed']==0 for t in captures['transitions'])
+                for shadow in (0,1):
+                    assert (OUT/f'{name}-inlet-{shadow}.png').read_bytes()==(OUT/f'{name}-return-{shadow}.png').read_bytes()
         assert not errors,errors
         page.close()
     browser.close()
