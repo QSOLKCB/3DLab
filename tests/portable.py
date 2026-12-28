@@ -83,6 +83,8 @@ def ready(page, name=None):
 
 
 def download(page, button):
+    # Pace the burst of paired pose/source downloads on Chromium 161.
+    page.wait_for_timeout(150)
     with page.expect_download() as result:
         page.locator('#'+button).click()
     return result.value.path().read_bytes()
@@ -136,6 +138,7 @@ def run(p, clean):
             slider(page, '#fx-duration', 800)
             el('#applySound').click()
             el('nav a[href="#editor"]').click()
+            el('#grid').wait_for(state='visible')
             el('#grid').press('Enter')  # Wall at (1, 1), away from the relays
             el('#importGLB').set_input_files(files + [MEDIA/'swift.glb'])
             ready(page, names[0])
