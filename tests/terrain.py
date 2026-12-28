@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from time import perf_counter
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -43,15 +44,15 @@ def run(browser,url,offline,software,long_run):
             el(selector).click()
         return download.value.path().read_bytes()
 
-    length=20000 if long_run else 1000
+    length=100000 if '--100km' in sys.argv else 20000 if long_run else 1000
     el('#routeLength').select_option(str(length))
     results=[]
-    for i,seed in enumerate([1983,42,2026] if long_run else [1983,42]):
+    for i,seed in enumerate([1983] if length==100000 else [1983,42,2026] if long_run else [1983,42]):
         el('#terrainSeed').fill(str(seed))
         el('#terrainSeed').press('Enter')
         el('#runSurvey').click()
         page.wait_for_function('n=>document.querySelector("#viewSurvey").innerText.endsWith("· "+n)',
-                               arg=i+1,timeout=300000)
+                               arg=i+1,timeout=900000)
         assert not errors,errors
         el('#viewSurvey').click()
         assert el('#flightRuns button').count()==i+1
@@ -98,7 +99,7 @@ def run(browser,url,offline,software,long_run):
             el('#flightRuns button').last.click()
             assert json.loads(export('#flightjson'))==results[0]
         el('#closeFlight').click()
-    assert len({d['samples'][0]['triangles'] for d in results})>1
+    assert length==100000 or len({d['samples'][0]['triangles'] for d in results})>1
     if not long_run:
         el('#viewSurvey').click()
         page.set_viewport_size(dict(width=360,height=740))
@@ -113,6 +114,8 @@ def run(browser,url,offline,software,long_run):
         page.keyboard.press('Escape')
         assert el('#runSurvey').inner_text()=='Run survey'
         assert el('#viewSurvey').inner_text().endswith('· 2')
+        for detail in ('low','high','reference','medium'):
+            el('#detail').select_option(detail)
         el('#restart').click()
         el('#play').click()
         page.keyboard.down('a')
@@ -123,13 +126,30 @@ def run(browser,url,offline,software,long_run):
         el('#export').click()
         project=export('#projectJSON')
         sky=json.loads(project)['config']['sky']
+        assert sky['detail']=='medium'
         assert sky['terrain'] and sky['seed']==42
         el('#settings a[href="#sky"]').click()
         el('#settings a[href="#terrain"]').wait_for()
         assert el('#title').inner_text()=='Cloudbreak'
+        start=perf_counter()
         el('#importProject').set_input_files(dict(name='terrain.json',mimeType='application/json',buffer=project))
         el('#runSurvey:enabled').wait_for()
         assert el('#terrainSeed').input_value()=='42'
+        print(mode,'project load ms',round((perf_counter()-start)*1000,2))
+        assert el('#detail').input_value()=='medium'
+        if offline and not software:
+            el('#play').click()
+            page.wait_for_function("parseInt(document.querySelector('#meters span').innerText)>10")
+            distance=int(el('#meters span').first.inner_text().split()[0])
+            page.evaluate("document.querySelector('#screen').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+            el('#screen[data-renderer=software][data-scene=sky]').wait_for()
+            assert int(el('#meters span').first.inner_text().split()[0])>=distance
+            assert el('#play').inner_text()=='Resume' and el('#detail').input_value()=='medium'
+            el('#play').click()
+            page.wait_for_function("n=>parseInt(document.querySelector('#meters span').innerText)>n",arg=distance+5)
+            page.keyboard.press('Escape')
+            el('#export').click()
+            (OUT/'living.glb').write_bytes(export('#glb'))
         el('#defaults').click()
         el('#runSurvey:enabled').wait_for()
         assert el('#terrainSeed').input_value()=='1983'
@@ -139,7 +159,7 @@ def run(browser,url,offline,software,long_run):
 
 
 if __name__=='__main__':
-    long_run='--long' in sys.argv
+    long_run='--long' in sys.argv or '--100km' in sys.argv
     software=bool(os.getenv('SOFTWARE'))
     handler=partial(SimpleHTTPRequestHandler,directory=ROOT/'site')
     with sync_playwright() as p:

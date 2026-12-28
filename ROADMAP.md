@@ -13,6 +13,30 @@ Start from [v1.0.0 · The Proving Ground](https://github.com/QSOLKCB/3DLab/relea
 
 The first review should include a short replay and a before-and-after strip for the worst crossing. Keep the zero-gap border result and show whether repeat visits recover the same terrain without accumulating tiles.
 
+### 3DL-R001 · The Living Terrain · implemented, qualification partial
+
+[Engineering report and captures](docs/REFINERY.md) · Reference and Living share the 49-tile simulation window. Living adds blended terrain materials, anchored forests, distance-dependent canopy detail and conservative culling. A separate 100 km route runs in the browser and all three agent interfaces. Keep the original 20 km evidence below as the control.
+
+Open checks include moving-camera comparisons on physical GPUs, phones, low-power CPUs and other browsers. The new corner, high, reverse and return tests use staged poses. Continuous manoeuvres, ground mesh decimation, asynchronous generation, GPU memory and timer queries, physical input latency and a selected-region collision export remain open. Blender 5.0.1 generated a different manifest from the recorded 4.3.2 export. Check the exporter differences before changing the reference asset.
+
+### Proposed mission sequence
+
+These are proposals for separate reviews. The earlier priorities, controls and unfinished checks still apply.
+
+| Mission | Proposed scope |
+| --- | --- |
+| 3DL-R002 · LIGHT AND SHADOW | Stabilise moving cascades, blend splits and evaluate ambient occlusion, contacts, material lighting and atmosphere. |
+| 3DL-R003 · THE PHYSICS ENGINE | Independently validate vehicle dynamics, suspension, tyres, traction, braking, collisions, rigid bodies and flight physics. |
+| 3DL-R004 · THE MATERIAL FOUNDRY | Evaluate physically based materials, procedural textures, normal maps, roughness, metallic surfaces, reflections, filtering and authoring. |
+| 3DL-R005 · THE ANIMATION ENGINE | Extend skeletal and morph playback, blending, inverse kinematics, attachments, editable clips and GLB exchange. |
+| 3DL-R006 · THE WORLD EDITOR | Edit terrain, objects, vegetation, collisions and lights with snapping, history, scene hierarchy and portable projects. |
+| 3DL-R007 · THE SOFTWARE RENDERER | Improve rasterisation, sampling, alpha-aware shadows, clipping, depth, lighting and low-end performance. |
+| 3DL-R008 · THE INTERCHANGE | Test Blender, Godot, GLB, Level-Edit and portable exchange including terrain reconstruction, animated assets, materials and reproducible generation. |
+| 3DL-R009 · THE SCRIPTING FLOOR | Compare local Lua, Wasmoon and GDScript events, deterministic order, execution limits, checkpoint triggers and replay. |
+| 3DL-R010 · THE NATIVE ACCELERATOR | Benchmark Rust, C/C++, WebAssembly and compiler experiments against JavaScript before adopting an alternative. |
+| 3DL-R011 · THE AGENT WORKBENCH | Expand the JSON API, SDK and Rust CLI for headless experiments, batch validation, automated inspection and repeatable reports. |
+| 3DL-R012 · THE FINAL QUALIFICATION | Repeat the audit, visual regressions, balance and adversarial tests, hardware and offline checks, documentation and release preparation. |
+
 ### Next · Move the light and handling studies beyond one reference
 
 | Review | Controlled change | What would justify keeping it |

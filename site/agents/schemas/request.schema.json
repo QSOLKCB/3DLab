@@ -53,7 +53,7 @@
       "properties": {
         "format": {"const": "3dlab.terrain/1"},
         "seed": {"type": "integer", "minimum": 0, "maximum": 4294967295},
-        "metres": {"enum": [1000, 5000, 20000]},
+        "metres": {"enum": [1000, 5000, 20000, 100000]},
         "interval": {"const": 40},
         "simulationHz": {"const": 120},
         "tileWidth": {"const": 192},

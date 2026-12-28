@@ -98,7 +98,9 @@ printf '%s\n' '{"format":"3dlab.agent/1","command":"lighting","input":{"format":
 
 ### 3DL-003 · Cloudbreak flight
 
-[Terrain.json](../site/agents/Terrain.json) sets a 32-bit unsigned `seed` and a route of 1000, 5000 or 20000 metres. The simulation flies at 120 Hz and samples the first tick at or beyond each 40 m station, starting at zero. It independently generates each tile and compares the shared positions, normals and colours. Check `summary.firstFault`, `mismatches` and `verifiedMetres`. Station coordinates are rounded to six decimal places.
+[Terrain.json](../site/agents/Terrain.json) sets a 32-bit unsigned `seed` and a route of 1000, 5000, 20000 or 100000 metres. The simulation flies at 120 Hz and samples the first tick at or beyond each 40 m station, starting at zero. It independently generates each tile and compares the shared positions, normals and colours. Check `summary.firstFault`, `mismatches` and `verifiedMetres`. Station coordinates are rounded to six decimal places.
+
+The 100 km seed 1983 fixture has 2,501 stations through tick 446,360. Coordinates are metres east, up and forward (negative scene Z). Compare six-decimal model positions with the browser within 0.00000051 m. Counts must match exactly. Shared samples require zero Euclidean position gap and zero maximum component error in the dimensionless normals and linear RGB colours. The agents replay the reference even when given a Living flight report.
 
 The `3DL-003/764x451` model uses the reference camera aspect, terrain visibility, tree counts and fixed aircraft, horizon and sky costs. Each sample reports `softwareCalls`, `softwareTriangles`, `webgl2Calls` and `webgl2Triangles`. These are predictions for the reference view. The browser measures actual submissions and can produce different counts after resizing. No agent command measures GPU time. See [the experiment](TERRAIN.md) and [browser counters](terrain.csv).
 

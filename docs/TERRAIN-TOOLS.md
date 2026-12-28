@@ -1,5 +1,9 @@
 # Terrain tools · What worked and what failed
 
+## Living Terrain qualification
+
+Use [the offline replay](../tests/refinery.py) to measure presentation independently of the event and compiler probes below. [The report](REFINERY.md) describes the separate 100 km route. Static scene GLB includes a local, horizon-deformed window. It does not encode the infinite world or a collision mesh. Keep absolute seed, tick and station data with the capture for future Godot or Blender reconstruction.
+
 The [flight experiment](TERRAIN.md) uses JavaScript and Three.js. These optional local checks exercise scripting and compilation on real 3D Lab inputs. They add no runtime packages, downloads or CDN calls to the site.
 
 | Path | Result | Boundary |

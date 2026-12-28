@@ -152,6 +152,7 @@ with serve() as base, sync_playwright() as p:
     assert export('png').read_bytes().startswith(b'\x89PNG')
     export('glb')
     click('nav a[href="#editor"]').click()
+    click("#grid").wait_for(state="visible")
     assert '34 steps' in click('#check').inner_text()
     click('#grid').focus()
     page.keyboard.press('Enter')

@@ -130,7 +130,8 @@ export class Software {
     const tex=this.textures&&m.map?sampler(g,m.map):null;
     if(!tex&&mesh.contactShade)return;
     const mv=new T.Matrix4().multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements;
-    const count=idx?idx.length:p.length/3;
+    const start=g.drawRange.start;
+    const end=Math.min(idx?idx.length:p.length/3,start+g.drawRange.count);
     const v=projectedBuffer(g),w=this.w,h=this.h,f=this.f;
     const near=camera.near;
     const clipX=w/(2*f),clipY=h/(2*f);
@@ -149,8 +150,8 @@ export class Software {
       v[i+1]=mv[1]*x+mv[5]*y+mv[9]*z+mv[13];
       v[i+2]=-(mv[2]*x+mv[6]*y+mv[10]*z+mv[14]);
     }
-    this.info.render.triangles+=count/3;
-    for(let k=0;k<count;k+=3){
+    this.info.render.triangles+=(end-start)/3;
+    for(let k=start;k+2<end;k+=3){
       const i=idx?idx[k]*3:k*3,j=idx?idx[k+1]*3:i+3,q=idx?idx[k+2]*3:i+6;
       const az=v[i+2],bz=v[j+2],cz=v[q+2];
       if(az<near&&bz<near&&cz<near)continue;

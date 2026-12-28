@@ -1,5 +1,9 @@
 # 3DL-001D · Software rendering
 
+## Cloudbreak detail
+
+Living uses the same indexed terrain and shrinking canopy geometry on both paths. Software honours the active index range. It still transforms the full vertex array, shades faces and paints a separate sky. WebGL uses vertex normals and a sky draw. [Paired measurements](REFINERY.md) include a synchronous WebGL readback. The older five fixed views below use a different protocol.
+
 [Open the frame comparison](https://qsolkcb.github.io/3DLab/references.html) and drag the divider. The left side shows the new software renderer. Select **Previous CPU** or **WebGL 2** for the right side. The page includes the measured samples as a JSON download.
 
 ## Reference frames

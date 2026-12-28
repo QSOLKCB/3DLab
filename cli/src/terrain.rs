@@ -17,8 +17,8 @@ pub fn parse(input: &Value) -> Option<Value> {
         }
     }
     let seed = integer(&input["seed"], 0, u32::MAX as usize)?;
-    let metres = integer(&input["metres"], 1000, 20000)?;
-    (input["format"] == "3dlab.terrain/1" && matches!(metres, 1000 | 5000 | 20000))
+    let metres = integer(&input["metres"], 1000, 100000)?;
+    (input["format"] == "3dlab.terrain/1" && matches!(metres, 1000 | 5000 | 20000 | 100000))
         .then(|| json!({"format":input["format"],"seed":seed,"metres":metres}))
 }
 

@@ -70,6 +70,7 @@ def test(browser,url,offline):
         z.extractall(OUT)
     assert not page.evaluate("Object.keys(localStorage).some(k=>k.startsWith('3dlab.run.'))")
     el('a[href="#editor"]').first.click()
+    el("#grid").wait_for(state="visible")
     # Remove the required spawn while leaving the unfinished map editable.
     el('#grid').focus()
     page.keyboard.press('ArrowDown')

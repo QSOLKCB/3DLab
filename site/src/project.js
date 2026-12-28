@@ -36,6 +36,11 @@ export function readProject(doc){
   const {seed=defaultSeed,terrain=false}=doc.config.sky;
   if(!validSeed(seed)||typeof terrain!=='boolean')throw Error('Invalid terrain settings');
   Object.assign(config.sky,{seed,terrain});
+  const {detail}=doc.config.sky;
+  if(detail!==undefined){
+    if(!['reference','low','medium','high'].includes(detail))throw Error('Invalid terrain detail');
+    config.sky.detail=detail;
+  }
   const sounds=Object.fromEntries(Object.keys(effects).map(k=>[k,validateSound(doc.sounds?.[k])]));
   return {format,scene:doc.scene,map,config,sounds};
 }

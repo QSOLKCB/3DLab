@@ -17,6 +17,8 @@
 | [Terrain](https://qsolkcb.github.io/3DLab/#terrain) | Keep the initial seed and run the shortest survey. | Look for border mismatches in Flight reports. When comparing draw calls, keep the renderer, viewport and camera fixed. |
 | [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) | Keep the chase camera and switch from 1024 to 512. | Drag the divider across the gantry. Choose **Difference** to see which shadow edges changed. |
 
+For **The Living Terrain**, open the local build at `#terrain`. Pause with Esc, switch **Landscape** from **3DL-003 reference** to **Living · high**, and compare the same shoreline. Choose **Living · low** to shorten the forest draw distance. Open **Live measurements** to see the window cost and tile counts. Start with 1 km before the longer 100 km survey.
+
 The experiments export their own measurements. Save a project separately to keep the scene settings, edited level and applied sounds.
 
 ## Take a project offline
