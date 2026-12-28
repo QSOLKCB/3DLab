@@ -2,7 +2,7 @@ import {advance,defaults,dt} from './sim.js';
 import {cells,width,radius} from './terrain.js';
 
 export const interval=40;
-export const routes=[1000,5000,20000];
+export const routes=[1000,5000,20000,100000];
 
 // Fly the ordinary 120 Hz simulation up to the first tick at each station.
 // Identical horizontal inputs across seeds. Height assistance remains active.

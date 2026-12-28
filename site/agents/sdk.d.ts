@@ -12,7 +12,7 @@ export type Run = {
 };
 export type Report = {hz: 120, ticks: number, setup: Setup, runs: Run[]};
 export type Terrain = {
-  format: '3dlab.terrain/1', seed: number, metres: 1000 | 5000 | 20000
+  format: '3dlab.terrain/1', seed: number, metres: 1000 | 5000 | 20000 | 100000
 };
 export type TerrainStats = {
   generated:number, retired:number, edges:number, pairs:number, mismatches:number,

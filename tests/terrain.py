@@ -43,15 +43,15 @@ def run(browser,url,offline,software,long_run):
             el(selector).click()
         return download.value.path().read_bytes()
 
-    length=20000 if long_run else 1000
+    length=100000 if '--100km' in sys.argv else 20000 if long_run else 1000
     el('#routeLength').select_option(str(length))
     results=[]
-    for i,seed in enumerate([1983,42,2026] if long_run else [1983,42]):
+    for i,seed in enumerate([1983] if length==100000 else [1983,42,2026] if long_run else [1983,42]):
         el('#terrainSeed').fill(str(seed))
         el('#terrainSeed').press('Enter')
         el('#runSurvey').click()
         page.wait_for_function('n=>document.querySelector("#viewSurvey").innerText.endsWith("· "+n)',
-                               arg=i+1,timeout=300000)
+                               arg=i+1,timeout=900000)
         assert not errors,errors
         el('#viewSurvey').click()
         assert el('#flightRuns button').count()==i+1
@@ -98,7 +98,7 @@ def run(browser,url,offline,software,long_run):
             el('#flightRuns button').last.click()
             assert json.loads(export('#flightjson'))==results[0]
         el('#closeFlight').click()
-    assert len({d['samples'][0]['triangles'] for d in results})>1
+    assert length==100000 or len({d['samples'][0]['triangles'] for d in results})>1
     if not long_run:
         el('#viewSurvey').click()
         page.set_viewport_size(dict(width=360,height=740))
@@ -139,7 +139,7 @@ def run(browser,url,offline,software,long_run):
 
 
 if __name__=='__main__':
-    long_run='--long' in sys.argv
+    long_run='--long' in sys.argv or '--100km' in sys.argv
     software=bool(os.getenv('SOFTWARE'))
     handler=partial(SimpleHTTPRequestHandler,directory=ROOT/'site')
     with sync_playwright() as p:

@@ -101,7 +101,7 @@ test('agent discovery and validation cover both surveys without running them',as
   const terrain={format:'3dlab.terrain/1',seed:0,metres:5000};
   const light={format:'3dl-lighting/1',view:'kerb'};
   const [,flight,shadow]=list().result.experiments;
-  expect(flight.routes).toEqual([1000,5000,20000]);
+  expect(flight.routes).toEqual([1000,5000,20000,100000]);
   expect(shadow.views).toEqual(['chase','overhead','kerb']);
   shadow.sizes.length=0;
   flight.routes.reverse();

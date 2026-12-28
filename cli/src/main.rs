@@ -144,7 +144,7 @@ fn run() -> Result<Value, Error> {
         return ok(json!({"experiments":[
             track::descriptor(),
             {"id":"3DL-003","name":"Terrain","input":"3dlab.terrain/1",
-                "routes":[1000,5000,20000],"interval":40,"seed":[0,u32::MAX]},
+                "routes":[1000,5000,20000,100000],"interval":40,"seed":[0,u32::MAX]},
             {"id":"3DL-004","name":"Lighting","input":"3dl-lighting/1",
                 "views":["chase","overhead","kerb"],"sizes":lighting::SIZES,"tick":480}
         ]}));

@@ -184,6 +184,9 @@ else:
                 for mode in ('software', 'webgl2'):
                     for key in ('calls', 'triangles'):
                         assert sample[mode+key.title()] == int(row[f'{mode}_{seed}_{key}']), (seed, mode, key, row)
+        long_run = scene("terrain", dict(terrain, metres=100000), work/"100km.csv")
+        assert len(long_run["samples"]) == 2501
+        assert long_run["summary"]["verifiedMetres"] == 100000
         for seed, metres in [(0, 1000), (4294967295, 5000)]:
             short = scene('terrain', dict(terrain, seed=seed, metres=metres), work/f'{seed}.csv')
             assert short['summary']['verifiedMetres'] == metres
