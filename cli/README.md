@@ -25,7 +25,7 @@ Use a fresh filename for each CSV. Existing paths are protected. A replay uses t
 
 Use a `3dlab.track/1` file from **Copper Run → Test track → JSON**. Omit the path or use `-` to read stdin. The CLI validates all controls before running. It ignores embedded results. The same rule applies to saved Terrain and Lighting results.
 
-- **Terrain** accepts a browser survey or the three fields in `Terrain.json`. Set `seed` to any unsigned 32-bit integer and `metres` to 1000, 5000 or 20000. Each 40 m station includes seam checks and modelled costs for the 764 × 451 reference camera. Compare the matching seed columns in `terrain.csv`.
+- **Terrain** accepts a browser survey or the three fields in `Terrain.json`. Set `seed` to any unsigned 32-bit integer and `metres` to 1000, 5000, 20000 or 100000. Each 40 m station includes seam checks and modelled costs for the 764 × 451 reference camera. Compare the matching seed columns in `terrain.csv`.
 - **Lighting** accepts a browser capture or `Lighting.json`. Choose `chase`, `overhead` or `kerb`. Set `selectedSize` to 1024, 512, 256, 128 or 0. The executable includes the caster geometry and camera buffers. It computes five budget rows and four isolated cases locally. The CSV holds the five budget rows. The three reference reports are in `lighting-reference.json`.
 - **Validate** accepts any experiment input or a `3dlab.project/1` JSON file. It checks every scene, sound recipe and map rule, including whether the exit is reachable with all relays active. It also accepts original 3D Lab portable ZIPs and standalone binary GLBs. The CLI reads the input in memory and never extracts archive entries or follows model links.
 

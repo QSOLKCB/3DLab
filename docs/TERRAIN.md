@@ -6,7 +6,7 @@
 
 ## How far did the checks hold?
 
-**20 km per flight**, the longest route tested. All six flights completed with zero measured differences in position, normal or vertex colour along generated tile borders. Seven separate camera crossings also produced identical before/after pixels in each renderer. Those checks cover sampled routes and poses. They cannot guarantee every view on every device.
+**20 km per flight** in the original 3DL-003 study. The [separate R001 run](REFINERY.md) reached 100 km on seed 1983. All six flights completed with zero measured differences in position, normal or vertex colour along generated tile borders. Seven separate camera crossings also produced identical before/after pixels in each renderer. Those checks cover sampled routes and poses. They cannot guarantee every view on every device.
 
 | World seed | Borders / pairs per flight | Maximum gap | WebGL calls per frame, min / mean / max | Software mesh submissions, min / mean / max |
 | --- | ---: | ---: | ---: | ---: |
@@ -19,9 +19,15 @@
 ## Try it
 
 1. Enter an unsigned seed from 0 to 4,294,967,295 or choose **New**. **Play** flies freely. Use A/D to bank, W/S to climb or descend, Space to slow down and C to change cameras. Assisted flight maintains clearance above the ground. The project file preserves the seed and mode.
-2. Choose 1, 5 or 20 km and press **Run survey**. This restarts at the inlet, resets the camera and uses the standard flight settings. **Stop survey** or Escape leaves the aircraft at its current position and discards the partial report.
+2. Choose 1, 5, 20 or 100 km and press **Run survey**. This restarts at the inlet, resets the camera and uses the standard flight settings. **Stop survey** or Escape leaves the aircraft at its current position and discards the partial report.
 3. Change the seed and repeat. **Flight reports** overlays routes of equal length. Select a row to inspect it or export a JSON report or per-station CSV. Keep the viewport, camera and renderer settings consistent for comparisons. The last six completed flights stay in the tab.
 4. **Resume** continues beyond a finished survey. Free flight has no course finish. The measured distance is forward progress along the valley.
+
+## Living landscape
+
+**Landscape** defaults to the reference. Change it while paused to see the same world with different presentation. Low, medium and high fade trees over the final 96 m of a 180, 260 or 360 m range. Render scale and shadows remain independent. Switching between reference and Living rebuilds the window and starts new border counters without resetting the aircraft. A project can store `config.sky.detail` as `reference`, `low`, `medium` or `high`. Older files still use the reference. Flight reports name the setting and keep measured calls and submitted triangles. Compare agent draw estimates only in reference mode at the reference aspect.
+
+Run `tests/terrain.py --100km` on the offline build for the reference UI, then `tests/refinery.py --100km` for both Living backends. The latter records camera, timing, buffer and heap samples under `build/refinery/`. Omit the long flag for the fixed-camera stress cases and PNG strips. See the [protocol](REFINERY.md).
 
 ## What the checks measure
 

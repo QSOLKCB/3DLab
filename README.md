@@ -36,7 +36,7 @@ Try **140%** and select **Rampart → gate 3**. Switch to **100%** to see how a 
 
 ## 3DL-003 · Terrain
 
-**[Explore the seeded valley](https://qsolkcb.github.io/3DLab/#terrain)** or open **Cloudbreak → Terrain**. Fly freely over the water, forests and ridges, or run a 1, 5 or 20 km survey. Repeat with another seed and open **Flight reports** to compare draw calls, inspect mesh joins and export JSON or CSV.
+**[Explore the seeded valley](https://qsolkcb.github.io/3DLab/#terrain)** or open **Cloudbreak → Terrain**. Fly freely over the water, forests and ridges, or run a 1, 5, 20 or 100 km survey. In this checkout, choose **Landscape → Living · high** for blended slopes and distance-scaled forests. Switch back to **3DL-003 reference** at the same pose. [The Living Terrain report](docs/REFINERY.md) includes the controls and matched frames. Repeat with another seed and open **Flight reports** to compare draw calls, inspect mesh joins and export JSON or CSV.
 
 All six 20 km runs checked 43,050 vertex pairs each without a border mismatch. A screen comparison caught distant mountains popping into view during streaming. After the fix, all 14 before/after pairs matched exactly. [Results and limits](docs/TERRAIN.md) · [Per-station CSV](docs/terrain.csv) · [Bun, Lua, GDScript and Wasm experiments](docs/TERRAIN-TOOLS.md)
 
