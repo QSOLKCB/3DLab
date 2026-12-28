@@ -9,6 +9,10 @@ let selected=0;
 export function terrainControls(o){
   return '<div class="field">World seed<div class="seedEntry"><input id="terrainSeed" aria-label="World seed" type="number" min="0" max="4294967295" value="'+o.seed+'">'+
     '<button id="newSeed" title="Choose another seed">New</button></div></div>'+
+    '<label class="field">Landscape<select id="detail" data-key="detail">'+
+    Object.entries({reference:'3DL-003 reference',low:'Living · low',medium:'Living · medium',high:'Living · high'})
+      .map(([key,label])=>'<option value="'+key+'" '+(o.detail===key?'selected':'')+'>'+label+'</option>').join('')+
+    '</select></label>'+
     '<div id="terrainStats"><span>Borders<b id="edgeCount">—</b></span><span>Max gap<b id="edgeGap">—</b></span>'+
     '<span>Draw calls<b id="terrainDraws">—</b></span></div>'+
     '<div id="terrainStatus" role="status"></div>'+
@@ -44,7 +48,7 @@ export function bindTerrain(o,change,run,download,pause){
   };
 }
 export function flightUI(active){
-  for(const id of ['terrainSeed','newSeed','routeLength'])$(id).disabled=active;
+  for(const id of ['terrainSeed','newSeed','detail','routeLength'])$(id).disabled=active;
   $('runSurvey').textContent=active?'Stop survey':'Run survey';
   $('viewSurvey').disabled=active||!history.length;
 }
@@ -108,7 +112,7 @@ function showReport(){
       row.metres/1000+' km</span><span>'+row.renderer+'</span><span>'+t.mismatches+'</span><span>'+t.min+' / '+t.median+' / '+t.max+'</span></button>';
   }).join('');
   Array.from($('flightRuns').children).forEach((b,i)=>b.onclick=()=>{selected=i;showReport();$('flightRuns').children[i].focus();});
-  $('flightMeta').textContent=r.renderer+' · '+r.samples.length+' frames · '+s.mean.toFixed(1)+' calls on average · peak '+s.max+
+  $('flightMeta').textContent=r.renderer+' · '+(r.settings.detail||'reference')+' · '+r.samples.length+' frames · '+s.mean.toFixed(1)+' calls on average · peak '+s.max+
     ' at '+fmt(s.peakAt)+' m · '+fmt(s.generated)+' tiles built · '+fmt(s.retired)+' retired';
   drawChart();
 }

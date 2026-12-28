@@ -121,6 +121,7 @@ export async function createView(gl,id,a,o){
     if(markers)markers.forEach((m,i)=>m.visible=i>=state.passed);
     light.follow(cam,focus.x,focus.y,focus.z);
     cam.updateProjectionMatrix();
+    terrain?.prepare(cam);
     gl.render(scene,cam);
   }
   return {render,effects,dimensions,motion,terrain,
@@ -133,6 +134,7 @@ export async function createView(gl,id,a,o){
       if(original&&!pose)return original;
       const snapshot=pose?freezePose(model):null;
       try{
+        terrain?.prepare(); // Include the horizon in every direction.
         return await new GLTFExporter().parseAsync(snapshot||(studio?model:root),{binary:true,onlyVisible:true,trs:false});
       }finally{
         snapshot?.traverse(n=>n.geometry?.dispose());

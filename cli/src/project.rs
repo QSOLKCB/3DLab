@@ -54,6 +54,9 @@ fn settings(v: &Value) -> Option<()> {
             if let Some(n) = c.get("seed") {
                 integer(n, 0, u32::MAX as usize)?;
             }
+            if let Some(d) = c.get("detail") {
+                require(["reference", "low", "medium", "high"].contains(&d.as_str()?))?;
+            }
             if let Some(t) = c.get("terrain") {
                 t.as_bool()?;
             }

@@ -148,6 +148,11 @@ function hud(){
     if(id!=='studio')values.push(['Simulation tick',state.tick],['Elapsed',(state.tick*dt).toFixed(2)+' s']);
     if(id==='road')values.push(['Grip used',Math.round(state.grip*100)+'%'],['Lateral speed',state.vx.toFixed(2)+' m/s']);
     if(id==='sky')values.push(['Airspeed',Math.hypot(...state.plane.velocity).toFixed(2)+' m/s']);
+    if(view.terrain){
+      const m=view.terrain.metrics;
+      values.push(['Window update',m.replacementMs.toFixed(2)+' ms'],['Tiles before sphere test',m.visibleTiles],
+        ['Canopy culled',m.groundOnly],['Max normal error',view.terrain.stats.maxNormal]);
+    }
     if(fp())values.push(['Position',state.x.toFixed(1)+' / '+state.z.toFixed(1)+' m']);
     meter.innerHTML=values.map(([k,v])=>'<span class="field">'+k+'<output>'+v+'</output></span>').join('');
   }
@@ -176,7 +181,7 @@ function runSurvey(metres){
   restart();view.resetCamera();
   const {haze,time,sun,fill,resolution,wire,shadow}=o;
   surveyRun=survey(o.seed,metres,gl.software?'Software':'WebGL 2',
-    {haze,time,sun,fill,resolution,wire,shadow,aspect:screen.clientWidth/screen.clientHeight});
+    {detail:o.detail||'reference',haze,time,sun,fill,resolution,wire,shadow,aspect:screen.clientWidth/screen.clientHeight});
   sceneUI();
 }
 function pause(){

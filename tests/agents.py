@@ -245,6 +245,10 @@ else:
     for k in ('seed', 'terrain'):
         del legacy['config']['sky'][k]
     project_check(legacy, True)
+    legacy['config']['sky']['detail'] = 'medium'
+    project_check(legacy, True)
+    legacy['config']['sky']['detail'] = 'unlimited'
+    project_check(legacy, False)
     for group, name, prop, value in [
         ('config', 'road', 'grip', 161), ('config', 'sky', 'terrain', 1), ('config', 'sky', 'seed', 2**32),
         ('config', 'flag', 'jump', 49.9), ('config', 'editor', 'wire', None), ('config', 'studio', 'asset', 'Imported GLB'),

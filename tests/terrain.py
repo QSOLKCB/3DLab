@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from time import perf_counter
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -113,6 +114,8 @@ def run(browser,url,offline,software,long_run):
         page.keyboard.press('Escape')
         assert el('#runSurvey').inner_text()=='Run survey'
         assert el('#viewSurvey').inner_text().endswith('· 2')
+        for detail in ('low','high','reference','medium'):
+            el('#detail').select_option(detail)
         el('#restart').click()
         el('#play').click()
         page.keyboard.down('a')
@@ -123,13 +126,30 @@ def run(browser,url,offline,software,long_run):
         el('#export').click()
         project=export('#projectJSON')
         sky=json.loads(project)['config']['sky']
+        assert sky['detail']=='medium'
         assert sky['terrain'] and sky['seed']==42
         el('#settings a[href="#sky"]').click()
         el('#settings a[href="#terrain"]').wait_for()
         assert el('#title').inner_text()=='Cloudbreak'
+        start=perf_counter()
         el('#importProject').set_input_files(dict(name='terrain.json',mimeType='application/json',buffer=project))
         el('#runSurvey:enabled').wait_for()
         assert el('#terrainSeed').input_value()=='42'
+        print(mode,'project load ms',round((perf_counter()-start)*1000,2))
+        assert el('#detail').input_value()=='medium'
+        if offline and not software:
+            el('#play').click()
+            page.wait_for_function("parseInt(document.querySelector('#meters span').innerText)>10")
+            distance=int(el('#meters span').first.inner_text().split()[0])
+            page.evaluate("document.querySelector('#screen').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+            el('#screen[data-renderer=software][data-scene=sky]').wait_for()
+            assert int(el('#meters span').first.inner_text().split()[0])>=distance
+            assert el('#play').inner_text()=='Resume' and el('#detail').input_value()=='medium'
+            el('#play').click()
+            page.wait_for_function("n=>parseInt(document.querySelector('#meters span').innerText)>n",arg=distance+5)
+            page.keyboard.press('Escape')
+            el('#export').click()
+            (OUT/'living.glb').write_bytes(export('#glb'))
         el('#defaults').click()
         el('#runSurvey:enabled').wait_for()
         assert el('#terrainSeed').input_value()=='1983'
