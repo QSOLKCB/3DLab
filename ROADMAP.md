@@ -1,5 +1,37 @@
 # 3D Lab roadmap
 
+## Proposed v1.1.0 · The Refinery
+
+Start from [v1.0.0 · The Proving Ground](https://github.com/QSOLKCB/3DLab/releases/tag/v1.0.0). A tile can join its neighbour exactly and still flash as the camera moves. The first change should make that flash easy to capture, replay and diagnose. The version is a working target. The [open checks](#remaining-work-and-verification) include work that may carry into later releases.
+
+### First · Follow one seam through a flight
+
+1. **Reproduce the control.** Replay the [20 km surveys](docs/TERRAIN.md) on seeds 1983, 42 and 2026. Each reference flight compared 43,050 vertex pairs. Keep the existing [station data](docs/terrain.csv) and [pixel checks](tests/terrain_seams.py) intact.
+2. **Stress the crossing.** Add a repeatable low pass, a bank across a tile corner and a turn back across an evicted tile. Save the seed, tick, camera, tile IDs and frames on both sides of a change. Extend the route to 100 km as a separate long run.
+3. **Separate causes.** Compare shared positions and normals, then freeze the camera and swap the resident tile set. Repeat with shadows off. Flag visible differences outside the expected detail transition. Introduce a displaced edge in a test copy and check that the report identifies the correct join.
+4. **Measure the cost.** Record resident tiles, rebuilds, peak memory and median and 95th-percentile frame times around crossings and during steady flight. Report WebGL draw calls separately from software mesh submissions. Compare against the same device, viewport and flight before changing the streaming policy.
+
+The first review should include a short replay and a before-and-after strip for the worst crossing. Keep the zero-gap border result and show whether repeat visits recover the same terrain without accumulating tiles.
+
+### Next · Move the light and handling studies beyond one reference
+
+| Review | Controlled change | What would justify keeping it |
+| --- | --- | --- |
+| 3DL-004 · Shadow stability | Keep [tick 480](docs/LIGHTING.md) fixed. Pan across the gantry with three 512² maps, then try grid snapping and split blending separately. | Compare unchanged world points for shimmer and the 1024² reference for edge loss. Save the worst crop and the time and memory cost. Check the stationary chase, overhead and kerb views again. |
+| 3DL-001D · Software rendering | Add an alpha-cutout caster to the [five fixed views](docs/RENDERING.md). Test filtered textures separately from shadow changes. | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
+| 3DL-002 · Driving physics | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
+
+### Then · Take one animated asset all the way through
+
+- [ ] Build a small skinned mesh with a morph and two keyed poses in Blender. Start uncompressed, then change only compression. Compare joint transforms, world bounds, sampled materials and the baked static pose at the same times.
+- [ ] Save and reopen the portable project in a clean offline session. Check the original bytes, pose and materials. A broken final model or linked image must leave the open library usable and make no external request.
+- [ ] Compare browser, [API and SDK](docs/AGENT-API.md) and [Rust CLI](cli/README.md) on their shared fields. Add a sampled-pose fixture before claiming playback parity. In the Godot viewer, record embedded playback and baked-pose support separately.
+- [ ] Rerun [Signal Rush](docs/GAME-KIT.md) after changes to shared transforms or collision. Keep the deliberate one-tick mismatch as a check on the comparison itself.
+
+### Release evidence
+
+Keep a short reproduction with every improvement. Record source revision, build hashes, device and renderer, raw timings and any remaining visual defects. Use the [release checks](docs/RELEASE-CHECK.md) for the offline HTML, portable example, Blender source, Godot archives and CLI. Keep [physical device checks](docs/DEVICES.md) open until the hardware is recorded.
+
 ## 3DL-001 · The Proving Ground
 
 Four playable scenes, a route-checked level editor, a model studio, local sound synthesis, static GLB exchange, a Blender source model and a Godot preview project.
