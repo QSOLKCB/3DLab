@@ -189,6 +189,8 @@
   <div class="trackOptions">
     <label>Input trace<select id="trackSource">
       <option value="reference">Jackal reference</option>
+      <option value="mako">Mako reference</option>
+      <option value="rampart">Rampart reference</option>
       <option value="drive">Your last drive</option>
       <option value="file" hidden>Imported drive</option>
     </select></label>
@@ -220,6 +222,20 @@
   <div class="trackResults"><h3>Lap results</h3><span id="trackDelta">Changes from 100% lateral grip</span></div>
   <div id="trackSummary"></div>
   <p id="trackGate" role="status"></p>
+  <details id="trackSweep">
+    <summary>Compare all 27 reference laps <i data-i="down"></i></summary>
+    <div class="sweepTools">
+      <label>Chassis <select id="sweepCar"><option>Jackal</option><option>Mako</option><option>Rampart</option></select></label>
+      <button id="sweepCSV"><i data-i="save"></i>27 laps CSV</button>
+    </div>
+    <p>Choose a trace below to replay that lap at the listed grip. Follow the selected gate or jump to the first miss. All runs use the reference setup.</p>
+    <div class="sweepTable">
+      <table aria-label="Reference laps for selected chassis">
+        <thead><tr><th>Grip</th><th>Input trace</th><th>Finish s</th><th>Avg km/h</th><th>Peak km/h</th><th>Saturated</th><th>Barrier ticks</th><th>Missed gates</th></tr></thead>
+        <tbody id="sweepRows"></tbody>
+      </table>
+    </div>
+  </details>
   <details id="trackAbout">
     <summary>How the comparison works <i data-i="down"></i></summary>
     <p>One 120 Hz input trace drives all three chassis from rest over 1,000 m. Steering follows the clock, so the same turn may arrive early or late at a gate. Each change compares the same car against its own 100% lateral grip run. Select a gate to follow its crossing as you change grip.</p>

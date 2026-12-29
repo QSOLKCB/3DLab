@@ -2,6 +2,7 @@ import {chassis,gates,gateRadius} from './sim.js';
 import {icon} from './icons.js';
 import {HZ} from '../vendor/clock.js';
 import {experiment,readTest,referenceTrace,telemetryCSV,testInput} from './test-track.js';
+import {references,referenceRuns,sweepCSV} from './track-sweep.js';
 import {chart,colours} from './track-graph.js';
 
 const $=id=>document.getElementById(id);
@@ -41,7 +42,36 @@ function row({stats:s},base,i){
 export function setupTrack(download){
   const panel=$('trackPanel'),source=$('trackSource'),grip=$('lateralGrip'),graph=$('trackGraph');
   const seek=$('trackSeek'),play=$('trackPlay'),rate=$('trackRate'),list=$('trackSummary');
-  const sources={reference:testInput(referenceTrace())};
+  const sources=Object.fromEntries(references.map((key,i)=>[key,testInput(referenceTrace(i))]));
+  let active;
+  const sweep=$('trackSweep'),carChoice=$('sweepCar'),rows=$('sweepRows');
+  let laps;
+  function showLaps(){
+    if(!sweep.open)return;
+    laps??=referenceRuns();
+    const visible=laps.filter(s=>s.chassis===carChoice.value);
+    visible.sort((a,b)=>a.lateral-b.lateral);
+    rows.innerHTML=visible.map(s=>{
+      const misses=s.crossings.filter(g=>!g.hit).map(g=>g.gate);
+      const current=s.source===source.value&&s.lateral===Number(grip.value);
+      return '<tr class="'+(current?'current':'')+'"><td>'+s.lateral+'%</td>'+
+        '<td><button data-source="'+s.source+'" data-lateral="'+s.lateral+'" data-gate="'+(misses[0]||1)+
+        '" aria-label="Replay '+s.traceName+' inputs at '+s.lateral+'%">'+s.traceName+'</button></td>'+
+        '<td>'+fixed(s.finishSeconds,3)+'</td><td>'+fixed(s.averageKmh,2)+'</td><td>'+fixed(s.peakKmh,2)+
+        '</td><td>'+fixed(s.saturatedPct,2)+'%</td><td>'+s.barrierTicks+'</td><td class="'+
+        (misses.length?'misses':'clean')+'">'+(misses.join(' · ')||'Clear')+'</td></tr>';
+    }).join('');
+  }
+  sweep.ontoggle=carChoice.onchange=showLaps;
+  rows.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    const {source:key,lateral,gate}=button.dataset;
+    source.value=key;
+    select(Number(lateral),[carChoice.selectedIndex,selected?.[1]??Number(gate)-1]);
+    list.querySelector('[aria-current]').focus();
+  };
+  $('sweepCSV').onclick=()=>download('Copper-Run-27.csv',sweepCSV(laps??=referenceRuns(),true),'text/csv');
   let compare,session,marker,selected,mode='speed',tick=0,animation=0,previous=0,elapsed=0;
   const hint='Select a gate to inspect the crossing. Pass within '+gateRadius+' m of centre. Struck numbers are misses. Grey gates were not reached.';
 
@@ -130,17 +160,22 @@ export function setupTrack(download){
     draw();
     if(selected)inspect(...selected);
     else clearGate();
+    showLaps();
   }
-  function select(){
+  function select(lateral,gate){
     const data=sources[source.value],{power,grip:tyres,mass}=data.setup;
     compare=experiment(data).compare;
-    grip.value=data.lateral;tick=0;selected=null;
+    active=source.value;
+    grip.value=lateral??data.lateral;tick=0;selected=gate;
     $('trackError').hidden=true;
     update();
     $('trackSetup').textContent='1,000 m   ·   '+seconds(session.inputs.length)+' s of inputs at '+HZ+' Hz   ·   Power '+power+
       '%   ·   Tyres '+tyres+'%   ·   Mass '+mass+'%';
   }
-  source.onchange=select;
+  source.onchange=()=>{
+    if(references.includes(active)&&references.includes(source.value))select(Number(grip.value),selected);
+    else select();
+  };
   grip.oninput=update;
   for(const b of $('trackPresets').children)b.onclick=()=>{grip.value=b.dataset.grip;update();};
   $('trackJSON').onclick=()=>download('Copper-Run.json',JSON.stringify(session.report)+'\n','application/json');
@@ -152,7 +187,7 @@ export function setupTrack(download){
     try{
       if(file.size>1048576)throw Error();
       sources.file=readTest(JSON.parse(await file.text()));
-      source.options[2].hidden=false;
+      source.querySelector('[value=file]').hidden=false;
       source.value='file';select();
     }catch{
       $('trackError').textContent='Could not open that trace. Choose a Test track JSON up to 1 MiB.';
@@ -164,7 +199,7 @@ export function setupTrack(download){
   $('trackLive').innerHTML=chassis.map((_,i)=>'<div>'+car(i)+'<b></b></div>').join('');
   for(const b of $('trackModes').children)b.setAttribute('aria-pressed',b.dataset.chart===mode);
   return last=>{
-    source.options[1].disabled=!last;
+    source.querySelector('[value=drive]').disabled=!last;
     if(last)sources.drive=testInput(last.trace,last.setup);
     source.value=last?'drive':'reference';
     panel.showModal();
