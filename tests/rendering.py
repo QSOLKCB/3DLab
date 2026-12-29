@@ -56,3 +56,11 @@ if not args.baseline:
     assert report['comparison']['roadTexture'] > 0.5
     assert report['comparison']['roadShadow'] > 0.1
     assert report['comparison']['webglShadow'] > 0.1
+
+    if args.site.resolve()==(ROOT/'site').resolve() or 'cutout' in report['comparison']:
+        c=report['comparison']
+        assert c['cutout']>.9 and c['solid']<c['cutout']-.2 and c['holes']>.85
+        assert c['partial']>.85 and c['flatCutout']==1
+        assert c['far']<3 and c['slab']<3
+        assert c['mip']<1 and c['bilinear']>c['mip']*5
+        assert all(s['retainedBytes']>=s['largestBytes'] for s in report['scratch'].values())

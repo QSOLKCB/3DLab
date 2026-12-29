@@ -92,6 +92,71 @@ async ({frames,baseline})=>{
     comparison[id]=overlap(mask(gpu,id+'-webgl'),mask(cpu,id+'-cpu'));
   }
 
+  if(!baseline&&'cutouts' in cpu.shadowMap){
+    // Independent controls. Time the fixed camera after 15 warm-up renders.
+    function bench(name){
+      const times=[];
+      for(let i=0;i<frames+15;i++){
+        const t=performance.now();
+        cpu.render(scene,cam);
+        if(i>=15)times.push(+(performance.now()-t).toFixed(3));
+      }
+      ms[name]=times;
+    }
+    scene.remove(block);
+    brush.clearRect(12,15,38,88);brush.clearRect(64,15,48,37);
+    brush.clearRect(64,68,48,35);map.needsUpdate=true;
+    map.repeat.set(1,1);map.rotation=0;map.offset.set(.04,.03);
+    const panel=new T.Mesh(new T.PlaneGeometry(2.5,2),
+      new T.MeshLambertMaterial({side:T.DoubleSide,map,alphaTest:.5}));
+    panel.rotation.x=-Math.PI/2;panel.position.set(-.65,1.65,0);
+    panel.castShadow=true;scene.add(panel);
+    const ref=mask(gpu,'cutout-webgl');
+    cpu.shadowMap.cutouts=false;
+    const solid=mask(cpu,'cutout-solid');
+    bench('caster-solid');
+    cpu.shadowMap.cutouts=true;
+    const cut=mask(cpu,'cutout-cpu');
+    bench('caster-mask');
+    comparison.cutout=overlap(ref,cut);
+    comparison.solid=overlap(ref,solid);
+    comparison.holes=overlap(Uint8Array.from(solid,(v,i)=>v&&!ref[i]),Uint8Array.from(solid,(v,i)=>v&&!cut[i]));
+    cpu.textures=false;
+    comparison.flatCutout=overlap(cut,mask(cpu));
+    cpu.textures=true;
+    panel.material.opacity=.4;
+    draw(cpu);
+    if(cpu.shadowMap.depth.some(d=>d<1))throw Error('Uniform opacity was ignored');
+    panel.material.opacity=1;
+    panel.geometry.setDrawRange(3,3);
+    comparison.partial=overlap(mask(gpu),mask(cpu));
+    panel.geometry.setDrawRange(0,0);
+    draw(cpu);
+    if(cpu.shadowMap.depth.some(d=>d<1))throw Error('Empty range cast a shadow');
+    scene.remove(panel);
+
+    cpu.shadowMap.enabled=gpu.shadowMap.enabled=false;
+    plane.material=new T.MeshBasicMaterial({map});
+    cam.position.set(1.6,3.4,6.4);cam.lookAt(0,0,-.5);
+    cam.far=7;cam.updateProjectionMatrix();
+    comparison.far=error(draw(gpu,'far-webgl'),draw(cpu,'far-cpu'));
+    cam.near=6.5;cam.far=8;cam.updateProjectionMatrix();
+    comparison.slab=error(draw(gpu),draw(cpu));
+    cam.near=.035;cam.far=80;cam.updateProjectionMatrix();
+    brush.fillStyle='#000';brush.fillRect(0,0,128,128);
+    brush.fillStyle='#fff';
+    for(let y=0;y<128;y++)for(let x=y%2;x<128;x+=2)brush.fillRect(x,y,1,1);
+    map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;
+    map.generateMipmaps=true;map.repeat.set(13,15);map.needsUpdate=true;
+    const filtered=draw(gpu,'filter-webgl');
+    comparison.bilinear=error(filtered,draw(cpu,'filter-base'));
+    bench('filter-base');
+    cpu.mipFilter=true;
+    comparison.mip=error(filtered,draw(cpu,'filter-cpu'));
+    bench('filter-mip');
+    cpu.mipFilter=false;
+  }
+
   for(const r of [gpu,cpu]){
     const state=fresh('road'),o=opts('road'),view=await createView(r,'road',state,o);
     // The actual play resolution is 620 × 348. Start from the chase camera.
@@ -132,5 +197,23 @@ async ({frames,baseline})=>{
       view.dispose();
     }
   }
-  return {width:w,height:h,warmup:15,frames,ms,comparison,images};
+  const scratch={};
+  if(cpu.projected){
+    // Count unique position arrays in one untimed frame. The original
+    // renderer allocated one camera-space buffer per distinct geometry.
+    const mesh=cpu.mesh;
+    for(const id of ['road','sky','range','flag','studio']){
+      const state=fresh(id),view=await createView(cpu,id,state,opts(id)),sizes=new Map();
+      cpu.mesh=function(n,cam,p){
+        sizes.set(n.geometry,p.length*4);
+        return mesh.call(this,n,cam,p);
+      };
+      view.render(state,true);
+      scratch[id]={geometries:sizes.size,sumBytes:[...sizes.values()].reduce((a,b)=>a+b,0),
+        largestBytes:Math.max(...sizes.values()),retainedBytes:cpu.projected.byteLength};
+      view.dispose();
+    }
+    cpu.mesh=mesh;
+  }
+  return {width:w,height:h,warmup:15,frames,ms,comparison,scratch,images};
 }
