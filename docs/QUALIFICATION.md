@@ -57,12 +57,14 @@ The 120 Hz simulation repeated every result with 30, 60, 120 and 144 Hz display 
 
 **Defect corrected.** Two consecutive Linux kit builds had identical member payloads but different archive hashes. The original tar recorded build time, local ownership and permissions. The [packager](../tools/agent-kit.sh) now orders entries and checksums consistently, normalises timestamps, owner, group and modes, and stages the completed archive before moving it into place. Builds under umasks 022 and 077 matched. The extracted executable regenerated the inspection and batch reports. This checks packaging with the same executable, dependencies and compression tools. Different compilers or host libraries can change the archive.
 
-[CI](../.github/workflows/lab.yml) repeats packaging before uploading. The [file checker](../tools/qualify.py) compares the HTML with an in-memory rebuild, verifies the 107 local Linux kit checksums and key source files, checks both Godot ZIPs and resolves local inline Markdown links and headings. The [negative controls](../tests/qualification_files.py) reject modified, missing, additional and duplicate-checksum fixtures. The separate **3DLab-qualification** artifact records the actual checkout, tracked changes, byte counts and SHA-256 digests. A PR workflow can check out a synthetic merge commit. Use that run's manifest for its downloads.
+The first CI comparison exposed two extra licence files in the local kit. The packager had searched the whole Cargo cache for every locked package, including libc for other targets. It now reads the locked Linux x86-64 dependency graph and takes notices directly from each resolved source tree. Missing notices fail the build. Comparing extracted trees showed only the two unused libc files and the checksum list changed.
+
+[CI](../.github/workflows/lab.yml) repeats packaging before uploading. The [file checker](../tools/qualify.py) compares the HTML with an in-memory rebuild, verifies the 105 local Linux kit checksums and key source files, checks both Godot ZIPs and resolves local inline Markdown links and headings. The [negative controls](../tests/qualification_files.py) reject modified, missing, additional and duplicate-checksum fixtures. The separate **3DLab-qualification** artifact records the actual checkout, tracked changes, byte counts and SHA-256 digests. A PR workflow can check out a synthetic merge commit. Use that run's manifest for its downloads.
 
 | Local output | Bytes | SHA-256 |
 | --- | ---: | --- |
 | 3DLab.html | 11,066,153 | `06460195f456d8693e5f3bd5a61a9606de4ee998fd22a66acaa774eb25ef78ae` |
-| lab3d-linux-x86_64.tar.gz | 2,500,079 | `0b95627d198f2445c7d6f7e8099907c30688c2f8da0cf5fd1a25619c4ca8f2d1` |
+| lab3d-linux-x86_64.tar.gz | 2,499,813 | `d308915d28d2953c1d50440fa02a9bcb0dd1e88f8441169383735cca0303611e` |
 | Portable.zip | 1,207,133 | `19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908` |
 | Kite.blend | 121,050 | `659afb1997c84261d20b6153aaa5b7f695a2b92367f39edb73f20bb420106cc0` |
 | 3DLab-Godot.zip | 1,144,319 | `be6111603480b88c2c59719c6ff78456a6822a7ecac167f943f15e2129f3a224` |
