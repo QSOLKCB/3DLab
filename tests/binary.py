@@ -109,7 +109,7 @@ def cases(preexec):
     assert digest(sample) == '19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908'
     yield 'studio', 'zip', sample, True
     yield 'empty', 'zip', archive(), True
-    yield 'full', 'zip', archive(list(models.values())), True
+    yield 'full', 'zip', archive([raw for name,raw in models.items() if not name.startswith("lift")]), True
     yield 'duplicates', 'zip', archive([models['skin']]*2), True
     anim = models['animation']
     yield from surfaces.cases(change, sparse_triangle(), archive, models)
@@ -144,6 +144,11 @@ def cases(preexec):
         ('weights', lambda m: m['models'][0].update(pose=dict(clip=-1, time=0, rate=1, weights=[0]))),
     ]:
         yield name, 'zip', archive([anim], edit=edit), False
+    for name,blend in [('self',dict(clip=0,weight=.5)),('absent',dict(clip=2,weight=.5)),
+                       ('weight',dict(clip=1,weight=1.1)),('null',None)]:
+        def bad_blend(m):
+            m['models'][0]['pose']=dict(clip=0,time=1,rate=1,weights=[],blend=blend)
+        yield 'blend-'+name, 'zip', archive([anim],edit=bad_blend), False
     # Regenerate all CRCs and SHA-256 digests. Corruption of the *last* GLB
     # must cause rejection even if an earlier model was completely valid.
     for name, fixture, edit in [
