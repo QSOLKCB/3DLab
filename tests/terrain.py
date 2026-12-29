@@ -34,6 +34,9 @@ def run(browser,url,offline,software,long_run):
     el=page.locator
     el('#runSurvey:enabled').wait_for()
     page.evaluate('document.fonts.ready')
+    if '--rust' in sys.argv:
+        el('#heightMode').select_option('wasm')
+        page.wait_for_function("document.querySelector('#heightStatus').textContent.includes('Rust')")
     assert el('#screen').get_attribute('data-renderer')==mode
     assert el('#edgeCount').inner_text()=='84'
     assert el('#edgeGap').inner_text()=='0 m'
@@ -88,10 +91,12 @@ def run(browser,url,offline,software,long_run):
             assert s['maxNormal']==s['maxColor']==s['maxGap']==s['mismatches']==0
             assert s['calls']==int(row['calls'])>0 and s['triangles']==int(row['triangles'])>0
         stats=doc['summary']
+        if '--rust' in sys.argv:
+            assert doc['heightGrids']==dict(js=0,wasm=stats['generated'],failed=False)
         assert stats['verifiedMetres']==length and stats['firstFault'] is None
         calls=sorted(s['calls'] for s in samples)
         assert [stats[k] for k in ('min','median','max')]==[calls[0],calls[len(calls)//2],calls[-1]]
-        name=f'{mode}-{seed}-{length}'
+        name=f'{mode}-{seed}-{length}'+('-rust' if '--rust' in sys.argv else '')
         (OUT/(name+'.json')).write_bytes(data)
         (OUT/(name+'.csv')).write_bytes(raw)
         print('File' if offline else 'HTTP',name,len(samples),'frames',stats,flush=True)

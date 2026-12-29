@@ -1,3 +1,4 @@
+import {generator} from './accelerator.js';
 import * as T from 'three';
 import {width,radius,forest,inHorizon,stream} from './terrain.js';
 
@@ -104,6 +105,12 @@ export function terrainView(root,o,scene){
   const frustum=new T.Frustum(),projection=new T.Matrix4(),box=new T.Box3();
   const metrics={replacementMs:0,groundOnly:0,visibleTiles:0};
   let field,state,living,seed,east,forward;
+  let engine=generator(false);
+  function selectGenerator(useRust){
+    engine=generator(useRust);
+    state=null; // Replace the window on the next draw, keeping absolute flight state.
+    return engine.stats;
+  }
   function add(t){
     const mesh=t.mesh=new T.Mesh(geometry(t,seed,living),material);
     mesh.name='Tile '+t.x+' '+t.s;mesh.receiveShadow=true;
@@ -117,7 +124,8 @@ export function terrainView(root,o,scene){
     if(a!==state||living!==!!ranges[o.detail]||seed!==o.seed){
       field?.clear();
       seed=o.seed;living=!!ranges[o.detail];
-      field=stream(seed,add,remove,living);state=a;
+      engine.stats.js=engine.stats.wasm=0;
+      field=stream(seed,add,remove,living,engine.grid);state=a;
       material.wireframe=o.wire;
     }
     const [x,y,z]=a.plane.position;
@@ -147,5 +155,5 @@ export function terrainView(root,o,scene){
       }
     }
   }
-  return {update,prepare,metrics,get stats(){return field.stats;},dispose(){field?.clear();material.dispose();}};
+  return {update,prepare,metrics,selectGenerator,get grids(){return engine.stats;},get stats(){return field.stats;},dispose(){field?.clear();material.dispose();}};
 }

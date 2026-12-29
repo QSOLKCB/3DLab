@@ -1,5 +1,5 @@
 // Evaluated in the offline module graph by refinery.py.
-async ({cpu,detail,resolution,metres,stress})=>{
+async ({cpu,detail,resolution,metres,stress,rust=false,expectedRenderer})=>{
   const {createView,renderer}=await import('lab/src/view.js');
   const {fresh}=await import('lab/src/sim.js'),{opts}=await import('lab/src/project.js');
   const {flyTo}=await import('lab/src/survey.js');
@@ -8,9 +8,17 @@ async ({cpu,detail,resolution,metres,stress})=>{
   document.body.append(canvas);
   const gl=renderer(canvas,cpu),seed=1983,now=()=>performance.now();
   if(canvas.dataset.renderer!==(cpu?'software':'webgl2'))throw Error('Wrong backend');
+  if(!cpu&&expectedRenderer){
+    const ctx=gl.getContext(),ext=ctx.getExtension('WEBGL_debug_renderer_info');
+    if(!ext||ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL)!==expectedRenderer)
+      throw Error('Benchmark renderer changed');
+  }
   const state=fresh('sky',undefined,{terrain:true});
   const o={...opts('sky'),terrain:true,seed,detail,resolution,shadow:false};
   const view=await createView(gl,'sky',state,o);
+  const init=now();
+  if(rust)view.terrain.selectGenerator(true);
+  const initMs=now()-init;
   const update=view.terrain.update,draw=gl.render.bind(gl),frames=[];
   let updateMs,camera,root,offset=0;
   view.terrain.update=a=>{
@@ -98,6 +106,11 @@ async ({cpu,detail,resolution,metres,stress})=>{
           before:frames.length-2,after:frames.length-1,png:strip.toDataURL().split(',')[1]});
       }
     }
+  }
+  if(rust){
+    result.initMs=initMs;
+    result.grids=view.terrain.grids;
+    if(result.grids.failed||result.grids.js||result.grids.wasm!==count)throw Error("Wasm fallback during benchmark");
   }
   view.dispose();canvas.remove();gl.dispose?.();
   return result;
