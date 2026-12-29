@@ -21,11 +21,15 @@ export function editClip(entry,edit,from,to){
   const intervals=Math.ceil(duration*30),count=intervals+1;
   check(intervals>0);
   check(count*targets.size<=200000);
-  const model=clone(scene),nodes=[];
+  const model=clone(scene),nodes=[],weights=[],owners=new WeakMap();
   let cursor=0;
   model.traverse(node=>{
     const id=nodeIds[cursor++];
     if(id!==undefined)nodes[id]=node;
+    // Follow loader-created groups but stop ownership at each glTF node.
+    const owner=id??owners.get(node.parent);
+    owners.set(node,owner);
+    if(node.morphTargetInfluences)weights[owner]??=node.morphTargetInfluences;
   });
   let components=0;
   const tracks=[...targets.values()].map(({node,path})=>{
@@ -33,7 +37,7 @@ export function editClip(entry,edit,from,to){
     check(object&&!doc.nodes[node].matrix);
     let values=object[{translation:'position',rotation:'quaternion',scale:'scale'}[path]];
     if(path==='weights'){
-      values=object.morphTargetInfluences??object.children.find(n=>n.morphTargetInfluences)?.morphTargetInfluences;
+      values=weights[node];
       check(values?.length===doc.meshes[doc.nodes[node].mesh].primitives[0].targets.length);
     }
     const width=path==='weights'?values.length:path==='rotation'?4:3;

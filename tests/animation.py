@@ -107,6 +107,37 @@ def sweep(page,key):
     return out
 
 
+def unusual_nodes(page):
+    def instance(doc,_):
+        doc['nodes'].append(dict(mesh=0,name='Second',translation=[4,0,0]))
+        doc['scenes'][0]['nodes'].append(1)
+
+    def joint_mesh(doc,_):
+        nodes=doc['nodes']
+        for field in ('mesh','skin'):
+            nodes[3][field]=nodes[4].pop(field)
+        for clip in doc['animations']:
+            for channel in clip['channels']:
+                if channel['target']['path']=='weights':
+                    channel['target']['node']=3
+
+    for source,edit in [('animation',instance),('lift',joint_mesh)]:
+        data=change((MEDIA/(source+'.glb')).read_bytes(),edit)
+        name=edit.__name__
+        for step in range(2):
+            page.locator('#importGLB').set_input_files(dict(name=name+'.glb',mimeType='model/gltf-binary',buffer=data))
+            ready(page,name)
+            slider(page,'#timeline',250)
+            pose=sample(page)
+            if step:
+                same(pose,reference)
+            else:
+                reference=pose
+                page.locator('#trim summary').click()
+                data=download(page,'saveClip')
+                name+='-edited'
+
+
 def run(p):
     with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=ROOT/'site')) as server:
         Thread(target=server.serve_forever,daemon=True).start()
@@ -139,6 +170,7 @@ def run(p):
         assert sample(page)==reference[3]
         package(page)
         assert download(page,'savePackage')==data
+        el('#error').wait_for(state='hidden')
         for name in ('lift','lift-packed'):
             edited=OUT/f'{name}-edit.glb'
             el('#importGLB').set_input_files(edited)
@@ -147,6 +179,7 @@ def run(p):
                 slider(page,'#timeline',tick)
                 same(sample(page),reference[index])
             assert export(page,'glb')==edited.read_bytes()
+        unusual_nodes(page)
         page.set_viewport_size(dict(width=375,height=750))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     print('Matched original, packed, edited and offline ZIP',OUT.name)

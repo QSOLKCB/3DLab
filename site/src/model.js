@@ -106,8 +106,15 @@ export async function openModels(inputs,selected,append,isCurrent){
       if(triangles>1500000)throw Error('Combined models exceed 1,500,000 triangles.');
       Object.assign(info,await surfaces(bytes,doc));
       const {scene,animations,parser}=await decode(bytes,info);
-      const nodeIds=[];
-      scene.traverse(node=>nodeIds.push(parser.associations.get(node)?.nodes));
+      // Instances can share the loader's mesh association. Resolve only
+      // reachable nodes by identity, before cloning loses object references.
+      const ids=new Map(),nodeIds=[];
+      async function identify(i){
+        ids.set(await parser.getDependency('node',i),i);
+        await Promise.all((doc.nodes[i].children??[]).map(identify));
+      }
+      await Promise.all(doc.scenes[0].nodes.map(identify));
+      scene.traverse(node=>nodeIds.push(ids.get(node)));
       const item={name,bytes,scene,animations,info,nodeIds};
       pending.push(item);
       checkModel(scene,animations,info);
