@@ -1,0 +1,396 @@
+{
+  "rtx": {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "software": false,
+    "portableSHA256": "19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908",
+    "http": {
+      "road": {
+        "size": [
+          748,
+          453
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "sky": {
+        "size": [
+          748,
+          453
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "range": {
+        "size": [
+          748,
+          453
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "flag": {
+        "size": [
+          748,
+          453
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      }
+    },
+    "offline": {
+      "road": {
+        "size": [
+          748,
+          453
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "sky": {
+        "size": [
+          748,
+          453
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "range": {
+        "size": [
+          748,
+          453
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "flag": {
+        "size": [
+          748,
+          453
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      }
+    }
+  },
+  "chromium": {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "software": true,
+    "portableSHA256": "19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908",
+    "http": {
+      "road": {
+        "size": [
+          1031,
+          609
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "sky": {
+        "size": [
+          1031,
+          609
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "range": {
+        "size": [
+          1031,
+          609
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "flag": {
+        "size": [
+          1031,
+          609
+        ],
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      }
+    },
+    "offline": {
+      "road": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "sky": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "range": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      },
+      "flag": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0,
+        "baseline": {
+          "maxDelta": 0,
+          "changedOver8": 0
+        }
+      }
+    }
+  },
+  "firefox": {
+    "engine": "firefox",
+    "version": "153.0",
+    "software": true,
+    "portableSHA256": "19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908",
+    "http": {
+      "road": {
+        "size": [
+          1031,
+          609
+        ]
+      },
+      "sky": {
+        "size": [
+          1031,
+          609
+        ]
+      },
+      "range": {
+        "size": [
+          1031,
+          609
+        ]
+      },
+      "flag": {
+        "size": [
+          1031,
+          609
+        ]
+      }
+    },
+    "offline": {
+      "road": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "sky": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "range": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "flag": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      }
+    }
+  },
+  "webkit": {
+    "engine": "webkit",
+    "version": "26.5",
+    "software": true,
+    "portableSHA256": "19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908",
+    "http": {
+      "road": {
+        "size": [
+          1031,
+          609
+        ]
+      },
+      "sky": {
+        "size": [
+          1031,
+          609
+        ]
+      },
+      "range": {
+        "size": [
+          1031,
+          609
+        ]
+      },
+      "flag": {
+        "size": [
+          1031,
+          609
+        ]
+      }
+    },
+    "offline": {
+      "road": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "sky": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "range": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "flag": {
+        "size": [
+          1031,
+          609
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      }
+    }
+  },
+  "swift": {
+    "engine": "chromium",
+    "version": "161.0.8219.4",
+    "software": false,
+    "portableSHA256": "19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908",
+    "http": {
+      "road": {
+        "size": [
+          764,
+          451
+        ]
+      },
+      "sky": {
+        "size": [
+          764,
+          451
+        ]
+      },
+      "range": {
+        "size": [
+          764,
+          451
+        ]
+      },
+      "flag": {
+        "size": [
+          764,
+          451
+        ]
+      }
+    },
+    "offline": {
+      "road": {
+        "size": [
+          764,
+          451
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "sky": {
+        "size": [
+          764,
+          451
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "range": {
+        "size": [
+          764,
+          451
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      },
+      "flag": {
+        "size": [
+          764,
+          451
+        ],
+        "maxDelta": 0,
+        "changedOver8": 0
+      }
+    }
+  }
+}
