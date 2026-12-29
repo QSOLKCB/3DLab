@@ -1,17 +1,12 @@
 # 3D Lab roadmap
 
-## Proposed v1.1.0 · The Refinery
+## v2.0.0 — THE REFINERY
 
-Start from [v1.0.0 · The Proving Ground](https://github.com/QSOLKCB/3DLab/releases/tag/v1.0.0). A tile can join its neighbour exactly and still flash as the camera moves. The first change should make that flash easy to capture, replay and diagnose. The version is a working target. The [open checks](#remaining-work-and-verification) include work that may carry into later releases.
+**Released 29 December 2026** · [Release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Downloads and checksums](README.md#release-downloads) · [Tagged build](https://github.com/QSOLKCB/3DLab/actions/runs/52478475999) · [Remaining work](#remaining-work-and-verification)
 
-### First · Follow one seam through a flight
+All twelve Refinery missions shipped in [`b4d3610`](https://github.com/QSOLKCB/3DLab/commit/b4d36108ecdd020bf985d882b47abc6d28d0f73d). The four games from [v1.0.0 · The Proving Ground](https://github.com/QSOLKCB/3DLab/releases/tag/v1.0.0) remain playable. Existing project JSON, portable ZIPs and replay inputs still work. The agent interfaces retain `3dlab.agent/1`.
 
-1. **Reproduce the control.** Replay the [20 km surveys](docs/TERRAIN.md) on seeds 1983, 42 and 2026. Each reference flight compared 43,050 vertex pairs. Keep the existing [station data](docs/terrain.csv) and [pixel checks](tests/terrain_seams.py) intact.
-2. **Stress the crossing.** Add a repeatable low pass, a bank across a tile corner and a turn back across an evicted tile. Save the seed, tick, camera, tile IDs and frames on both sides of a change. Extend the route to 100 km as a separate long run.
-3. **Separate causes.** Compare shared positions and normals, then freeze the camera and swap the resident tile set. Repeat with shadows off. Flag visible differences outside the expected detail transition. Introduce a displaced edge in a test copy and check that the report identifies the correct join.
-4. **Measure the cost.** Record resident tiles, rebuilds, peak memory and median and 95th-percentile frame times around crossings and during steady flight. Report WebGL draw calls separately from software mesh submissions. Compare against the same device, viewport and flight before changing the streaming policy.
-
-The first review should include a short replay and a before-and-after strip for the worst crossing. Keep the zero-gap border result and show whether repeat visits recover the same terrain without accumulating tiles.
+Can a terrain seam flash even when neighbouring vertices match? On the [100 km flight](docs/REFINERY.md#100-km-result), all 207,350 pairs matched and 49 tiles stayed resident. The [staged crossings](docs/REFINERY.md#follow-a-crossing) passed. On the [RTX 5060 Ti](docs/INTERCHANGE.md#desktop-gpu-qualification), the first frame sometimes varied even at an identical pose. A continuous bank across a tile corner is the next test.
 
 ### 3DL-R001 · The Living Terrain · implemented, qualification partial
 
@@ -71,7 +66,7 @@ Rules observe generated routes. Live gameplay actions, editable Lua source, sust
 
 [Compiler comparisons, parity checks and offline measurements](docs/ACCELERATOR.md) cover native Rust and C++, three Wasm builds and JavaScript. Cloudbreak can use the CLI’s Rust height kernel while keeping JavaScript as the default and fallback. The 100 km Rust flight matched 207,350 border pairs on the RTX 5060 Ti.
 
-The integrated check rejected this host. Its only DRM render device is discrete and Vulkan also lists a CPU renderer. Repeat on physical integrated graphics with matching PCI, Vulkan and Chromium evidence. Low-power, mobile, other browsers and sustained frame pacing remain open.
+The test machine exposed a discrete GPU and a Vulkan CPU renderer. Integrated graphics remain untested. Repeat on physical integrated graphics with matching PCI, Vulkan and Chromium evidence. Low-power, mobile, other browsers and sustained frame pacing remain open.
 
 ### 3DL-R011 · The Agent Workbench · headless inspection and batch reports implemented
 
@@ -81,17 +76,24 @@ Inspection covers saved project data. Rendered scene inspection, binary batches 
 
 ### 3DL-R012 · The Final Qualification · automated checks implemented, physical coverage partial
 
-[Qualification record](docs/QUALIFICATION.md) · All four games cleared scripted challenges. Matched frames and portable transfers passed on desktop Chromium, Firefox and Playwright WebKit. Linux kit packaging now removes host metadata and CI rebuilds the kit before uploading it with a separate file manifest. The standalone HTML and gameplay are unchanged.
+All four games cleared their scripted challenges. The [desktop tests](docs/QUALIFICATION.md) matched all 20 pairs of browser and offline frames within each browser and renderer. Ten exports preserved the six-model portable ZIP byte for byte. The [tagged build](https://github.com/QSOLKCB/3DLab/actions/runs/52478475999) passed 103 Bun tests and 11 Rust tests.
 
-**v1.1.0 remains a candidate.** Repeat the merged build and compare the hosted downloads with the workflow artifacts. Integrated graphics, low-power devices, physical phones, listening checks, native desktop drops and human playtesting remain open. Keep the earlier [verification backlog](#remaining-work-and-verification) for follow-up.
+The published [qualification report](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/qualification.json) records a clean checkout and the sizes and hashes of the offline HTML, portable example, Blender source, two Godot projects and Linux CLI archive. All six match the tagged build. [SHA256SUMS](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/SHA256SUMS) also covers the report. The Linux kit has its own 105 checksums. Use the published hashes to verify downloads. Builds on different hosts can produce different executables.
 
-### Next · Move the light and handling studies beyond one reference
+## After v2.0.0
 
-| Review | Controlled change | What would justify keeping it |
+### Next experiments
+
+| Study | Control to keep | Next comparison |
 | --- | --- | --- |
-| 3DL-004 · Shadow stability ([R002 evidence](docs/SHADOW-PAN.md)) | Keep [tick 480](docs/LIGHTING.md) fixed. Pan across the gantry with three 512² maps, then try grid snapping and split blending separately. | Compare unchanged world points for shimmer and the 1024² reference for edge loss. Save the worst crop and the time and memory cost. Check the stationary chase, overhead and kerb views again. |
-| 3DL-001D · Software rendering | Repeat the [Iris cutout and filtering checks](docs/SOFTWARE-RENDERER.md) on low-power hardware alongside the [five fixed views](docs/RENDERING.md). | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
-| 3DL-002 · Driving physics ([R003 evidence](docs/PHYSICS.md)) | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
+| [Terrain](docs/REFINERY.md) | Keep the [20 km stations](docs/terrain.csv), [pixel tests](tests/terrain_seams.py) and the 100 km route. | Record a continuous low bank and a return over an evicted tile. Compare first and warmed frames at the same pose with shadows on and off. Save the worst crossing, resident tiles and frame times. |
+| [Lighting](docs/SHADOW-PAN.md) | Repeat the three tick 480 pans with the same 512² maps. | Add camera rotation and moving casters separately. Compare drift and edge loss against the [stationary reference](docs/LIGHTING.md) and measure frame time on hardware. |
+| [Software rendering](docs/SOFTWARE-RENDERER.md) | Preserve the Iris cutouts and [five fixed views](docs/RENDERING.md). | Check filtered shadows on a low-power CPU and compare the same pose before and after WebGL context loss. |
+| [Handling](docs/PHYSICS.md) | Retain all 27 laps, including Rampart’s 2.6 cm miss at gate 3 on the Jackal trace. | Record combined braking and cornering with real controls. Compare tyre saturation, crossing speeds and gate misses at fixed grip. |
+
+For terrain comparisons, record the seed, tick, camera and resident tile IDs. Use a deliberately displaced edge to check that the test finds the right seam. Compare median and 95th-percentile frame times and peak memory on the same device at the same resolution. Report WebGL draw calls and software mesh submissions separately.
+
+Physical device coverage and human playtesting remain open. The [verification backlog](#remaining-work-and-verification) describes each platform and the measurements still needed.
 
 ### Animated asset verification · [Lift evidence](docs/ANIMATION.md)
 
@@ -100,7 +102,7 @@ Inspection covers saved project data. Rendered scene inspection, binary batches 
 - [x] Compare browser, [API and SDK](docs/AGENT-API.md) and [Rust CLI](cli/README.md) on their shared fields. Add a sampled-pose fixture before claiming playback parity. In the Godot viewer, record embedded playback and baked-pose support separately.
 - [x] Rerun [Signal Rush](docs/GAME-KIT.md) after changes to shared transforms or collision. Keep the deliberate one-tick mismatch as a check on the comparison itself.
 
-### Release evidence
+### Evidence for future releases
 
 Keep a short reproduction with every improvement. Record source revision, build hashes, device and renderer, raw timings and any remaining visual defects. Use the [release checks](docs/RELEASE-CHECK.md) for the offline HTML, portable example, Blender source, Godot archives and CLI. Keep [physical device checks](docs/DEVICES.md) open until the hardware is recorded.
 
@@ -157,7 +159,7 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 
 ## 3DL-005 · Game kit · implemented for Signal Rush
 
-- [Export a playable level](https://qsolkcb.github.io/3DLab/#editor) or download the [default Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip). The native game builds the arena from compiled Level-Edit tiles and accepts local map drops. The existing GLB viewer stays separate.
+- [Export a playable level](https://qsolkcb.github.io/3DLab/#editor) or download the [default Godot project](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab-Game-Kit.zip). The native game builds the arena from compiled Level-Edit tiles and accepts local map drops. The existing GLB viewer stays separate.
 - Both engines run the same input sequence at 120 Hz. [Parity checks](docs/GAME-KIT.md) compare route selection, movement, blocked axes, jumps, relay activation, gate openings and crossings, flag pickup, return and capture. Automated runs leave local records unchanged.
 - The native suite exercises the extracted ZIP with 2,044 traces, 15 invalid maps and deliberate relay and checkpoint mismatches. Chromium exported matching custom ZIPs online and offline. A windowed Godot 4.8 session completed both the automatic replay and a separate keyboard-controlled capture.
 
@@ -171,14 +173,15 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - [Native portable validation](docs/AGENT-API.md#portable-zip-and-glb-validation) verifies stored ZIPs, embedded GLBs, standalone GLBs and poses without extracting files. Rust, the API, SDK and offline Chromium agreed on 28 accepted and 105 rejected fixtures. All rejected 1,000 single-bit ZIP changes.
 - [Decoded textures, world bounds and material probes](docs/AGENT-API.md#texture-bounds-and-material-reports) cover the imported pose and fixed UV sample. Chromium independently checked decoded image channels, Three.js material settings and precise scene bounds.
 
-### Release preparation
+### Release regression checks
 
 The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scene exports, interruption during a multi-file import and a Blender rebuild outside the checkout. The core checks run in CI. The browser, modelling and device checks have separate reproduction steps.
 
-### Remaining work and verification
+## Remaining work and verification
 
 | Area | Current boundary | Next check |
 | --- | --- | --- |
+| Human playtesting | [33 scripted profiles](docs/QUALIFICATION.md#balance-and-replay) cover the four games at four display rates. | Play all four games with real controls. Record missed inputs, objective clarity and difficulty alongside the scripted results. |
 | Blender reproducibility | The rebuilt Kite has the same oriented triangles and materials. Triangle order varied in four index views. | Check deterministic ordering across Blender runs before claiming byte-identical regeneration. |
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Investigate tangent morphs, eight-weight skinning and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | [Desktop software transfers](docs/QUALIFICATION.md) passed across Chromium, Firefox and Playwright WebKit. Repeat on Safari. Measure peak memory when replacing a full library on mobile. |

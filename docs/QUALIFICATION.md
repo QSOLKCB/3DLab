@@ -1,6 +1,6 @@
 # 3DL-R012 · The Final Qualification
 
-**29 December 2026 · v1.1.0 candidate.** The four stock games, offline build and tested exchange paths passed the automated checks below. Human balance, physical devices and post-merge delivery remain open. This report does not certify a published release.
+**29 December 2026 · Pre-release tests.** These results cover the four games, offline build and exchange paths tested before [v2.0.0 — THE REFINERY](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0). For the files published from `b4d3610`, use the [release downloads and checksums](../README.md#release-downloads). The Linux archive in the local results below was built on a different host.
 
 Base after PR #15 was `3e183bb82b6f41aa110562dc246e6794f81f0428`. Qualification implementation through `a60cdd1dccb7666f292274e9a3bba73d06befe0f`. Linux x86-64, Ryzen 9 5950X, Bun 1.4.5, Rust 1.88.0, Blender 4.3.2 and Godot 4.8. No game, physics, renderer, asset, project format or SDK changes. The standalone HTML remained byte-identical to the base.
 
@@ -72,7 +72,7 @@ The first CI comparison exposed two extra licence files in the local kit. The pa
 
 ## Reproduce
 
-Start in the checkout with the pinned Rust toolchain including wasm32-unknown-unknown, GNU tar, Bun and uv. Run the [original release matrix](RELEASE-CHECK.md#repeat-the-checks) plus the [workbench](AGENT-API.md#workbench-verification), [accelerator](ACCELERATOR.md#reproduction) and the individual [Refinery missions](../ROADMAP.md#proposed-v110--the-refinery) for the detailed subsystem checks.
+Start in the checkout with the pinned Rust toolchain including wasm32-unknown-unknown, GNU tar, Bun and uv. Run the [original release matrix](RELEASE-CHECK.md#repeat-the-checks) plus the [workbench](AGENT-API.md#workbench-verification), [accelerator](ACCELERATOR.md#reproduction) and the individual [Refinery missions](../ROADMAP.md#v200--the-refinery) for the detailed subsystem checks.
 
 ```sh
 set -e
@@ -105,7 +105,7 @@ check_engine --engine webkit --software --out build/q-webkit --archive build/q-f
 check_frames --out build/q-swift --archive build/q-webkit/offline/export.zip
 ```
 
-## Before release
+## Release checklist
 
 1. Check the merged revision's workflow and download its manifest, Linux kit and standalone file. Compare the published Pages HTML and portable ZIP with those digests and rerun the extracted kit examples. Local staging only verifies the project-relative layout.
 2. Repeat on integrated graphics, low-power CPUs and physical Android and iOS devices. Check browser-native desktop drops, speakers and headphones. No physical touch, audio listening or native desktop drag claims are made here.
