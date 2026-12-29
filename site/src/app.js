@@ -4,7 +4,7 @@ import {renderer,createView} from './view.js';
 import {icon,button} from './icons.js';
 import {source} from './art.js';
 import {inspector} from './inspector.js';
-import {current,valid,resetMap,draw,minimap,replace} from './editor.js';
+import {current,cancelEdit,placements,valid,resetMap,draw,minimap,replace} from './editor.js';
 import {Clock} from '../vendor/clock.js';
 import {runTime} from '../vendor/flag-run.js';
 import {clamp} from '../vendor/modules/math/index.js';
@@ -269,6 +269,7 @@ async function load(newScene=true){
   if($('trackPanel').open)$('trackPanel').close();
   if($('devicePanel').open)$('devicePanel').close();
   const token=++epoch;
+  cancelEdit();
   importId++;
   delete screen.dataset.scene;
   if(id)pause();
@@ -303,7 +304,7 @@ async function load(newScene=true){
       textures.checked=gl.textures=softwareTextures;
       textures.onchange=()=>{softwareTextures=gl.textures=textures.checked;dirty=true;};
     }
-    const next=await createView(gl,id,state,o);
+    const next=await createView(gl,id,state,o,placements());
     if(token!==epoch){next.dispose();view?.effects();return;}
     view=next;dirty=true;
     if(view.materials)bindFoundry(view.materials,gl.software,!!view.motion,()=>{dirty=true;});
@@ -382,7 +383,7 @@ async function openProject(file){
       data=readProject(JSON.parse(await file.text()));
     }
     if(request!==importId||!await openModels(assets,selected,false,()=>request===importId))return;
-    replace(data.map);
+    replace(data.map,data.world);
     Object.assign(config,data.config);
     for(const [key,value] of Object.entries(data.sounds))replaceSound(key,value);
     const target=data.scene==='sky'&&data.config.sky.terrain?'terrain':data.scene;
@@ -430,14 +431,14 @@ $('export').onclick=()=>{
     menu(false);
     try{
       view?.motion?.remember();
-      portablePanel(project(id,current(),config),models(),selectedModel(),
+      portablePanel(project(id,current(),config,placements()),models(),selectedModel(),
         config.studio?.asset==='Imported GLB',download);
     }catch(e){notify('Project needs a playable map · '+e.message);}
   };
   $('projectJSON').onclick=()=>{
     menu(false);
     try{
-      download('3DLab-project.json',JSON.stringify(project(id,current(),config),null,2),'application/json');
+      download('3DLab-project.json',JSON.stringify(project(id,current(),config,placements()),null,2),'application/json');
       if(models().length)notify('JSON excludes GLBs. Choose Portable project to include them.');
     }catch(e){notify('Project needs a playable map · '+e.message);}
   };

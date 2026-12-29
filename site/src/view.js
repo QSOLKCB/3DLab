@@ -21,7 +21,7 @@ export function renderer(canvas,software=false){
   gl.shadowMap.type=T.PCFSoftShadowMap;
   gl.setPixelRatio(Math.min(devicePixelRatio,1.6));return gl;
 }
-export async function createView(gl,id,a,o){
+export async function createView(gl,id,a,o,world){
   const scene=new T.Scene(),root=group(scene,'3DLab'),cam=new T.PerspectiveCamera(54,1,.025,1800);
   scene.add(cam);
   const studio=id==='studio',fp=id==='range'||id==='flag';
@@ -61,7 +61,7 @@ export async function createView(gl,id,a,o){
     if(o.terrain){terrain=terrainView(root,o,scene);cam.near=.4;}
     else markers=landscape(root,true);
     model=await asset('kite.glb');root.add(model);
-  }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o);
+  }else update=id==='range'?await range(root,cam,o):flagArena(root,a.world,o,world);
   function effects(){
     const shadowChanged=gl.shadowMap.enabled!==o.shadow;
     gl.shadowMap.enabled=o.shadow;light.apply();

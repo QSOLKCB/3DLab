@@ -122,6 +122,8 @@ The browser SDK reads two same-origin inputs on demand. The [single-file edition
 
 Pass a [project JSON](../site/agents/Project.json) to `validate`. The independent [Rust validator](../cli/src/project.rs) and browser loader check all six scene configurations, optional sky settings, all six sound recipes and the map. The validator compiles `plan/1` or reads `le/1`, checks rooms and marks, then searches over position and collected relays. It verifies minimum path length, mandatory checkpoints and reachable optional rooms by repeating the search with each region excluded. Isolated floor cells alone are warnings in Level-Edit and do not fail validation.
 
+An optional top-level `world` array in `3dlab.project/1` holds up to 256 unique interior cells as `[x,y,kind]` in placement order. Integers count from zero east and south, with a four-metre grid. The compiled tile must be `.` for `moss` or `slate`, and `#` for `crate`, `pine`, `amber` or `cyan`. Repeated coordinates, mismatches, unknown kinds and border placements are invalid. The same validation applies inside a portable ZIP. The [sample project](world/Signal-Grove.json) has ten placements.
+
 Success returns the format and scene. Malformed projects return `PROJECT`. Invalid survey and light controls return `TERRAIN` and `LIGHTING`.
 
 ### Portable ZIP and GLB validation

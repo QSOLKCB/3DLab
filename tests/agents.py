@@ -240,6 +240,10 @@ else:
         project_check(dict(project, scene=name), True)
     plan = dict(format='plan/1', name='Relay', size=[9, 7], rooms=[[1, 1, 3, 5, 'West'], [5, 1, 3, 5, 'East']],
                 links=[[3, 3, 5, 3]], marks=[[1, 3, 'S'], [3, 1, 'a'], [4, 3, 'A'], [7, 3, 'E']])
+    project_check(dict(project, map=plan, world=[[1,1,'moss'],[4,1,'pine']]), True)
+    for world in [None, [[1,1,'pine']], [[4,1,'slate']], [[1,1,'moss'],[1,1,'slate']],
+                  [[0,1,'pine']], [[1.5,1,'moss']], [[1,1,'unknown']], [[1,1,'moss',1]]]:
+        project_check(dict(project, map=plan, world=world), False)
     rules = dict(minSteps=10, checkpoints=[[4, 3]], optionalRooms=[[5, 1, 2, 1]])
     project_check(dict(project, map=dict(plan, survey=rules)), True)
     # The gate mark itself opens a cell in the wall even without a carved link.

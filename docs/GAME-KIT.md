@@ -4,6 +4,8 @@
 
 ## Play and compare
 
+The [World Editor](WORLD-EDITOR.md) exports its collision grid to the kit. Pine, Cargo, Amber and Cyan become walls. Moss and Slate become floor. Save a browser project to retain the visual layer.
+
 In the level editor, open a Level-Edit map or plan. Choose **Godot game kit…** and inspect the white route, flag split and return time. Expand **Browser replay** to see event ticks and zero-based tile coordinates. Download the ZIP, extract it, open `Signal-Rush/project.godot` and press **F5**. Use Godot 4.5 or later. Tests here used 4.8.
 
 **Enter** starts play. Collect the coloured relays to open their matching gates. The flag tile stays locked until every placed relay is active. Touch the flag and return to the green spawn. The return leg can use any unlocked route. Use WASD to move, Shift to sprint, Space to jump and the mouse or IJKL to look. Esc or P pauses. R starts a new run.

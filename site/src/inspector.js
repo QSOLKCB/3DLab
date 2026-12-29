@@ -1,3 +1,4 @@
+import {brushes} from './world.js';
 import {materialControls} from './foundry-panel.js';
 import {icon} from './icons.js';
 import {tiles,bindEditor} from './editor.js';
@@ -82,9 +83,17 @@ export function inspector(id,o,change){
         '<button class="wide" id="saveSample">Pose JSON</button>')
         .replace('<details open>','<details open id="motion" hidden>');
   }else if(id==='editor'){
-    el.innerHTML=section('grid','Tile palette','<div class="brushes">'+Object.entries(tiles).map(([t,[name,col]])=>
-      '<button data-tile="'+t+'"><span style="--sw:'+col+'">'+t+'</span>'+name+'</button>').join('')+'</div>')+
-      section('flag','Level-Edit','<button class="wide" id="open">Open map…</button><button class="wide" id="undo">Undo edit</button><button class="wide primary" id="try">Play in Signal Rush</button>'+kit+'<p>Collect each relay to open its matching gates. Touch the flag after all relays are active, then return to spawn. Export JSON to keep your edits.</p>');
+    const tools=items=>'<div class="brushes">'+Object.entries(items).map(([t,[name,col]])=>
+      '<button data-tile="'+t+'"><span style="--sw:'+col+'">'+(t.length===1?t:'')+'</span>'+name+'</button>').join('')+'</div>';
+    el.innerHTML=section('grid','World editor',
+      '<div class="modelActions"><button class="wide" id="undo">Undo</button><button class="wide" id="redo">Redo</button></div>'+
+      '<div class="worldViews"><label><input type="checkbox" id="showRoute"> Route</label><label><input type="checkbox" id="collisionOnly"> Collision</label></div>'+
+      tools(brushes)+'<p>Moss and slate are walkable. Other props occupy one solid cell.</p><button class="wide" id="fillCell" title="Fill matching floor at the cursor">Fill connected floor</button>'+
+      '<select class="wide" aria-label="Scene hierarchy" id="hierarchy"></select>'+
+      '<div class="modelActions"><button class="wide" id="moveCell">Move</button><button class="wide" id="removeCell">Remove</button></div>'+
+      '<p id="cellInfo"></p><button class="wide primary" id="try">Play in Signal Rush</button>')+
+      section('flag','Tile palette',tools(tiles)+'<button class="wide" id="open">Open map…</button>'+kit+
+      '<p>Save a project to keep scenery. Level-Edit and Godot keep only the playable layout.</p>');
     bindEditor();return;
   }
   el.innerHTML=first+lighting+view+section('gauge','Live measurements','<div id="metrics"></div>').replace('<details open>','<details>');
