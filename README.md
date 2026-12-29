@@ -77,6 +77,10 @@ Open **Cloudbreak → Terrain → Height grid** and switch from JavaScript to **
 
 The [parity report and reproduction steps](docs/GAME-KIT.md) cover the 34-step default route, a custom map exported in Chromium, blocked gates, lava, jumping, wall sliding and capture timing. The separate [GLB viewer](#blender-and-godot) remains available for inspecting models.
 
+## 3DL-R011 · The Agent Workbench
+
+Run `bun examples/workbench.js` for a grip sweep, flight survey and lighting comparison in one report. Add your own saved projects to inspect scene settings, map reachability and placements. The [workbench guide](docs/AGENT-API.md#agent-workbench) covers the offline SDK, JSON API and Rust CLI. [Example plan](site/agents/Workbench.json) · [Expected report](docs/workbench-report.json)
+
 ## 3DL-006 · API, SDK and Rust CLI for AI agents
 
 **[Run three experiments offline](docs/AGENT-API.md)** from a browser export or a small JSON input. The local API accepts JSON, portable ZIP bytes and binary GLBs over stdin or optional loopback HTTP. The JavaScript SDK includes TypeScript declarations. The native Rust CLI reads files or stdin and can export a new CSV.
