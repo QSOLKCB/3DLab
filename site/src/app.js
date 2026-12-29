@@ -1,3 +1,4 @@
+import {bindFoundry} from './foundry-panel.js';
 import {scenes,defaults,fresh,advance,dt} from './sim.js';
 import {renderer,createView} from './view.js';
 import {icon,button} from './icons.js';
@@ -305,6 +306,7 @@ async function load(newScene=true){
     const next=await createView(gl,id,state,o);
     if(token!==epoch){next.dispose();view?.effects();return;}
     view=next;dirty=true;
+    if(view.materials)bindFoundry(view.materials,gl.software,!!view.motion,()=>{dirty=true;});
     if(view.motion){
       view.sync=bindMotion(view.motion,pause,()=>{dirty=true;});
       sceneUI();

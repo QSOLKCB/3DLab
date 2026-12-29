@@ -1,3 +1,4 @@
+import {previewMaterial} from './foundry.js';
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/three/loaders/GLTFLoader.js';
 import {body,wheel} from '../vendor/car.js';
@@ -13,7 +14,7 @@ export async function asset(file){
   if(!assets.has(file))assets.set(file,loader.loadAsync(source(file)));
   const g=(await assets.get(file)).scene.clone();
   g.traverse(n=>{
-    if(n.isMesh){n.material=n.material.clone();n.geometry=n.geometry.clone();n.castShadow=n.receiveShadow=true;}
+    if(n.isMesh){n.material=previewMaterial(n.material);n.geometry=n.geometry.clone();n.castShadow=n.receiveShadow=true;}
   });
   return g;
 }

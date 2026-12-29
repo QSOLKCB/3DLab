@@ -10,6 +10,7 @@
 | Look for seams across a seeded valley | [Terrain](https://qsolkcb.github.io/3DLab/#terrain) | Flight reports and per-station CSV |
 | See what a smaller shadow budget costs | [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) | Reference frames, masks and scores |
 | Make a playable map | [Level editor](https://qsolkcb.github.io/3DLab/#editor) | Level-Edit JSON or a [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) |
+| Author a surface finish | [Material Foundry](docs/MATERIALS.md) in Model studio | GLB with embedded procedural maps |
 | Inspect an animated model | [Model studio](https://qsolkcb.github.io/3DLab/#studio) | Original GLB, a baked pose or a [portable ZIP](#3dl-001c--portable-projects) |
 | Automate checks on a workstation | [Local API, SDK and Rust CLI](docs/AGENT-API.md) | Structured reports, texture hashes and world bounds |
 
@@ -112,6 +113,12 @@ In [Copper Run](https://qsolkcb.github.io/3DLab/#road), select **Inspector → R
 ![Copper Run drawn by the CPU renderer with asphalt grain, a soft contact patch and directional shadows](site/references/road-cpu.png)
 
 The same renderer handles embedded base-colour textures and moving meshes in Model studio. Maps use perspective-correct coordinates, including triangles that cross the near plane. The software texture switch applies to the current session. Each workspace saves its shadow switch and render scale with the project. The software path keeps flat face lighting and a single directional shadow map.
+
+## 3DL-R004 · The Material Foundry
+
+In **Model studio**, choose **Kite → Material Foundry → Pearl**. Try the Hammered finish, change roughness and metallic, then enable studio reflections. **Show original** compares the same pose with the original materials. The software preview shows base colour and filtering. WebGL adds normal mapping and reflections.
+
+Save edits before reloading the view. Use **Model GLB** for a built-in model or **Current pose GLB** for an imported one. The original file and saved project keep their source materials. [Authoring guide, matched captures and measurements](docs/MATERIALS.md)
 
 ## 3DL-001C · Portable projects
 

@@ -8,6 +8,10 @@ All QSOLKCB code and artwork used here is distributed under Apache 2.0. See [NOT
 
 The tyreGrip kernel allocates one force budget to braking, steering and acceleration. The ES module uses VANILLAJS clamp. [Test track](TEST-TRACK.md) varies the lateral force limit in the Copper Run adapter and keeps the vendored kernel unchanged. The [native Copper Run CLI](../cli/src/track.rs) ports these equations and the 3DL-002 lap rules to Rust. The [lockfile](../cli/Cargo.lock) pins the JSON parser and the miniz_oxide decoder for embedded lighting data. The CLI kit includes the decoder and adler2 licence files.
 
+## Material Foundry
+
+The [GameTricks panel study](https://github.com/QSOLKCB/GameTricks/blob/3d186d0dcf8ebae9c889c3f89c83e8c8125fcb9d/src/materials.js) by Trent Slade, QSOL-IMC, Apache-2.0, revision `3d186d0dcf8ebae9c889c3f89c83e8c8125fcb9d`, file `src/materials.js`, informed the wrapping height grid and centred differences. [R004](../site/src/finish.js) generates three new patterns and separates sRGB colour, tangent normals and linear material factors. No source files or assets were copied from that repository.
+
 ## 3DL-006 · Local replay data
 
 [Terrain](../cli/src/terrain.rs) implements the Cloudbreak height field, assisted flight and fixed camera cost model in Rust. [Project validation](../cli/src/project.rs) ports the Level-Edit compilation, relay search and survey checks together with 3D Lab’s setting and sound limits.
