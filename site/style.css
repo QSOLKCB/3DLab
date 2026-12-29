@@ -475,3 +475,9 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 .sweepTable .clean{color:#88e8d1}
 .sweepTable .misses{color:#ffac9c}
 .sweepTable tr.current{background:#213239}
+
+#foundry select{max-width:62%}
+#finishTint{width:50%;height:31px;padding:2px;border-radius:6px;border:1px solid var(--line);background:var(--low);cursor:pointer}
+.mapStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.mapStrip canvas{width:100%;border-radius:6px;border:1px solid var(--line)}
+#finishSeed{width:50%;background:var(--low);color:inherit;padding:7px;border:1px solid var(--line);border-radius:6px}

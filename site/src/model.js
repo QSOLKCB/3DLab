@@ -1,3 +1,4 @@
+import {previewMaterial} from './foundry.js';
 import * as T from 'three';
 import {clone} from '../vendor/three/utils/SkeletonUtils.js';
 import {boundsReport,surfaces} from './surface.js';
@@ -132,7 +133,7 @@ export async function studioModel(o){
     if(!n.isMesh)return;
     if(!geometries.has(n.geometry))geometries.set(n.geometry,n.geometry.clone());
     n.geometry=geometries.get(n.geometry);
-    n.material=n.material.clone();
+    n.material=previewMaterial(n.material);
     for(const [key,value] of Object.entries(n.material))if(value?.isTexture)n.material[key]=value.clone();
   });
   model.updateMatrixWorld(true);

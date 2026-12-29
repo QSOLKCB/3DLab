@@ -1,3 +1,4 @@
+import {materialControls} from './foundry-panel.js';
 import {icon} from './icons.js';
 import {tiles,bindEditor} from './editor.js';
 import {paints,coats} from './art.js';
@@ -55,7 +56,7 @@ export function inspector(id,o,change){
       row('Example','<select id="example"><option value="">Try a model…</option>'+
         Object.entries(examples).map(([key,text])=>'<option value="'+key+'">'+text+'</option>').join('')+'</select>')+
       '<p id="dimensions" aria-live="polite"></p><p id="modelInfo"></p>')+
-      section('play','Motion',
+      materialControls()+section('play','Motion',
         '<div id="clipRow">'+row('Clip','<select id="clip"></select>')+
         '<div id="timelineRow"><label class="slider"><span class="field">Time<output id="clipTime"></output></span>'+
         '<input id="timeline" aria-label="Clip time" type="range" min="0" max="1000"></label>'+

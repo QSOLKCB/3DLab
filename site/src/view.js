@@ -1,3 +1,4 @@
+import {foundry} from './foundry.js';
 import * as T from 'three';
 import {studioModel} from './model.js';
 import {motionFor,freezePose} from './motion.js';
@@ -124,9 +125,10 @@ export async function createView(gl,id,a,o){
     terrain?.prepare(cam);
     gl.render(scene,cam);
   }
-  return {render,effects,dimensions,motion,terrain,
+  const materials=studio?foundry(model,scene):null;
+  return {render,effects,dimensions,motion,terrain,materials,
     resetCamera(){mode=0;angle=0;elevation=0;zoom=1;},
-    dispose(){motion?.dispose();terrain?.dispose();dispose(scene);},
+    dispose(){materials?.dispose();motion?.dispose();terrain?.dispose();dispose(scene);},
     cycle(){mode=(mode+1)%(id==='sky'?2:3);angle=0;elevation=0;zoom=1;},
     drag(x,y){angle-=x*.006;elevation=T.MathUtils.clamp(elevation+y*.006,-.16,1.14);},
     zoom(delta){zoom=T.MathUtils.clamp(zoom+delta*.001,.65,1.65);},
