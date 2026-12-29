@@ -262,5 +262,6 @@ def run(p, clean):
     print('Clean offline round trip passed, no external requests. Renderer', 'software' if SOFTWARE else 'WebGL 2')
 
 
-with TemporaryDirectory() as temp, sync_playwright() as playwright:
-    run(playwright, Path(temp))
+if __name__=="__main__":
+    with TemporaryDirectory() as temp, sync_playwright() as playwright:
+        run(playwright, Path(temp))
