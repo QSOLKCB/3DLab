@@ -25,3 +25,13 @@ function step(tick, cell, bits, flag, done, columns)
     if done == 1 then emit(tick, "capture", 0, cell) end
     mask, taken = bits, flag
 end
+
+-- One host call carries up to twelve consecutive samples. Still evaluate
+-- every tick in order, even when the runner stays in the same cell.
+function batch(first, columns, ...)
+    local rows = {...}
+    for i = 1, #rows do
+        local n = rows[i]
+        step(first + i - 1, n // 16, (n // 4) % 4, (n // 2) % 2, n % 2, columns)
+    end
+end

@@ -65,7 +65,7 @@ First-frame pixel variation on this adapter remains under investigation. Direct 
 
 [Trigger editor, comparison captures and verification](docs/SCRIPTING.md) cover zones, once-only checkpoints, objective events, fixed order, cancellation and replay limits. The browser records Signal Rush at 120 Hz. Native Lua, Wasmoon under Bun and an offline worker matched the edited log. Godot independently reproduced movement and triggers across 1,022 scripted traces alongside 1,022 original runs.
 
-Rules observe generated routes. Live gameplay actions, editable Lua source, full-budget worker timing, per-tick Cloudbreak triggers and physical mobile checks remain open. The next proposed mission is **3DL-R010 · The Native Accelerator**.
+Rules observe generated routes. Live gameplay actions, editable Lua source, sustained low-power worker timing, per-tick Cloudbreak triggers and physical mobile checks remain open. The next proposed mission is **3DL-R010 · The Native Accelerator**.
 
 ### Proposed mission sequence
 

@@ -29,9 +29,12 @@ const script=await Bun.file(join(here,'route.lua')).text();
 const width=run.level.rows[0].length;
 const rules=run.script.rules.map(([kind,...area])=>[Number(kind==='zone'),...area]);
 const ticks=Array.from(samples(run),([t,c,m,f,d])=>[t,c,m,+f,+d,width]);
+// Cell in the high bits, then relay mask (2 bits), flag and capture.
+const rows=args.includes('--scalar')?{rules,ticks}:{rules,width,
+  packed:ticks.map(([,cell,mask,flag,done])=>cell*16+mask*4+flag*2+done)};
 
 // This function is also serialized into the existing offline browser worker.
-async function replay(factory,script,{rules,ticks}){
+async function replay(factory,script,{rules,ticks,width,packed}){
   const events=[],lua=await factory.createEngine({openStandardLibs:false,enableProxy:false,
     traceAllocations:true,functionTimeout:100});
   try{
@@ -41,9 +44,15 @@ async function replay(factory,script,{rules,ticks}){
       events.push(event);
     });
     lua.doStringSync(script);
-    const add=lua.global.get('rule'),step=lua.global.get('step');
+    const add=lua.global.get('rule');
     for(const r of rules)add(...r);
-    for(const row of ticks)step(...row);
+    if(packed){
+      const batch=lua.global.get('batch');
+      for(let i=0;i<packed.length;i+=12)batch(i,width,...packed.slice(i,i+12));
+    }else{
+      const step=lua.global.get('step');
+      for(const row of ticks)step(...row);
+    }
     return events;
   }finally{lua.global.close();}
 }
@@ -55,17 +64,17 @@ function compare(cmd,input){
 }
 const timings={};
 let start=performance.now();
-const log=await replay(new LuaFactory(),script,{rules,ticks});
+const log=await replay(new LuaFactory(),script,rows);
 timings.wasmoon=performance.now()-start;
 assert.deepEqual(log,run.expected.triggers);
 if(args.includes('--native')){
-  const rows=[[rules.length,ticks.length],...rules,...ticks].map(r=>r.join(' ')).join('\n')+'\n';
+  const input=[[rules.length,ticks.length],...rules,...ticks].map(r=>r.join(' ')).join('\n')+'\n';
   start=performance.now();
-  compare([process.env.LUA||'lua',join(here,'native.lua'),join(here,'route.lua')],rows);
+  compare([process.env.LUA||'lua',join(here,'native.lua'),join(here,'route.lua')],input);
   timings.native=performance.now()-start;
 }
 if(args.includes('--browser')){
-  const job=JSON.stringify({source:replay.toString(),script,rows:{rules,ticks}});
+  const job=JSON.stringify({source:replay.toString(),script,rows});
   start=performance.now();
   compare([process.env.PYTHON||'python3',join(here,'browser.py')],job);
   timings.browser=performance.now()-start;

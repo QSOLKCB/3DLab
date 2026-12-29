@@ -43,11 +43,25 @@ Baseline `72e0cbed671845a27d09969a83d7a9de0517cc3e` after PR #12 passed 91 Bun t
 
 - **Independent movement.** Godot 4.8 simulated 1,022 original runs and the same 1,022 with triggers, totalling 732,296 ticks. The corpus includes 1,000 seeded input traces. The extracted kit rejected 15 invalid maps and deliberate one-tick changes to both a relay and a checkpoint.
 - **Shared movement.** [Lua](../tools/events/route.lua) received 5,791 integer observations from the browser simulation, including spawn. Native Lua 5.3 via texlua, Bun 1.4.5 with Wasmoon 1.16.0 and offline Chromium with Wasmoon matched the nine-event preset and the edited thirteen-event log. Lua independently evaluates the rules. Only Godot independently advances movement.
-- **Measured cost.** One edited-run observation on Linux x86-64, Ryzen 9 5950X, took 580.4 ms with Bun and Wasmoon, 10.6 ms with the native Lua subprocess and 932.7 ms with the Python and Chromium worker path. Timers exclude initial JS route generation. These paths include different startup, serialization and comparison work. Concurrent tests ran. This is an end-to-end observation with no claim of runtime ranking or gameplay frame rate.
+- **Measured cost.** Before batching, one edited-run observation on Linux x86-64, Ryzen 9 5950X, took 580.4 ms with Bun and Wasmoon, 10.6 ms with the native Lua subprocess and 932.7 ms with the Python and Chromium worker path. Timers exclude initial JS route generation. These paths include different startup, serialization and comparison work. Concurrent tests ran. This is an end-to-end observation with no claim of runtime ranking or gameplay frame rate.
 - **GPU and offline.** Chromium 161.0.8219.4 WebGL 2 on a [verified RTX 5060 Ti](DEVICES.md) and forced software exported byte-identical edited JSON offline. The same run matched under a local /3DLab/ prefix. Browser tests used 1280 × 840 and a 360 × 740 layout check. Godot OpenGL Compatibility on NVIDIA 595.112.07 rendered at 1280 × 720 and matched two T replays. The capture harness stepped physics directly between selected draws.
 - **Faults.** Comparing unencoded commands initially rejected a valid JSON round trip because negative zero serializes as zero. The tool compares serialized command values. Changing the fourth event tick produced browser event 4 and Godot `run.triggers[3][0]`. Tests also reject unknown kinds, bad bounds, oversized logs and tick counts, and a repeated zone crossing that exhausts the event budget.
 
-Integrated graphics, physical mobile devices, sustained maximum-size Wasmoon runs, freely authored Lua, gameplay actions and general-purpose scripting remain open. The delivered UI observes the generated Signal Rush replay. Cloudbreak's optional Lua experiment still samples survey stations.
+Integrated graphics, physical mobile devices, sustained low-power Wasmoon runs, freely authored Lua, gameplay actions and general-purpose scripting remain open. The delivered UI observes the generated Signal Rush replay. Cloudbreak's optional Lua experiment still samples survey stations.
+
+## Cost of calling Lua every tick
+
+The [stress fixture](../tools/events/stress.js) uses a 478-step serpentine route, 69% movement speed and 16 zones. The 118,705 samples include tick zero. JavaScript, native Lua and both Wasmoon paths matched all 50 events. Godot verified capture at tick 118,704.
+
+The default Wasmoon bridge sends up to twelve consecutive observations per call. It packs each as `cell × 16 + mask × 4 + flag × 2 + capture`. The last two fields are zero or one. Lua recovers ticks from the first tick and list position, running the unchanged observer for every sample. The native Lua path still consumes individual rows. Use `--scalar` for the original Wasmoon bridge.
+
+| Sequential observation, ms | [Scalar](scripting/stress-scalar.json) | [Batched](scripting/stress-batch.json) |
+| --- | ---: | ---: |
+| Bun with Wasmoon | 10,634.2 | 1,231.1 |
+| Python and offline Chromium worker | 7,868.8 | 1,586.1 |
+| Native subprocess control | 165.5 | 155.7 |
+
+One pair after the main suites completed. Timing excludes JS preparation of the input rows and packing. Browser timing includes process startup and transfer, while the watchdog covers only worker operation. The [edited example after batching](scripting/batched.json) still emitted 13 events. These results support batching for this tool. They cannot establish a speedup on other devices.
 
 ## Reproduce
 
@@ -69,5 +83,8 @@ Optional local [comparison tool](../tools/events/route.js). Use the existing [is
 ```sh
 (cd tools/events && bun install --frozen-lockfile --ignore-scripts)
 bun tools/events/route.js --json
+bun tools/events/stress.js
+bun tools/events/route.js --scalar build/trigger-stress.json
+bun tools/events/route.js build/trigger-stress.json
 LUA=texlua uv run --no-project --with playwright python -c 'import os,sys; os.environ["PYTHON"]=sys.executable; os.execvp("bun",["bun",*sys.argv[1:]])' tools/events/route.js --native --browser --json docs/scripting/edited.json
 ```
