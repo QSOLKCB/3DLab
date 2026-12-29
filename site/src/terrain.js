@@ -89,12 +89,17 @@ for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
   indices.set([n,n+1,n+cells+2,n,n+cells+2,n+cells+1],6*(j*cells+i));
 }
 
-export function tile(seed,x,s,living=false){
+export function heightGrid(seed,x,s){
   const stride=cells+1,halo=stride+2,heights=new Float64Array(halo*halo);
   for(let j=-1;j<=stride;j++){
     const forward=(s*cells+j)*spacing,bend=channel(seed,forward);
     for(let i=-1;i<=stride;i++)heights[(j+1)*halo+i+1]=relief(seed,(x*cells+i)*spacing,forward,bend);
   }
+  return heights;
+}
+
+export function tile(seed,x,s,living=false,generate=heightGrid){
+  const stride=cells+1,halo=stride+2,heights=generate(seed,x,s);
   const position=new Float32Array(stride*stride*3);
   const normal=new Float32Array(position.length),color=new Float32Array(position.length);
   const index=indices.slice();
@@ -138,7 +143,7 @@ export function border(a,b){
   return {gap,normal,color,first};
 }
 
-export function stream(seed,add=()=>{},remove=()=>{},living=false){
+export function stream(seed,add=()=>{},remove=()=>{},living=false,generate=heightGrid){
   if(!validSeed(seed))throw Error('Choose an unsigned 32-bit seed.');
   const tiles=new Map();
   const stats={generated:0,retired:0,edges:0,pairs:0,maxGap:0,maxNormal:0,maxColor:0,
@@ -161,7 +166,7 @@ export function stream(seed,add=()=>{},remove=()=>{},living=false){
     }
     for(let j=cs-radius;j<=cs+radius;j++)for(let i=cx-radius;i<=cx+radius;i++){
       if(tiles.has(key(i,j)))continue;
-      const t=tile(seed,i,j,living);
+      const t=tile(seed,i,j,living,generate);
       tiles.set(key(i,j),t);add(t);stats.generated++;
       for(const [di,dj] of [[0,-1],[-1,0],[0,1],[1,0]]){
         const other=tiles.get(key(i+di,j+dj));
