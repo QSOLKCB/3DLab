@@ -1,3 +1,5 @@
+import {pan} from './lighting-pan.js';
+import {applySlice,bands,correction} from './stability.js';
 import * as T from 'three';
 import {Batch,car,dispose,group,vec} from './art.js';
 import {illuminate,landscape,poseRoad} from './landscape.js';
@@ -53,7 +55,7 @@ function project(root,camera,centre,direction,radius,size){
   return map;
 }
 
-function cascades(root,camera,sun,cpu,size){
+function cascades(root,camera,sun,cpu,size,study){
   const mask=new Uint8Array(width*height);
   // A sphere around each view slice covers all eight corners. Extend the
   // light frustum towards the sun to include off-camera casters.
@@ -62,7 +64,28 @@ function cascades(root,camera,sun,cpu,size){
     const near=splits[i-1],far=splits[i];
     const centre=vec(0,0,-(near+far)/2).applyMatrix4(camera.matrixWorld);
     const radius=1.02*Math.hypot(diagonal*far,(far-near)/2);
-    project(root,camera,centre,sun,radius,size).apply(cpu,mask,near,far);
+    if(!study){
+      project(root,camera,centre,sun,radius,size).apply(cpu,mask,near,far);
+      continue;
+    }
+    const {snap,blend,fixed,shift,probes,scratch,timing}=study;
+    const start=performance.now();
+    if(snap){
+      // Match the directional camera's right/up basis. Leave depth alone.
+      const right=vec(0,1,0).cross(sun).normalize(),up=sun.clone().cross(right);
+      const step=2*radius/size;
+      centre.addScaledVector(right,correction(centre.dot(right),step));
+      centre.addScaledVector(up,correction(centre.dot(up),step));
+    }
+    const map=project(root,camera,centre,sun,radius,size);
+    const built=performance.now(),band=blend?bands[i-1]:0;
+    applySlice(map,cpu,mask,near,far,band,scratch);
+    timing.mapMs+=built-start;
+    timing.resolveMs+=performance.now()-built;
+    // Resolve the same shadow map at fixed world positions for the temporal
+    // score. Transform the split planes too, so crossing a split still counts.
+    map.fromCamera.multiplyMatrices(map.transform,fixed.world);
+    applySlice(map,fixed,probes,near+shift,far+shift,band,scratch);
   }
   return mask;
 }
@@ -87,7 +110,8 @@ export async function capture(view,progress){
     gantry(statics);
     vehicle.rig.traverse(n=>{if(n.contactShade)n.visible=false;});
     const {x,s}=poseRoad(markers,vehicle,state);
-    const centre=vec(x,0,-s),[eye,aim]=views[view];
+    const moving=view.startsWith('pan-'),preset=moving?view.slice(4):view;
+    const centre=vec(x,0,-s),[eye,aim]=views[preset];
     camera.position.copy(centre).add(vec(...eye));
     camera.lookAt(centre.clone().add(vec(...aim)));
     light.follow(camera,x,.78,-s);
@@ -95,6 +119,8 @@ export async function capture(view,progress){
     cpu.setBufferSize(width,height);
     cpu.render(scene,camera,true);
     const sun=cpu.sun.position.clone().sub(cpu.sun.target.position).normalize();
+    if(moving)return await pan(scene,camera,sun,cpu,cascades,progress,
+      {preset,tick:state.tick,hz:1/dt,metres:s});
     if(!await progress('Baking static ground occlusion…'))return;
     const baked=bake(statics,camera,centre,cpu);
     if(!await progress('Tracing screen-space contacts…'))return;

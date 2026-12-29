@@ -415,22 +415,22 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #lightHint{font-size:13px;color:#bac0cb;white-space:pre-wrap}
 .lightControls{background:#13151a;border:1px solid #363940;border-radius:11px;padding:17px 14px 12px}
 .lightControls h3{font-size:18px;font-weight:600;letter-spacing:-.4px;margin-bottom:10px}
-.lightHeading,#lightResults button{display:grid;grid-template-columns:1.3fr .75fr 1fr 1fr;gap:6px;text-align:right;width:100%;padding:0 8px;font-size:13px}
+.lightHeading,:is(#lightResults,#panResults) button{display:grid;grid-template-columns:1.3fr .75fr 1fr 1fr;gap:6px;text-align:right;width:100%;padding:0 8px;font-size:13px}
 .lightHeading{font-size:12px;color:#aab0bc;margin-bottom:4px}
-.lightHeading span:first-child,#lightResults span:first-child{text-align:left}
-#lightResults{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-#lightResults button{height:39px;margin:2px 0;color:#d4d7dd}
-#lightResults button[aria-pressed=true]{background:#3c2a24;box-shadow:inset 0 0 0 1px #b65d36;color:#ffae84}
+.lightHeading span:first-child,:is(#lightResults,#panResults) span:first-child{text-align:left}
+:is(#lightResults,#panResults){padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+:is(#lightResults,#panResults) button{height:39px;margin:2px 0;color:#d4d7dd}
+:is(#lightResults,#panResults) button[aria-pressed=true]{background:#3c2a24;box-shadow:inset 0 0 0 1px #b65d36;color:#ffae84}
 .lightControls label{height:38px;cursor:pointer}
 #lightCost{border-top:1px solid var(--line);color:#afdfd1;padding-top:11px;margin:8px 0 0;font-size:13px;line-height:1.55}
-#lightAbout{margin-top:16px;border-top:1px solid var(--line)}
-#lightAbout summary{height:44px;font-size:14px}
-#lightAbout p{font-size:13px;margin:0 0 10px}
+:is(#lightAbout,#panAbout){margin-top:16px;border-top:1px solid var(--line)}
+:is(#lightAbout,#panAbout) summary{height:44px;font-size:14px}
+:is(#lightAbout,#panAbout) p{font-size:13px;margin:0 0 10px}
 @media(max-width:1000px){
   #lightingPanel{padding:16px}
   .lightBody{grid-template-columns:minmax(0,1fr) 288px;gap:12px}
   .lightControls{padding:12px 10px}
-  #lightResults button{height:34px}
+  :is(#lightResults,#panResults) button{height:34px}
 }
 @media(max-width:800px){
   #lightingPanel{width:min(650px,97vw);padding:14px}
@@ -448,5 +448,14 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 @media(max-width:370px){
   .lightTools svg{display:none}
   #lightingPanel{padding:10px}
-  .lightHeading,#lightResults button{font-size:12px}
+  .lightHeading,:is(#lightResults,#panResults) button{font-size:12px}
 }
+
+#panIndex,#panCrop{width:100%;display:block}
+#panCrop{margin:12px 0 5px;image-rendering:pixelated}
+#panPose,#panScore{color:#afdfd1}
+#panScore,#panCaption{font-size:13px;line-height:1.5;margin:6px 0 10px}
+#panCaption{color:var(--mute)}
+.panActions{display:grid;grid-template-columns:1fr 1.55fr;gap:6px}
+.panActions button{background:var(--low);border:1px solid var(--line);padding:0 4px;font-size:13px}
+.panActions button:hover{background:#343741}
