@@ -2,6 +2,8 @@
 
 **[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · **[Getting started](GETTING_STARTED.md)** · [Offline HTML](https://qsolkcb.github.io/3DLab/3DLab.html) · [Known limits](ROADMAP.md)
 
+**[v1.1.0 candidate qualification](docs/QUALIFICATION.md)** covers four-scene comparisons, game balance, portable transfers and remaining device checks.
+
 3D Lab is QSOL-IMC’s browser workshop for making and testing 3D games. Drive a canyon pass, measure how tyre grip changes the result, build a flag arena or inspect a model before bringing it into Godot. The workshop runs locally with Three.js and a software rendering fallback.
 
 | I want to… | Start here | What I can save |

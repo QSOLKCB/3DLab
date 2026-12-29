@@ -1,0 +1,368 @@
+[
+  {
+    "scene": "road",
+    "options": {
+      "model": 0,
+      "hold": 1
+    },
+    "ticks": 2863,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 1,
+      "hold": 1
+    },
+    "ticks": 2698,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 2,
+      "hold": 1
+    },
+    "ticks": 3250,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 60,
+      "hold": 1
+    },
+    "ticks": 5346,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 100,
+      "hold": 1
+    },
+    "ticks": 3259,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 175,
+      "hold": 1
+    },
+    "ticks": 1971,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 0,
+      "hold": 12
+    },
+    "ticks": 2866,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 1,
+      "hold": 12
+    },
+    "ticks": 2703,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 2,
+      "hold": 12
+    },
+    "ticks": 3250,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 60,
+      "hold": 12
+    },
+    "ticks": 5358,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 100,
+      "hold": 12
+    },
+    "ticks": 3275,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 175,
+      "hold": 12
+    },
+    "ticks": 2014,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 0,
+      "hold": 36
+    },
+    "ticks": 2877,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 1,
+      "hold": 36
+    },
+    "ticks": 2722,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "road",
+    "options": {
+      "model": 2,
+      "hold": 36
+    },
+    "ticks": 3250,
+    "score": 10,
+    "finish": "Finish line",
+    "barrierTicks": 0
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 60,
+      "hold": 36
+    },
+    "ticks": 5388,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 100,
+      "hold": 36
+    },
+    "ticks": 3326,
+    "score": 10,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "sky",
+    "options": {
+      "speed": 175,
+      "hold": 36
+    },
+    "ticks": 2090,
+    "score": 7,
+    "finish": "Course clear"
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 0,
+      "lag": 0
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 100,
+      "lag": 0
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 180,
+      "lag": 0
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 0,
+      "lag": 30
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 100,
+      "lag": 30
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 180,
+      "lag": 30
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 0,
+      "lag": 60
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 100,
+      "lag": 60
+    },
+    "ticks": 331,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 6
+  },
+  {
+    "scene": "range",
+    "options": {
+      "strafe": 180,
+      "lag": 60
+    },
+    "ticks": 391,
+    "score": 6,
+    "finish": "Range clear",
+    "shots": 7
+  },
+  {
+    "scene": "flag",
+    "options": {
+      "walk": 60,
+      "brake": false
+    },
+    "ticks": 9644,
+    "score": 0,
+    "finish": "New record",
+    "mask": 3,
+    "splitTick": 4787,
+    "captured": true
+  },
+  {
+    "scene": "flag",
+    "options": {
+      "walk": 60,
+      "brake": true
+    },
+    "ticks": 6002,
+    "score": 0,
+    "finish": "New record",
+    "mask": 3,
+    "splitTick": 2978,
+    "captured": true
+  },
+  {
+    "scene": "flag",
+    "options": {
+      "walk": 100,
+      "brake": false
+    },
+    "ticks": 5789,
+    "score": 0,
+    "finish": "New record",
+    "mask": 3,
+    "splitTick": 2873,
+    "captured": true
+  },
+  {
+    "scene": "flag",
+    "options": {
+      "walk": 100,
+      "brake": true
+    },
+    "ticks": 3598,
+    "score": 0,
+    "finish": "New record",
+    "mask": 3,
+    "splitTick": 1789,
+    "captured": true
+  },
+  {
+    "scene": "flag",
+    "options": {
+      "walk": 160,
+      "brake": false
+    },
+    "ticks": 3620,
+    "score": 0,
+    "finish": "New record",
+    "mask": 3,
+    "splitTick": 1797,
+    "captured": true
+  },
+  {
+    "scene": "flag",
+    "options": {
+      "walk": 160,
+      "brake": true
+    },
+    "ticks": 2248,
+    "score": 0,
+    "finish": "New record",
+    "mask": 3,
+    "splitTick": 1119,
+    "captured": true
+  }
+]

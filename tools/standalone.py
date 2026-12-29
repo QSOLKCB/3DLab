@@ -15,7 +15,7 @@ TYPES = {'.zip':'application/zip', '.blend':'application/octet-stream',
 def url(mime, content):
     return f'data:{mime};base64,' + b64encode(content).decode('ascii')
 
-def build():
+def render():
     imports = {}
     # Adapted from QSOLKCB/2DLab. Nested folders, shared Three.js and local models.
     for path in sorted(SITE.rglob('*.js')):
@@ -40,9 +40,13 @@ def build():
     licences = ['LICENSE.txt','NOTICE.txt','vendor/three/LICENSE','vendor/Space-OFL.txt','vendor/Demolab-NOTICE.txt','vendor/Meshopt-LICENSE.txt','vendor/Pixels-LICENSE.txt']
     notes = '\n\n'.join((SITE/f).read_text() for f in licences)
     page = page.replace('</dialog>\n<noscript>','<details><summary>Licences and credits</summary><pre style="white-space:pre-wrap">'+escape(notes)+'</pre></details></dialog>\n<noscript>')
+    return page.encode()
+
+
+def build():
     out = ROOT/'build'/'3DLab.html'
     out.parent.mkdir(exist_ok=True)
-    out.write_bytes(page.encode())
+    out.write_bytes(render())
     print(sha256(out.read_bytes()).hexdigest(),out.name)
 
 if __name__=='__main__':

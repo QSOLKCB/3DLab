@@ -6,6 +6,10 @@
 
 [Probe evidence](interchange/native-gpu.json) · [Measurements and repeat instructions](INTERCHANGE.md). Chromium 161.0.8219.4 rendered five distinct offline WebGL 2 previews on a GeForce RTX 5060 Ti under Linux. Chromium reported accelerated WebGL, PCI 10de:2d04 matched Linux DRM and the Chromium GPU process appeared as a graphics client on that card in nvidia-smi with driver 595.112.07. The app leaves operator fields pending until a human confirms them. The external probe checks hardware independently. Integrated graphics and physical mobile devices remain untested.
 
+## Candidate browser matrix
+
+[The final qualification](QUALIFICATION.md) adds frozen HTTP and offline comparisons for the RTX and SwiftShader, plus software renderer checks in three browser engines. Playwright WebKit on Linux does not establish Safari or iOS coverage.
+
 ## Historical test record · 27 December 2026
 
 The Linux test environment exposed no physical GPU, touchscreen or sound card. Those three results were **unchecked**. The desktop integration ran with native windows, a virtual X11 display and programmatically generated mouse and keyboard events.

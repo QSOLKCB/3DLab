@@ -1,5 +1,7 @@
 # Release correctness check · 27 December 2026
 
+For the Refinery candidate, see [R012 qualification and reproduction](QUALIFICATION.md). This earlier record is retained for comparison.
+
 The automated checks below passed on Linux x86-64 with the validation fixes in this change. The [remaining checks](../ROADMAP.md#remaining-work-and-verification) include physical graphics hardware, mobile devices, audible output and ARM64. No release tag was created.
 
 | Build | Identification |

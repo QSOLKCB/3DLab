@@ -77,15 +77,13 @@ The integrated check rejected this host. Its only DRM render device is discrete 
 
 [API, SDK and CLI](docs/AGENT-API.md#agent-workbench) inspect saved project settings, placement counts and map reachability. Bounded JSON plans combine validation and all three experiments with ordered results. The interfaces agreed on 1,000 seeded project inspections and a mixed report reproduced in offline Chromium. The Linux kit includes a plan and reference reports.
 
-Inspection covers saved project data. Rendered scene inspection, binary batches and live session control remain outside this contract. Individual ZIP and GLB checks remain available. The next proposed mission is **3DL-R012 · The Final Qualification**.
+Inspection covers saved project data. Rendered scene inspection, binary batches and live session control remain outside this contract. Individual ZIP and GLB checks remain available.
 
-### Proposed mission sequence
+### 3DL-R012 · The Final Qualification · automated checks implemented, physical coverage partial
 
-The remaining proposal is for a separate review. The earlier priorities, controls and unfinished checks still apply.
+[Qualification record](docs/QUALIFICATION.md) · All four games cleared scripted challenges. Matched frames and portable transfers passed on desktop Chromium, Firefox and Playwright WebKit. Linux kit packaging now removes host metadata and CI rebuilds the kit before uploading it with a separate file manifest. The standalone HTML and gameplay are unchanged.
 
-| Mission | Proposed scope |
-| --- | --- |
-| 3DL-R012 · THE FINAL QUALIFICATION | Repeat the audit, visual regressions, balance and adversarial tests, hardware and offline checks, documentation and release preparation. |
+**v1.1.0 remains a candidate.** Repeat the merged build and compare the hosted downloads with the workflow artifacts. Integrated graphics, low-power devices, physical phones, listening checks, native desktop drops and human playtesting remain open. Keep the earlier [verification backlog](#remaining-work-and-verification) for follow-up.
 
 ### Next · Move the light and handling studies beyond one reference
 
@@ -183,7 +181,7 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | --- | --- | --- |
 | Blender reproducibility | The rebuilt Kite has the same oriented triangles and materials. Triangle order varied in four index views. | Check deterministic ordering across Blender runs before claiming byte-identical regeneration. |
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Investigate tangent morphs, eight-weight skinning and direct compressed playback in Godot. Keep linked resources disabled. |
-| Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
+| Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | [Desktop software transfers](docs/QUALIFICATION.md) passed across Chromium, Firefox and Playwright WebKit. Repeat on Safari. Measure peak memory when replacing a full library on mobile. |
 | Software rendering | Live gameplay uses base colour, face lighting and one directional map. Base-colour cutouts cast masked shadows. Mip filtering is optional. | Test vertex alpha, trilinear filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
 | Physical GPUs | [RTX 5060 Ti verified](docs/DEVICES.md) with five distinct Chromium WebGL 2 previews and matching PCI and graphics process evidence. | Repeat on integrated GPUs and other drivers. |
 | Mobile touch | Chromium emulation passed driving, flight, movement, aim, firing and interruption checks. | Repeat on Android Chrome and iOS Safari. Check two fingers, rotation, release and background/resume on physical screens. |
