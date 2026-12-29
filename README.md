@@ -94,7 +94,7 @@ Use [Surface.glb](https://qsolkcb.github.io/3DLab/agents/Surface.glb) as a known
 | `bounds` | Minimum (−2, −3, 3), maximum (1, −1, 3), size 3 × 2 × 0 m |
 | `materials[0].sample` | Linear RGBA (0.6, 0, 0, 0.5) at UV (0.5, 0.5). The 0.55 cutoff discards this sample. |
 
-The offline browser, API, SDK and CLI agreed on 24 accepted and 101 rejected files. All rejected 1,000 single-bit ZIP changes. The material sample describes inputs to shading. Rendering still depends on lighting, the camera and the display.
+The offline browser, API, SDK and CLI agreed on 26 accepted and 105 rejected files. All rejected 1,000 single-bit ZIP changes. The material sample describes inputs to shading. Rendering still depends on lighting, the camera and the display.
 
 [Validation method and limits](docs/AGENT-API.md#texture-bounds-and-material-reports) · [Schemas](site/agents/schemas) · [Source revisions](docs/SOURCES.md)
 
@@ -134,6 +134,12 @@ Each project holds up to **8 GLBs, 64 MiB and 1,500,000 triangles combined**. Ea
 
 The [archive](site/src/archive.js) uses ordinary stored ZIP entries. Extract it with any ZIP tool to access `project.json` and `models/01.glb` through `models/08.glb`. The [manifest](site/src/portable.js) uses `3dlab.portable/1` and records display names, poses, selection, sizes and SHA-256 checksums. Keep the downloaded ZIP intact for reopening. The reader checks its exact layout, CRCs, hashes and every GLB before replacing the open project. Use HTTPS, localhost or the offline HTML for browser checksum support.
 
+## 3DL-R005 · The Animation Engine
+
+In **Model studio**, choose **Lift · Rig + morph**. Blend Reach with Fold at 1.00 s and watch the wrist turn as the gripper opens. Pin the wrist to try **Two-bone reach**. Save **Pose JSON** to compare the joint matrices, gripper weights and bounds with the [five measured poses](docs/ANIMATION.md).
+
+**Edited GLB** saves a single sampled clip with your trim, speed and blend. Use **Current pose GLB** for manual reach and weight adjustments. Portable projects save the blend and original models.
+
 ## 3DL-001B · Model exchange
 
 Open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Inspector → Example**. Select **Play clip**, drag the timeline to inspect a frame or switch the clip to **Turntable** to spin the whole model. Playback speed ranges from 0.25× to 2×. Use the Weight slider to pose a morph by hand.
@@ -146,6 +152,8 @@ Open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Inspec
 | [Coupling · Skin](site/media/skin.glb) | Scrub Flex. The two joints bend the upper flange while the lower flange stays put. |
 | [Bellows · Morph](site/media/morph.glb) | Scrub Hydraulics to 1.0 s. The bellows contract from 2.92 m to about 1.34 m tall. |
 | [Rotor · Draco](site/media/draco.glb) | Load the same 2,776 triangles with `KHR_draco_mesh_compression`. |
+| [Lift](site/media/lift.glb) | Compare Reach and Fold on a four-joint arm with a morphing gripper. |
+| [Lift packed](site/media/lift-packed.glb) | Repeat with lossless Meshopt compression. |
 | [Rotor · Meshopt](site/media/meshopt.glb) | Compare the 2,776-triangle `EXT_meshopt_compression` version. |
 
 Use **Open GLB** or drop a local file on the viewport. The Inspector reports the original bounds in metres. The model stays on your device. Both decoders ship locally in the site and the single-file edition. Neither needs a CDN. Examples on the website come from its own media directory.

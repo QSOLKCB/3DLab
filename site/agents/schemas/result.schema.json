@@ -136,6 +136,8 @@
                 "properties":{
                   "clip":{"type":"integer","minimum":-1,"maximum":127},
                   "time":{"type":"number","minimum":0},"rate":{"enum":[0.25,0.5,1,2]},
+                  "blend":{"type":"object","additionalProperties":false,"required":["clip","weight"],
+                    "properties":{"clip":{"type":"integer","minimum":0,"maximum":127},"weight":{"type":"number","minimum":0,"maximum":1}}},
                   "weights":{"type":"array","maxItems":512,"items":{"type":"number"}}
                 }
               }

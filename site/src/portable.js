@@ -86,5 +86,12 @@ export function validatedPose(pose,durations,count){
      !Number.isFinite(time)||time<0||time>(durations[clip]??0)||
      ![.25,.5,1,2].includes(rate)||!Array.isArray(weights)||weights.length!==count||
      !weights.every(Number.isFinite))throw Error('Invalid saved model pose.');
-  return {clip,time,rate,weights};
+  const result={clip,time,rate,weights};
+  if(pose.blend!==undefined){
+    const b=pose.blend;
+    if(!b||clip<0||!Number.isInteger(b.clip)||b.clip<0||b.clip>=durations.length||b.clip===clip||
+       !Number.isFinite(b.weight)||b.weight<0||b.weight>1)throw Error('Invalid clip blend.');
+    result.blend={clip:b.clip,weight:b.weight};
+  }
+  return result;
 }
