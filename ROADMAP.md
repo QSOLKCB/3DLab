@@ -35,7 +35,13 @@ Wheel suspension, tyre load transfer, multi-body contacts, aerodynamic flight, p
 
 [Material controls, GLB tests and captures](docs/MATERIALS.md) cover per-surface tint, metallic and roughness factors, three seeded finishes, tangent normals, filtering and optional WebGL studio reflections. Original imports stay intact. Use Model GLB or Current pose GLB to keep the visible finish.
 
-Session edits reset on view reload. Editable project recipes, animated material export, automatic UV generation, full software material lighting and physical GPU and mobile measurements remain open. The next proposed mission is **3DL-R005 · The Animation Engine**.
+Session edits reset on view reload. Editable project recipes, animated material export, automatic UV generation, full software material lighting and physical GPU and mobile measurements remain open.
+
+### 3DL-R005 · The Animation Engine · studio playback and clip export implemented
+
+[The Lift study](docs/ANIMATION.md) combines a four-joint arm with a morphing gripper. Blend two clips by phase, step through poses, pin a joint, preview two-bone reach and export a trimmed, retimed animation. Portable projects restore the blend. The Blender and Meshopt copies produced identical pose samples on both renderers.
+
+Mesh attachments beyond the joint marker, keying reach adjustments, exact STEP and cubic interpolation in edits, animated material edits and independent native timeline evaluation remain open. Godot rejected direct Meshopt playback. Physical GPU and mobile checks remain outstanding. The next proposed mission is **3DL-R006 · The World Editor**.
 
 ### Proposed mission sequence
 
@@ -43,7 +49,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R005 · THE ANIMATION ENGINE | Extend skeletal and morph playback, blending, inverse kinematics, attachments, editable clips and GLB exchange. |
 | 3DL-R006 · THE WORLD EDITOR | Edit terrain, objects, vegetation, collisions and lights with snapping, history, scene hierarchy and portable projects. |
 | 3DL-R007 · THE SOFTWARE RENDERER | Improve rasterisation, sampling, alpha-aware shadows, clipping, depth, lighting and low-end performance. |
 | 3DL-R008 · THE INTERCHANGE | Test Blender, Godot, GLB, Level-Edit and portable exchange including terrain reconstruction, animated assets, materials and reproducible generation. |
@@ -60,12 +65,12 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 | 3DL-001D · Software rendering | Add an alpha-cutout caster to the [five fixed views](docs/RENDERING.md). Test filtered textures separately from shadow changes. | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
 | 3DL-002 · Driving physics ([R003 evidence](docs/PHYSICS.md)) | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
 
-### Then · Take one animated asset all the way through
+### Animated asset verification · [Lift evidence](docs/ANIMATION.md)
 
-- [ ] Build a small skinned mesh with a morph and two keyed poses in Blender. Start uncompressed, then change only compression. Compare joint transforms, world bounds, sampled materials and the baked static pose at the same times.
-- [ ] Save and reopen the portable project in a clean offline session. Check the original bytes, pose and materials. A broken final model or linked image must leave the open library usable and make no external request.
-- [ ] Compare browser, [API and SDK](docs/AGENT-API.md) and [Rust CLI](cli/README.md) on their shared fields. Add a sampled-pose fixture before claiming playback parity. In the Godot viewer, record embedded playback and baked-pose support separately.
-- [ ] Rerun [Signal Rush](docs/GAME-KIT.md) after changes to shared transforms or collision. Keep the deliberate one-tick mismatch as a check on the comparison itself.
+- [x] Build a small skinned mesh with a morph and two keyed poses in Blender. Start uncompressed, then change only compression. Compare joint transforms, world bounds, sampled materials and the baked static pose at the same times.
+- [x] Save and reopen the portable project in a clean offline session. Check the original bytes, pose and materials. A broken final model or linked image must leave the open library usable and make no external request.
+- [x] Compare browser, [API and SDK](docs/AGENT-API.md) and [Rust CLI](cli/README.md) on their shared fields. Add a sampled-pose fixture before claiming playback parity. In the Godot viewer, record embedded playback and baked-pose support separately.
+- [x] Rerun [Signal Rush](docs/GAME-KIT.md) after changes to shared transforms or collision. Keep the deliberate one-tick mismatch as a check on the comparison itself.
 
 ### Release evidence
 
@@ -84,9 +89,9 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 
 ## 3DL-001B · Model exchange · implemented
 
-- [Five examples](README.md#3dl-001b--model-exchange) cover two animation clips, a weighted two-joint skin, a morph target, Draco and Meshopt. The lab runs them through the local GLB importer.
+- [Seven examples](README.md#3dl-001b--model-exchange) cover two animation clips, a weighted two-joint skin, a morph target, Draco and Meshopt. The lab runs them through the local GLB importer.
 - Play, pause, select a clip, scrub time, change speed or set a morph weight. WebGL 2 and the software renderer both show the deformation.
-- Export the unchanged original or bake an uncompressed static pose. The Godot viewer plays embedded clips in uncompressed models and accepts baked poses from both compressed examples.
+- Export the unchanged original or bake an uncompressed static pose. The Godot viewer plays embedded clips in uncompressed models and accepts baked poses from compressed examples.
 - [Browser checks](tests/models.py) monitor requests with networking disabled, verify the five originals byte for byte and re-import each pose. [Bun tests](tests/exchange.test.js) cover invalid rigs, tracks, shapes, compressed ranges and external references.
 
 ## 3DL-001C · Portable projects · implemented
@@ -135,7 +140,7 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - [Terrain](site/agents/Terrain.json) replays 1, 5 and 20 km flights. The fixed-camera cost model matched both renderers at all 501 [stations](docs/terrain.csv) per reference seed. Each 20 km flight compared 43,050 vertex pairs.
 - [Lighting](site/agents/Lighting.json) rebuilds the cascades, ground bake and contact rays for chase, overhead and kerb. The five budget rows and four isolated passes per view matched [3DL-004](docs/lighting.json).
 - Native [project validation](cli/src/project.rs) checks the six configurations, sound recipes, Level-Edit maps and plans, including reachability and survey constraints. The parity suite runs across all three interfaces with networking blocked.
-- [Native portable validation](docs/AGENT-API.md#portable-zip-and-glb-validation) verifies stored ZIPs, embedded GLBs, standalone GLBs and poses without extracting files. Rust, the API, SDK and offline Chromium agreed on 24 accepted and 101 rejected fixtures. All rejected 1,000 single-bit ZIP changes.
+- [Native portable validation](docs/AGENT-API.md#portable-zip-and-glb-validation) verifies stored ZIPs, embedded GLBs, standalone GLBs and poses without extracting files. Rust, the API, SDK and offline Chromium agreed on 26 accepted and 105 rejected fixtures. All rejected 1,000 single-bit ZIP changes.
 - [Decoded textures, world bounds and material probes](docs/AGENT-API.md#texture-bounds-and-material-reports) cover the imported pose and fixed UV sample. Chromium independently checked decoded image channels, Three.js material settings and precise scene bounds.
 
 ### Release preparation
@@ -147,7 +152,7 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Area | Current boundary | Next check |
 | --- | --- | --- |
 | Blender reproducibility | The rebuilt Kite has the same oriented triangles and materials. Triangle order varied in four index views. | Check deterministic ordering across Blender runs before claiming byte-identical regeneration. |
-| Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Add combined compressed rig and morph fixtures, tangent morphs and eight-weight skinning. Test exporting edited animation clips and direct compressed playback in Godot. Keep linked resources disabled. |
+| Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Investigate tangent morphs, eight-weight skinning and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
 | Software rendering | Live gameplay uses base colour, face lighting and one directional map. Transparent cutouts cast solid silhouettes. Copper Run took 51 ms at the median in the recorded run. | Test alpha-aware casters, mip filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
 | Physical GPUs | SwiftShader, Mesa llvmpipe and Canvas 2D exercised. No exposed GPU. | Run the [desktop probe](tests/native_gpu.py) on discrete and integrated GPUs. Check the five previews against browser diagnostics and record the actual adapter and driver. |
@@ -160,4 +165,4 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
 | Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
-| Agent tools | Offline replays on Linux x86-64. Terrain uses the reference aspect ratio, lighting uses three fixed prepasses and project validation covers JSON, original portable ZIPs and GLBs. | Repeat the comparisons on ARM64. Compare additional viewport sizes and lighting poses against fresh browser captures. Compare sampled playback poses, additional colour profiles and the final shaded output on hardware. Extend coverage to combined compressed rigs and morphs. |
+| Agent tools | Offline replays on Linux x86-64. Terrain uses the reference aspect ratio, lighting uses three fixed prepasses and project validation covers JSON, original portable ZIPs and GLBs. | Repeat the comparisons on ARM64. Compare additional viewport sizes and lighting poses against fresh browser captures. Compare sampled playback poses, additional colour profiles and the final shaded output on hardware. |
