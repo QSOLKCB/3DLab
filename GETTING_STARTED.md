@@ -50,6 +50,8 @@ To import your own model, open [Model studio](https://qsolkcb.github.io/3DLab/#s
 
 ## Build or inspect a level
 
+Try the [World Editor](docs/WORLD-EDITOR.md) in **Level editor**. Turn on **Route**, choose Pine and replace a wall beside the starting lane. Use **Find placement** to select the tree and **Move** to put it on empty floor. Check **Collision** before playing. Use **Save project JSON** or **Portable project** to keep your scenery.
+
 Open the [level editor](https://qsolkcb.github.io/3DLab/#editor). Paint a wall and check that both relays, the flag and the return route remain reachable. Choose **Godot game kit…** to export a playable project. Extract the ZIP, open `Signal-Rush/project.godot` in Godot 4.5 or later, press **F5** and then **Enter**. Press **T** to compare the exported browser replay with Godot. The [separate GLB viewer](README.md#blender-and-godot) is for model previews.
 
 ## Optional local tools

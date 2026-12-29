@@ -41,7 +41,13 @@ Session edits reset on view reload. Editable project recipes, animated material 
 
 [The Lift study](docs/ANIMATION.md) combines a four-joint arm with a morphing gripper. Blend two clips by phase, step through poses, pin a joint, preview two-bone reach and export a trimmed, retimed animation. Portable projects restore the blend. The Blender and Meshopt copies produced identical pose samples on both renderers.
 
-Mesh attachments beyond the joint marker, keying reach adjustments, exact STEP and cubic interpolation in edits, animated material edits and independent native timeline evaluation remain open. Godot rejected direct Meshopt playback. Physical GPU and mobile checks remain outstanding. The next proposed mission is **3DL-R006 · The World Editor**.
+Mesh attachments beyond the joint marker, keying reach adjustments, exact STEP and cubic interpolation in edits, animated material edits and independent native timeline evaluation remain open. Godot rejected direct Meshopt playback. Physical GPU and mobile checks remain outstanding.
+
+### 3DL-R006 · The World Editor · Signal Rush grid editing implemented
+
+[Signal Grove and the engineering report](docs/WORLD-EDITOR.md) cover connected terrain finishes, solid cargo and trees, beacon lighting, grouped placement selection, grid snapping, undo and redo, route and collision views, portable projects and native validation. Both renderers produced identical portable projects and game kits. Godot verified the compiled layout through capture at tick 5,790.
+
+The editor works on flat Signal Rush tiles. Cloudbreak height editing, free transforms, nested scene hierarchy, imported prop placement, independent collision shapes, dynamic lamps, Godot scenery reconstruction and physical device testing remain open. The next proposed mission is **3DL-R007 · The Software Renderer**.
 
 ### Proposed mission sequence
 
@@ -49,7 +55,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R006 · THE WORLD EDITOR | Edit terrain, objects, vegetation, collisions and lights with snapping, history, scene hierarchy and portable projects. |
 | 3DL-R007 · THE SOFTWARE RENDERER | Improve rasterisation, sampling, alpha-aware shadows, clipping, depth, lighting and low-end performance. |
 | 3DL-R008 · THE INTERCHANGE | Test Blender, Godot, GLB, Level-Edit and portable exchange including terrain reconstruction, animated assets, materials and reproducible generation. |
 | 3DL-R009 · THE SCRIPTING FLOOR | Compare local Lua, Wasmoon and GDScript events, deterministic order, execution limits, checkpoint triggers and replay. |

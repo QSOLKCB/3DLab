@@ -51,6 +51,12 @@ All six 20 km runs checked 43,050 vertex pairs each without a border mismatch. A
 
 At Copper Run tick 480, three 512² maps used 75% fewer depth texels than three 1024² maps and matched over 90% of the reference edges within one pixel in every view. The study uses software captures in both browser editions. [Method and results](docs/LIGHTING.md) · [Measured data](docs/lighting.json)
 
+## 3DL-R006 · The World Editor
+
+Open the [Signal Grove project](docs/world/Signal-Grove.json) via **Export → Open project**. In **Level editor**, paint moss and slate, place solid cargo, pine planters and coloured beacons, then compare **Route** and **Collision**. Undo a whole drag with Ctrl+Z. Use **Play in Signal Rush** to inspect the finished arena.
+
+Save project JSON or a portable ZIP to keep editable scenery. Level-Edit and the Godot kit preserve the collision layout. [World editor guide, matched captures and measurements](docs/WORLD-EDITOR.md)
+
 ## 3DL-005 · Signal Rush game kit
 
 **[Download the playable Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip)** or build one from your own map in the [level editor](https://qsolkcb.github.io/3DLab/#editor). Choose **Godot game kit…** in the Inspector or Export menu, review the route and download the ZIP. Both browser editions include the exporter.
