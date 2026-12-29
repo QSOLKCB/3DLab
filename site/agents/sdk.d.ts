@@ -103,3 +103,28 @@ export function compare(result: Report, from: number, to: number): {
   chassis:Chassis, finishTickDelta:number|null, averageKmhDelta:number,
   peakKmhDelta:number, saturatedTickDelta:number, addedMisses:number[], recovered:number[]
 }[];
+
+export type Inspection = {
+  format:'3dlab.inspection/1', scene:'road'|'sky'|'range'|'flag'|'studio'|'editor',
+  settings:{time:'Daylight'|'Sunset'|'Twilight',haze:number,shadow:boolean,wire:boolean,resolution:number},
+  sky:{seed:number,terrain:boolean,detail:'reference'|'low'|'medium'|'high'},
+  placements:Partial<Record<'moss'|'slate'|'crate'|'pine'|'amber'|'cyan',number>>,
+  map:{width:number,height:number,steps:number,reachableCells:number,walkableCells:number,isolatedCells:number}
+};
+export type Job = {id:string,input:unknown} & (
+  {command:'inspect'|'validate'|'terrain'|'lighting'} |
+  {command:'replay',ticks?:number,lateral?:number} |
+  {command:'sweep',ticks?:number,lateral?:number[]});
+export type Plan = {format:'3dlab.batch/1',jobs:Job[]};
+type JobResults = {
+  inspect:Inspection,
+  validate:Extract<ReturnType<typeof validate>,{ok:true}>['result'],
+  terrain:Pick<Survey,'seed'|'metres'|'summary'> & {stations:number},
+  lighting:Capture, replay:Report, sweep:Report
+};
+export type JobResult = {id:string} & (
+  {ok:false,command:Job['command'],code:ErrorCode} |
+  {[C in keyof JobResults]:{ok:true,command:C,result:JobResults[C]}}[keyof JobResults]);
+export type BatchReport = {format:'3dlab.report/1',passed:number,failed:number,jobs:JobResult[]};
+export function inspect(input:unknown): Response<'inspect',Inspection>;
+export function batch(input:Plan): Promise<Response<'batch',BatchReport>>;

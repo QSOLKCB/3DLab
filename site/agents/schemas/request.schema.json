@@ -6,13 +6,21 @@
   "required": ["format", "command"],
   "properties": {
     "format": {"const": "3dlab.agent/1"},
-    "command": {"enum": ["list", "validate", "replay", "sweep", "terrain", "lighting"]},
+    "command": {"enum": ["list", "validate", "inspect", "batch", "replay", "sweep", "terrain", "lighting"]},
     "input": {},
     "ticks": {"$ref": "#/$defs/ticks"},
     "lateral": {}
   },
   "additionalProperties": false,
   "oneOf": [
+    {
+      "required": ["input"],
+      "properties": {"command": {"const": "inspect"}, "ticks": false, "lateral": false, "input": {"$ref": "#/$defs/project"}}
+    },
+    {
+      "required": ["input"],
+      "properties": {"command": {"const": "batch"}, "ticks": false, "lateral": false, "input": {"$ref": "#/$defs/plan"}}
+    },
     {
       "properties": {"command": {"const": "list"}, "input": false, "ticks": false, "lateral": false}
     },
@@ -47,6 +55,24 @@
     }
   ],
   "$defs": {
+    "plan": {
+      "type": "object", "required": ["format", "jobs"], "additionalProperties": false,
+      "description": "Runtime also checks unique IDs, at most eight experiments and 100 km total. Job inputs may deliberately be invalid.",
+      "properties": {
+        "format": {"const": "3dlab.batch/1"},
+        "jobs": {"type": "array", "minItems": 1, "maxItems": 32, "items": {
+          "type": "object", "required": ["id", "command", "input"], "additionalProperties": false,
+          "properties": {
+            "id": {"type":"string","pattern":"^[A-Za-z0-9_-]{1,48}$"},
+            "command": {"enum":["validate","inspect","replay","sweep","lighting","terrain"]},
+            "input": {}, "ticks": {}, "lateral": {}
+          },
+          "if": {"properties":{"command":{"enum":["replay","sweep"]}}},
+          "then": {"if":{"properties":{"command":{"const":"sweep"}}},"then":{"properties":{"lateral":{"maxItems":8}}}},
+          "else": {"properties":{"ticks":false,"lateral":false}}
+        }}
+      }
+    },
     "terrain": {
       "type": "object",
       "required": ["format", "seed", "metres"],

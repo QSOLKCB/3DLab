@@ -1,0 +1,331 @@
+{
+  "format": "3dlab.agent/1",
+  "ok": true,
+  "command": "batch",
+  "result": {
+    "format": "3dlab.report/1",
+    "passed": 3,
+    "failed": 0,
+    "jobs": [
+      {
+        "id": "start",
+        "command": "sweep",
+        "ok": true,
+        "result": {
+          "hz": 120,
+          "ticks": 120,
+          "setup": {
+            "power": 100,
+            "mass": 100,
+            "grip": 110
+          },
+          "runs": [
+            {
+              "chassis": "Jackal",
+              "lateral": 60,
+              "ticks": 120,
+              "finishSeconds": null,
+              "metres": 4.09,
+              "averageKmh": 14.73,
+              "peakKmh": 29.09,
+              "saturatedTicks": 0,
+              "saturatedPct": 0,
+              "barrierTicks": 0,
+              "missed": 0,
+              "unreached": 10,
+              "missedGates": []
+            },
+            {
+              "chassis": "Mako",
+              "lateral": 60,
+              "ticks": 120,
+              "finishSeconds": null,
+              "metres": 4.742,
+              "averageKmh": 17.07,
+              "peakKmh": 33.71,
+              "saturatedTicks": 0,
+              "saturatedPct": 0,
+              "barrierTicks": 0,
+              "missed": 0,
+              "unreached": 10,
+              "missedGates": []
+            },
+            {
+              "chassis": "Rampart",
+              "lateral": 60,
+              "ticks": 120,
+              "finishSeconds": null,
+              "metres": 3.12,
+              "averageKmh": 11.23,
+              "peakKmh": 22.21,
+              "saturatedTicks": 0,
+              "saturatedPct": 0,
+              "barrierTicks": 0,
+              "missed": 0,
+              "unreached": 10,
+              "missedGates": []
+            },
+            {
+              "chassis": "Jackal",
+              "lateral": 140,
+              "ticks": 120,
+              "finishSeconds": null,
+              "metres": 4.09,
+              "averageKmh": 14.73,
+              "peakKmh": 29.09,
+              "saturatedTicks": 0,
+              "saturatedPct": 0,
+              "barrierTicks": 0,
+              "missed": 0,
+              "unreached": 10,
+              "missedGates": []
+            },
+            {
+              "chassis": "Mako",
+              "lateral": 140,
+              "ticks": 120,
+              "finishSeconds": null,
+              "metres": 4.742,
+              "averageKmh": 17.07,
+              "peakKmh": 33.71,
+              "saturatedTicks": 0,
+              "saturatedPct": 0,
+              "barrierTicks": 0,
+              "missed": 0,
+              "unreached": 10,
+              "missedGates": []
+            },
+            {
+              "chassis": "Rampart",
+              "lateral": 140,
+              "ticks": 120,
+              "finishSeconds": null,
+              "metres": 3.12,
+              "averageKmh": 11.23,
+              "peakKmh": 22.21,
+              "saturatedTicks": 0,
+              "saturatedPct": 0,
+              "barrierTicks": 0,
+              "missed": 0,
+              "unreached": 10,
+              "missedGates": []
+            }
+          ]
+        }
+      },
+      {
+        "id": "valley",
+        "command": "terrain",
+        "ok": true,
+        "result": {
+          "seed": 1983,
+          "metres": 1000,
+          "stations": 26,
+          "summary": {
+            "generated": 90,
+            "retired": 41,
+            "edges": 160,
+            "pairs": 4000,
+            "maxGap": 0,
+            "maxNormal": 0,
+            "maxColor": 0,
+            "mismatches": 0,
+            "firstFault": null,
+            "verifiedMetres": 1000,
+            "ticks": 4524
+          }
+        }
+      },
+      {
+        "id": "shadows",
+        "command": "lighting",
+        "ok": true,
+        "result": {
+          "format": "3dl-lighting/1",
+          "renderer": "software",
+          "width": 960,
+          "height": 540,
+          "view": "chase",
+          "scene": "Copper Run \u00b7 service gantry",
+          "tick": 480,
+          "hz": 120,
+          "metres": 61.44898176594192,
+          "camera": {
+            "world": [
+              0.8253072612498318,
+              0,
+              0.5646839155919903,
+              0,
+              0.08783291261365546,
+              0.9878290437185653,
+              -0.12837117997380418,
+              0,
+              -0.5578111723424908,
+              0.15554349998011766,
+              0.8152624826544095,
+              0,
+              16.926743603685228,
+              2.45,
+              -56.048981765941924,
+              1
+            ],
+            "projection": [
+              1.153295910888354,
+              0,
+              0,
+              0,
+              0,
+              2.0503038415792965,
+              0,
+              0,
+              0,
+              0,
+              -1.0000888928396816,
+              -1,
+              0,
+              0,
+              -0.16000711142717453,
+              0
+            ]
+          },
+          "light": {
+            "time": "Sunset",
+            "sun": 155,
+            "fill": 65,
+            "haze": 40,
+            "direction": [
+              -0.8004243503786854,
+              0.483977514182461,
+              0.3536758757487215
+            ]
+          },
+          "splits": [
+            0,
+            12,
+            32,
+            90
+          ],
+          "edgeThreshold": 51,
+          "edgeTolerancePx": 1,
+          "referenceSize": 1024,
+          "contactSamples": 5388728,
+          "selectedSize": 256,
+          "baked": true,
+          "contacts": true,
+          "measurements": [
+            {
+              "size": 1024,
+              "depthTexels": 3145728,
+              "depthBytes": 12582912,
+              "bakeBytes": 147456,
+              "contactSteps": 16,
+              "overlap": 1,
+              "edgePixels": 15303,
+              "recall": 1,
+              "precision": 1,
+              "edgeF1": 1
+            },
+            {
+              "size": 512,
+              "depthTexels": 786432,
+              "depthBytes": 3145728,
+              "bakeBytes": 147456,
+              "contactSteps": 16,
+              "overlap": 0.8932799952324799,
+              "edgePixels": 14890,
+              "recall": 0.9026334705613278,
+              "precision": 0.9315648085963734,
+              "edgeF1": 0.9168709684127315
+            },
+            {
+              "size": 256,
+              "depthTexels": 196608,
+              "depthBytes": 786432,
+              "bakeBytes": 147456,
+              "contactSteps": 16,
+              "overlap": 0.7992931957852182,
+              "edgePixels": 13816,
+              "recall": 0.7659935960269229,
+              "precision": 0.8380138969310944,
+              "edgeF1": 0.800386882541309
+            },
+            {
+              "size": 128,
+              "depthTexels": 49152,
+              "depthBytes": 196608,
+              "bakeBytes": 147456,
+              "contactSteps": 16,
+              "overlap": 0.694759829704932,
+              "edgePixels": 12075,
+              "recall": 0.6138665621120042,
+              "precision": 0.7539544513457557,
+              "edgeF1": 0.6767368281127143
+            },
+            {
+              "size": 0,
+              "depthTexels": 0,
+              "depthBytes": 0,
+              "bakeBytes": 147456,
+              "contactSteps": 16,
+              "overlap": 0.5339676593724992,
+              "edgePixels": 6693,
+              "recall": 0.41181467686074624,
+              "precision": 0.9051247572090243,
+              "edgeF1": 0.5660756292440827
+            }
+          ],
+          "isolated": {
+            "cascades": {
+              "size": 256,
+              "depthTexels": 196608,
+              "depthBytes": 786432,
+              "bakeBytes": 0,
+              "contactSteps": 0,
+              "overlap": 0.3881191631005762,
+              "edgePixels": 13413,
+              "recall": 0.5155851793765929,
+              "precision": 0.582718258406024,
+              "edgeF1": 0.5470999861256026
+            },
+            "baked": {
+              "size": 0,
+              "depthTexels": 0,
+              "depthBytes": 0,
+              "bakeBytes": 147456,
+              "contactSteps": 0,
+              "overlap": 0.4368825462164159,
+              "edgePixels": 2439,
+              "recall": 0.14892504737633144,
+              "precision": 0.915539155391554,
+              "edgeF1": 0.2561790462037831
+            },
+            "contacts": {
+              "size": 0,
+              "depthTexels": 0,
+              "depthBytes": 0,
+              "bakeBytes": 0,
+              "contactSteps": 16,
+              "overlap": 0.0971058152425428,
+              "edgePixels": 5873,
+              "recall": 0.27791936221655883,
+              "precision": 0.6846586071854248,
+              "edgeF1": 0.3953547442255822
+            },
+            "unshadowed": {
+              "size": 0,
+              "depthTexels": 0,
+              "depthBytes": 0,
+              "bakeBytes": 0,
+              "contactSteps": 0,
+              "overlap": 0,
+              "edgePixels": 0,
+              "recall": 0,
+              "precision": 1,
+              "edgeF1": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}

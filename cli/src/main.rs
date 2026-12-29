@@ -1,3 +1,4 @@
+mod batch;
 mod glb;
 mod lighting;
 mod portable;
@@ -16,6 +17,8 @@ use track::{Track, HZ, SWEEP};
 const FORMAT: &str = "3dlab.agent/1";
 const HELP: &str = "lab3d list
 lab3d validate [FILE|-]
+lab3d inspect [PROJECT|-]
+lab3d batch [PLAN|-]
 lab3d replay [FILE|-] [--ticks N] [--lateral N] [--csv NEW_FILE]
 lab3d sweep [FILE|-] [--ticks N] [--lateral N,N,...] [--csv NEW_FILE]
 lab3d terrain [FILE|-] [--csv NEW_FILE]
@@ -150,7 +153,7 @@ fn run() -> Result<Value, Error> {
         ]}));
     }
     let scene = matches!(command.as_str(), "terrain" | "lighting");
-    if !scene && !simulate && command != "validate" {
+    if !scene && !simulate && !matches!(command.as_str(), "validate" | "inspect" | "batch") {
         return Err(USAGE);
     }
     let (mut file, mut lateral, mut ticks, mut csv) = (None, None, None, None);
@@ -177,19 +180,55 @@ fn run() -> Result<Value, Error> {
         Input::Json(data) => data,
         Input::Validated(report) => return ok(report),
     };
+    if command == "batch" {
+        return ok(batch::run(&data)?);
+    }
+    // Preserve an invalid argument as null so the common validator rejects it
+    // after checking the whole input trace, in the same order as batch jobs.
+    let number = |arg: &str| json!(arg.parse::<usize>().ok());
+    let ticks = ticks.as_deref().map(number);
+    let lateral = lateral.as_deref().map(|arg| {
+        if replay {
+            number(arg)
+        } else {
+            Value::Array(arg.split(',').map(number).collect())
+        }
+    });
+    ok(execute(
+        &command,
+        &data,
+        ticks.as_ref(),
+        lateral.as_ref(),
+        csv,
+    )?)
+}
+
+fn execute(
+    command: &str,
+    data: &Value,
+    ticks: Option<&Value>,
+    lateral: Option<&Value>,
+    csv: Option<PathBuf>,
+) -> Result<Value, Error> {
+    let replay = command == "replay";
+    let simulate = replay || command == "sweep";
+    let validate = command == "validate";
+    if command == "inspect" {
+        return project::inspect(data).ok_or(("PROJECT", "Invalid 3D Lab project."));
+    }
     if validate && data["format"] == "3dlab.project/1" {
-        return ok(project::validate(&data).ok_or(("PROJECT", "Invalid 3D Lab project."))?);
+        return project::validate(data).ok_or(("PROJECT", "Invalid 3D Lab project."));
     }
     let measured = if command == "terrain" || (validate && data["format"] == "3dlab.terrain/1") {
-        let options = terrain::parse(&data).ok_or(("TERRAIN", "Invalid terrain survey."))?;
+        let options = terrain::parse(data).ok_or(("TERRAIN", "Invalid terrain survey."))?;
         if validate {
-            return ok(options);
+            return Ok(options);
         }
         Some(terrain::run(&options))
     } else if command == "lighting" || (validate && data["format"] == "3dl-lighting/1") {
-        let options = lighting::parse(&data).ok_or(("LIGHTING", "Invalid lighting capture."))?;
+        let options = lighting::parse(data).ok_or(("LIGHTING", "Invalid lighting capture."))?;
         if validate {
-            return ok(options);
+            return Ok(options);
         }
         Some(lighting::run(&options))
     } else {
@@ -199,32 +238,32 @@ fn run() -> Result<Value, Error> {
         if let Some(dest) = csv {
             export(&dest, &table(result[rows].as_array().unwrap(), columns))?;
         }
-        return ok(result);
+        return Ok(result);
     }
-    let track = Track::parse(&data).ok_or(("TRACE", "Invalid Copper Run trace."))?;
+    let track = Track::parse(data).ok_or(("TRACE", "Invalid Copper Run trace."))?;
     if !simulate {
-        return ok(json!({"format":"3dlab.track/1","hz":HZ,"ticks":track.ticks}));
+        return Ok(json!({"format":"3dlab.track/1","hz":HZ,"ticks":track.ticks}));
     }
     let limit = match ticks {
         None => track.ticks,
-        Some(s) => s
-            .parse::<usize>()
-            .ok()
-            .filter(|n| *n > 0 && *n <= track.ticks)
-            .ok_or((
-                "TICKS",
-                "Choose a positive tick count within the input trace.",
-            ))?,
+        Some(value) => integer(value, 1, track.ticks).ok_or((
+            "TICKS",
+            "Choose a positive tick count within the input trace.",
+        ))?,
     };
     let grips = match lateral {
         None if replay => vec![track.lateral],
         None => SWEEP.to_vec(),
-        Some(s) => {
+        Some(v) if replay => vec![integer(v, 40, 160).ok_or(GRIP)?],
+        Some(v) => {
+            let input = v
+                .as_array()
+                .filter(|a| (1..=121).contains(&a.len()))
+                .ok_or(GRIP)?;
             let mut values = Vec::new();
-            for part in s.split(',') {
-                let n = part.parse::<usize>().map_err(|_| GRIP)?;
-                if !(40..=160).contains(&n) || values.contains(&n) || (replay && !values.is_empty())
-                {
+            for part in input {
+                let n = integer(part, 40, 160).ok_or(GRIP)?;
+                if values.contains(&n) {
                     return Err(GRIP);
                 }
                 values.push(n);
@@ -236,7 +275,7 @@ fn run() -> Result<Value, Error> {
     if let Some(dest) = csv {
         export(&dest, &text)?;
     }
-    ok(result)
+    Ok(result)
 }
 
 fn main() -> ExitCode {

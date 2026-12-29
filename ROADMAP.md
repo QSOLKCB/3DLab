@@ -71,15 +71,20 @@ Rules observe generated routes. Live gameplay actions, editable Lua source, sust
 
 [Compiler comparisons, parity checks and offline measurements](docs/ACCELERATOR.md) cover native Rust and C++, three Wasm builds and JavaScript. Cloudbreak can use the CLI’s Rust height kernel while keeping JavaScript as the default and fallback. The 100 km Rust flight matched 207,350 border pairs on the RTX 5060 Ti.
 
-The integrated check rejected this host. Its only DRM render device is discrete and Vulkan also lists a CPU renderer. Repeat on physical integrated graphics with matching PCI, Vulkan and Chromium evidence. Low-power, mobile, other browsers and sustained frame pacing remain open. The next proposed mission is **3DL-R011 · The Agent Workbench**.
+The integrated check rejected this host. Its only DRM render device is discrete and Vulkan also lists a CPU renderer. Repeat on physical integrated graphics with matching PCI, Vulkan and Chromium evidence. Low-power, mobile, other browsers and sustained frame pacing remain open.
+
+### 3DL-R011 · The Agent Workbench · headless inspection and batch reports implemented
+
+[API, SDK and CLI](docs/AGENT-API.md#agent-workbench) inspect saved project settings, placement counts and map reachability. Bounded JSON plans combine validation and all three experiments with ordered results. The interfaces agreed on 1,000 seeded project inspections and a mixed report reproduced in offline Chromium. The Linux kit includes a plan and reference reports.
+
+Inspection covers saved project data. Rendered scene inspection, binary batches and live session control remain outside this contract. Individual ZIP and GLB checks remain available. The next proposed mission is **3DL-R012 · The Final Qualification**.
 
 ### Proposed mission sequence
 
-These are proposals for separate reviews. The earlier priorities, controls and unfinished checks still apply.
+The remaining proposal is for a separate review. The earlier priorities, controls and unfinished checks still apply.
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R011 · THE AGENT WORKBENCH | Expand the JSON API, SDK and Rust CLI for headless experiments, batch validation, automated inspection and repeatable reports. |
 | 3DL-R012 · THE FINAL QUALIFICATION | Repeat the audit, visual regressions, balance and adversarial tests, hardware and offline checks, documentation and release preparation. |
 
 ### Next · Move the light and handling studies beyond one reference

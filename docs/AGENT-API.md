@@ -27,6 +27,8 @@ To supply a personal trace, open [Test track](https://qsolkcb.github.io/3DLab/?t
 
 | Command | Local API and SDK | Native CLI |
 | --- | --- | --- |
+| `inspect` | Check a saved scene and map | `lab3d inspect Project.json` |
+| `batch` | Run an ordered [workbench plan](#agent-workbench) | `lab3d batch Workbench.json` |
 | `list` | Discover all three experiments, accepted inputs and choices | `lab3d list` |
 | `validate` | Check experiment or project JSON, portable ZIPs and GLBs | `lab3d validate FILE` |
 | `replay` | Run all three chassis at one grip setting | `lab3d replay FILE --lateral 100 --ticks 1324` |
@@ -78,6 +80,64 @@ In the running site, import `./agents/sdk.js` from the page. The single-file edi
 
 `compare(result, from, to)` subtracts the first setting from the second for each chassis. It requires both settings in the same sweep and raises `RangeError` for an absent setting. It returns a null finish delta when either run is unfinished. Added and recovered misses count only gates reached by both runs.
 
+## Agent Workbench
+
+R011 adds two commands to `3dlab.agent/1`. Keep the [plan](../site/agents/Workbench.json) with the [expected report](workbench-report.json). The plan contains the input data, so another machine can reproduce the experiment without the original directory structure.
+
+```sh
+bun examples/workbench.js
+bun examples/workbench.js site/agents/Workbench.json site/agents/Project.json
+bun -e 'const input=await Bun.file("site/agents/Workbench.json").json();
+console.log(JSON.stringify({format:"3dlab.agent/1",command:"batch",input}))' |
+  bun tools/agent-api.js
+cli/target/release/lab3d inspect site/agents/Project.json
+cli/target/release/lab3d batch site/agents/Workbench.json
+```
+
+The first run compares three chassis at 60% and 140% lateral grip over 120 input ticks, checks 4,000 border pairs over 1 km at seed 1983 and reconstructs the chase lighting study. The second run appends a project inspection. The [Bun example](../examples/workbench.js) reads files on the caller's machine. It exits 1 for an unsuccessful request or a completed batch with failed jobs.
+
+### Inspect a saved scene
+
+Use `inspect(project)`, `lab3d inspect FILE` or a request with `command` set to `inspect` and the parsed project as `input`. The normal project validator checks every scene, map, sound recipe and placement. The `3dlab.inspection/1` result includes the active scene's saved time, haze, shadow, wireframe and resolution settings, Cloudbreak seed, terrain switch and detail, placement counts by brush and the compiled Signal Rush map statistics. Missing legacy sky settings use seed 1983, rings and reference detail. Absent brush keys mean zero placements.
+
+Both implementations search the grid by cell and active relay mask. One step moves to a cardinal neighbour. Gates require their own relay. The exit requires every relay and ends that path. Count each reachable cell once across masks, including the exit. Subtract this count from all walkable cells to find isolated cells. A valid level can have isolated cells. The [stock project](../site/agents/Project.json) has a 15 × 11 grid, 91 reachable cells, none isolated and a shortest exit route of 34 steps. The return trip, player motion and trigger timing are separate [game kit measurements](SCRIPTING.md).
+
+### Check a queue of projects
+
+```js
+import {batch} from './site/agents/sdk.js';
+
+const paths = ['site/agents/Project.json', 'site/agents/Terrain.json'];
+const jobs = [];
+for (const [i, path] of paths.entries()) {
+  jobs.push({id:'input-'+i, command:'validate', input:await Bun.file(path).json()});
+}
+const reply = await batch({format:'3dlab.batch/1', jobs});
+if (!reply.ok) throw Error(reply.error.message);
+for (const row of reply.result.jobs) console.log(row.id, row.ok ? row.result : row.code);
+if (reply.result.failed) process.exitCode = 1;
+```
+
+**Check both levels of success.** The client receives a completed `3dlab.report/1` with `passed`, `failed` and one ordered row per job. HTTP 200, top-level `ok:true` and CLI exit 0 mean the batch completed. A rejected job has `ok:false` and an error `code` alongside its ID and command. Later jobs still run. A successful row holds the normal command result. For terrain it holds only seed, metres, number of stations and summary. Use the single command for detailed samples. A successful experiment can still record a missed gate or unfinished race. Apply your own acceptance criteria to the measurements.
+
+- Supply 1–32 jobs under the existing 1 MiB JSON input limit. Each needs a unique case-sensitive ID of 1–48 ASCII letters, digits, underscores or hyphens, a command and inline JSON input. The SDK takes a JSON snapshot before awaiting the first job.
+- Use `validate` and `inspect` for checks. Up to eight jobs may run experiments with `replay`, `sweep`, `terrain` or `lighting`. Replay and sweep also take the existing optional `ticks` and `lateral` fields. Each sweep allows up to eight grip settings in a batch. Valid terrain jobs may total at most 100,000 m.
+- Preflight rejects duplicate IDs, unknown fields, recursive jobs and excessive work with `REQUEST` before running experiments. The request schema deliberately allows malformed job inputs for negative tests. Runtime checks enforce aggregate limits and input semantics. All jobs run sequentially. Job fields cannot open files, resolve URLs or write CSV. Use individual binary validation for ZIPs and GLBs.
+- Compare parsed JSON objects across implementations. Number spelling and key order can differ. Reports omit elapsed time, machine names and timestamps. Preserve the source revision and the input plan alongside the output. Inspection covers saved settings and grid reachability. Rendering, GPU timing and interactive session state require separate browser tests.
+
+### Workbench verification
+
+Base `a3a7da3aebef33d6508a1af2a2f6b129d91bd067` after PR #14. Implementation `e4e9763baf3a01727d98bd1902bebad57e4f8ef6`. On Linux x86-64 with Bun 1.4.5 and Rust 1.88.0 the [cross-interface test](../tests/workbench.py) matched the example report and 1,000 seeded inspections (seed 11, 704 accepted and 296 rejected) with sockets blocked. For a nine-job plan, all three produced matching results with six successful jobs and three failures. Each reproduced its own bytes twice. Chromium 161.0.8219.4 matched that mixed report twice from disk while offline. [Bun regressions](../tests/workbench.test.js) exercise loopback, limits, isolation and mutation during execution. The extracted Linux kit matched all 107 checksum entries and regenerated both reports. Standalone HTML grew from 11,061,838 to 11,066,153 bytes (+4,315).
+
+```sh
+cargo build --locked --release --manifest-path cli/Cargo.toml
+uv run --no-project python tools/standalone.py
+bun test tests/workbench.test.js
+uv run --no-project --with jsonschema --with playwright python tests/workbench.py --offline --schemas --browser --fuzz 1000
+```
+
+The optional offline subprocess check requires Linux libseccomp. The optional browser check needs Playwright Chromium installed. CI runs the network-blocked comparison without the optional schema and browser dependencies.
+
 ## Terrain, lighting and projects
 
 Use the original JSON export from a panel or the compact input shown below. The agent commands read the controls and discard any saved measurements. `validate` checks the input and returns its normalised controls without running a simulation or loading a prepass. The [typed example](../examples/scenes.ts) runs with `bun examples/scenes.ts`.
@@ -118,7 +178,7 @@ The browser’s [moving shadow study](SHADOW-PAN.md) exports `3dl-shadow-pan/1`.
 
 The [prepasses](SOURCES.md#3dl-006--local-replay-data) contain camera transforms, receiver flags, depth and mesh data. JavaScript and Rust rasterise the light maps, build the ground bake, trace the contact rays and compare masks. `measurements` includes overlap, edge precision, recall and F1, shadow storage and the step budget. `isolated` separates cascades, bake, contacts and unshadowed output. `contactSamples` counts the rays’ depth samples for the reference calculation even when the selected budget disables contacts. [3DL-004](LIGHTING.md) provides the visual comparisons and PNG exports.
 
-The browser SDK reads two same-origin inputs on demand. The [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) and Rust executable embed them. Bun reads the local copies. Lighting and binary validation return promises. JSON validation, terrain, discovery and driving remain synchronous. Use `await request(message)` for generic in-process clients.
+The browser SDK reads two same-origin inputs on demand. The [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) and Rust executable embed them. Bun reads the local copies. SDK batch runs, lighting and binary validation return promises. Inspection, JSON validation, terrain, discovery and driving remain synchronous. Use `await request(message)` for generic in-process clients.
 
 ### Native project checks
 

@@ -261,7 +261,7 @@ impl Grid {
         (steps, visited)
     }
 }
-fn check_map(map: &Value, world: Option<&Value>) -> Option<()> {
+fn check_map(map: &Value, world: Option<&Value>) -> Option<(Grid, usize, usize)> {
     let g = Grid::compile(map)?;
     if let Some(items) = world {
         let mut seen = HashSet::new();
@@ -314,7 +314,34 @@ fn check_map(map: &Value, world: Option<&Value>) -> Option<()> {
             }
         }
     }
-    Some(())
+    Some((g, steps, reachable.into_iter().filter(|hit| *hit).count()))
+}
+
+pub fn inspect(v: &Value) -> Option<Value> {
+    let (grid, steps, reachable) = check_map(&v["map"], v.get("world"))?;
+    settings(v)?;
+    let walkable = grid
+        .cells
+        .iter()
+        .filter(|&&c| c != b'#' && c != b'~')
+        .count();
+    let c = &v["config"][v["scene"].as_str()?];
+    let sky = &v["config"]["sky"];
+    let mut placements = std::collections::BTreeMap::new();
+    if let Some(items) = v["world"].as_array() {
+        for item in items {
+            *placements.entry(item[2].as_str()?).or_insert(0usize) += 1;
+        }
+    }
+    Some(json!({
+        "format":"3dlab.inspection/1","scene":v["scene"],
+        "settings":{"time":c["time"],"haze":c["haze"],"shadow":c["shadow"],"wire":c["wire"],"resolution":c["resolution"]},
+        "sky":{"seed":sky.get("seed").cloned().unwrap_or(json!(1983)),
+               "terrain":sky["terrain"].as_bool().unwrap_or(false),"detail":sky["detail"].as_str().unwrap_or("reference")},
+        "placements":placements,
+        "map":{"width":grid.w,"height":grid.h,"steps":steps,"reachableCells":reachable,
+               "walkableCells":walkable,"isolatedCells":walkable-reachable}
+    }))
 }
 
 #[cfg(test)]

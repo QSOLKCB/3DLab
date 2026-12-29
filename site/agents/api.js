@@ -1,5 +1,6 @@
 // The same contract serves local scripts, stdin and loopback HTTP.
 // Lighting and binary inputs are asynchronous. No live game state is read.
+import {inspection,validBatch,runBatch} from './workbench.js';
 import {inspectBinary,maxArchive} from './binary.js';
 export {maxArchive};
 import {terrainInput,surveyRoute} from './terrain.js';
@@ -61,7 +62,7 @@ export function request(message){
   const keys=['format','command'];
   if(command!=='list')keys.push('input');
   if(command==='replay'||command==='sweep')keys.push('ticks','lateral');
-  if(!['list','validate','replay','sweep','terrain','lighting'].includes(command)||Object.keys(message).some(k=>!keys.includes(k))){
+  if(!['list','validate','inspect','batch','replay','sweep','terrain','lighting'].includes(command)||Object.keys(message).some(k=>!keys.includes(k))){
     return failure('REQUEST','Unknown command or field.');
   }
   if(command==='list')return success({experiments:[{id:'3DL-002',name:'Copper Run',
@@ -74,10 +75,17 @@ export function request(message){
     return validateBinary(input);
   }
   let data,total;
-  const project=command==='validate'&&input?.format==='3dlab.project/1';
+  const project=command==='inspect'||(command==='validate'&&input?.format==='3dlab.project/1');
   try{
-    if(new TextEncoder().encode(JSON.stringify(input)).length>maxBytes){
+    const json=JSON.stringify(input);
+    if(new TextEncoder().encode(json).length>maxBytes){
       return failure('SIZE','Input exceeds 1 MiB.');
+    }
+    if(command==='batch'){
+      // Snapshot once before the first await, including for in-process SDK callers.
+      const plan=JSON.parse(json);
+      if(!validBatch(plan))return failure('REQUEST','Invalid batch structure or work budget.');
+      return runBatch(plan,job=>request({format,...job})).then(success);
     }
     if(command==='terrain'||(command==='validate'&&input?.format==='3dlab.terrain/1')){
       const options=terrainInput(input);
@@ -91,12 +99,15 @@ export function request(message){
       return measureLight(options).then(success).catch(()=>failure('IO','Cannot rebuild lighting prepass.'));
     }
     if(project){
-      const {format,scene}=readProject(input);
+      const checked=readProject(input);
+      if(command==='inspect')return success(inspection(checked));
+      const {format,scene}=checked;
       return success({format,scene});
     }
     data=readTest(input);
     total=count(data.trace);
   }catch{
+    if(command==='batch')return failure('REQUEST','Invalid batch structure or work budget.');
     return project?failure('PROJECT','Invalid 3D Lab project.'):failure('TRACE','Invalid Copper Run trace.');
   }
   if(command==='validate')return success({format:data.format,hz:HZ,ticks:total});

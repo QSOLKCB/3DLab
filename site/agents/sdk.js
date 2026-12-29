@@ -3,6 +3,8 @@ import {format,request} from './api.js';
 export {validateBinary} from './api.js';
 
 export const list=()=>request({format,command:'list'});
+export const inspect=input=>request({format,command:'inspect',input});
+export const batch=async input=>request({format,command:'batch',input});
 export const validate=input=>request({format,command:'validate',input});
 export const terrain=input=>request({format,command:'terrain',input});
 export const lighting=async input=>request({format,command:'lighting',input});

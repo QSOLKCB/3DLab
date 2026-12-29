@@ -6,6 +6,8 @@
     "format": {"const": "3dlab.agent/1"}, "ok": {"const": true}, "command": {}, "result": {}
   },
   "oneOf": [
+    {"properties": {"command": {"const": "inspect"}, "result": {"$ref": "#/$defs/inspection"}}},
+    {"properties": {"command": {"const": "batch"}, "result": {"$ref": "#/$defs/batch"}}},
     {"properties": {"command": {"const": "list"}, "result": {"$ref": "#/$defs/catalogue"}}},
     {"properties": {"command": {"const": "validate"}, "result": {"$ref": "#/$defs/validation"}}},
     {"properties": {"command": {"const": "terrain"}, "result": {"$ref": "#/$defs/survey"}}},
@@ -13,6 +15,61 @@
     {"properties": {"command": {"enum": ["replay", "sweep"]}, "result": {"$ref": "#/$defs/report"}}}
   ],
   "$defs": {
+    "inspection": {
+      "type":"object", "required":["format","scene","settings","map","sky","placements"], "additionalProperties":false,
+      "properties":{
+        "format":{"const":"3dlab.inspection/1"}, "scene":{"enum":["road","sky","range","flag","studio","editor"]},
+        "settings":{
+          "type":"object","required":["time","haze","shadow","wire","resolution"],"additionalProperties":false,
+          "properties":{
+            "time":{"enum":["Daylight","Sunset","Twilight"]},"haze":{"type":"integer","minimum":0,"maximum":100},
+            "shadow":{"type":"boolean"},"wire":{"type":"boolean"},"resolution":{"type":"integer","minimum":50,"maximum":125}
+          }
+        },
+        "map":{
+          "type":"object","required":["width","height","steps","walkableCells","reachableCells","isolatedCells"],
+          "propertyNames":{"enum":["width","height","steps","walkableCells","reachableCells","isolatedCells"]},
+          "additionalProperties":{"type":"integer","minimum":0,"maximum":6144}
+        },
+        "sky":{
+          "type":"object","required":["seed","terrain","detail"],"additionalProperties":false,
+          "properties":{"seed":{"type":"integer","minimum":0,"maximum":4294967295},"terrain":{"type":"boolean"},
+            "detail":{"enum":["reference","low","medium","high"]}}
+        },
+        "placements":{
+          "type":"object","propertyNames":{"enum":["moss","slate","crate","pine","amber","cyan"]},
+          "additionalProperties":{"type":"integer","minimum":1,"maximum":256}
+        }
+      }
+    },
+    "batch": {
+      "type":"object","required":["format","passed","failed","jobs"],"additionalProperties":false,
+      "properties":{
+        "format":{"const":"3dlab.report/1"},
+        "passed":{"type":"integer","minimum":0,"maximum":32},"failed":{"type":"integer","minimum":0,"maximum":32},
+        "jobs":{"type":"array","minItems":1,"maxItems":32,"items":{
+          "type":"object","required":["id","command","ok"],"additionalProperties":false,
+          "properties":{
+            "id":{"type":"string","pattern":"^[A-Za-z0-9_-]{1,48}$"},
+            "command":{"enum":["validate","inspect","replay","sweep","lighting","terrain"]},
+            "ok":{"type":"boolean"},"result":{},"code":{"enum":["TRACE","PROJECT","TERRAIN","LIGHTING","TICKS","LATERAL","IO","SIZE"]}
+          },
+          "if":{"properties":{"ok":{"const":false}}},
+          "then":{"required":["code"],"properties":{"result":false}},
+          "else":{"required":["result"],"properties":{"code":false},"oneOf":[
+            {"properties":{"command":{"const":"inspect"},"result":{"$ref":"#/$defs/inspection"}}},
+            {"properties":{"command":{"const":"validate"},"result":{"$ref":"#/$defs/validation"}}},
+            {"properties":{"command":{"const":"lighting"},"result":{"$ref":"#/$defs/capture"}}},
+            {"properties":{"command":{"enum":["replay","sweep"]},"result":{"$ref":"#/$defs/report"}}},
+            {"properties":{"command":{"const":"terrain"},"result":{
+              "type":"object","required":["seed","metres","stations","summary"],"additionalProperties":false,
+              "properties":{"seed":{"type":"integer","minimum":0,"maximum":4294967295},
+                "metres":{"enum":[1000,5000,20000,100000]},"stations":{"enum":[26,126,501,2501]},"summary":{"$ref":"#/$defs/summary"}}
+            }}}
+          ]}
+        }}
+      }
+    },
     "ticks": {"type": "integer", "minimum": 1, "maximum": 10800},
     "count": {"type": "integer", "minimum": 0, "maximum": 10800},
     "gates": {"type": "integer", "minimum": 0, "maximum": 10},

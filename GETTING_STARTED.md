@@ -72,6 +72,10 @@ uv run --offline --no-project python -m http.server 8000 --directory site --bind
 
 Use `python3` in place of `uv run --offline --no-project python` if you already have Python. To build the offline edition, run `python3 tools/standalone.py` and open `build/3DLab.html`. Opening the source `site/index.html` directly can block JavaScript module imports.
 
+### Run the Agent Workbench
+
+From the repository root, run `bun examples/workbench.js site/agents/Workbench.json site/agents/Project.json`. Look for four successful jobs and zero failures. The final inspection should show 34 steps and no isolated cells. Substitute a saved project JSON for the last path to inspect your own map. The [workbench guide](docs/AGENT-API.md#agent-workbench) also covers the standalone Rust commands.
+
 ### Check your first model in Rust
 
 On Linux x86-64, download **lab3d-linux-x86_64** from a successful [main build](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml?query=branch%3Amain). Extract the artifact ZIP, then run the following in its directory.
