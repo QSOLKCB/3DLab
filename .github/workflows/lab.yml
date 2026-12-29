@@ -25,6 +25,8 @@ jobs:
           rustup toolchain install 1.88.0 --profile minimal --no-self-update --target wasm32-unknown-unknown
           cargo +1.88.0 test --locked --manifest-path cli/Cargo.toml
           RUSTUP_TOOLCHAIN=1.88.0 python3 tools/pixels.py --check
+          RUSTUP_TOOLCHAIN=1.88.0 sh tools/accelerator/build.sh --wasm-only
+          bun tools/accelerator/embed.js --check
           cargo +1.88.0 build --release --locked --offline --manifest-path cli/Cargo.toml
           python3 tests/agents.py --offline --fuzz 1000
           python3 tests/binary.py --offline --mutations 1000 --limits

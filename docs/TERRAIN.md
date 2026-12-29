@@ -53,4 +53,6 @@ python3 tools/terrain-results.py > build/terrain.csv
 
 The short browser tests compare HTTP and offline JSON, check CSV downloads, exercise manual flight, cancellation and project restore, and inspect narrow layouts. The long tests write six reports and six raw CSVs under `build/terrain/`. Set `CHROMIUM` to your Chromium executable if needed. Counts may vary with the viewport and implementation. The Bun suite tests 1,000 neighbour pairs and deliberately damages an edge to check fault detection.
 
+[The Native Accelerator](ACCELERATOR.md) can fill the same 27 × 27 grid with Rust in both renderers. JavaScript still samples collision and builds the mesh. The optional survey JSON field `heightGrids` counts generated tiles by implementation (`js`, `wasm`) and flags a failed kernel (`failed`). Counts reset when the streaming window is rebuilt.
+
 [Optional experiments with Bun, Lua, GDScript, Porffor and FTLC](TERRAIN-TOOLS.md) use the same route or generator. They stay outside the deployed game.

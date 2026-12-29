@@ -22,40 +22,9 @@ pub fn parse(input: &Value) -> Option<Value> {
         .then(|| json!({"format":input["format"],"seed":seed,"metres":metres}))
 }
 
-fn random(seed: u32, x: i32, s: i32) -> f64 {
-    let mut h = seed ^ (x as u32).wrapping_mul(0x1f1f1f1f) ^ (s as u32).wrapping_mul(0x45d9f3b);
-    h = (h ^ (h >> 16)).wrapping_mul(0x7feb352d);
-    h = (h ^ (h >> 15)).wrapping_mul(0x846ca68b);
-    (h ^ (h >> 16)) as f64 / 4294967296.
-}
-fn smooth(t: f64) -> f64 {
-    t * t * (3. - 2. * t)
-}
-fn noise(seed: u32, x: f64, s: f64, scale: f64) -> f64 {
-    let (x, s) = (x / scale, s / scale);
-    let (i, j) = (x.floor() as i32, s.floor() as i32);
-    let u = smooth(x - i as f64);
-    let row = |k| {
-        let a = random(seed, i, k);
-        a + (random(seed, i + 1, k) - a) * u
-    };
-    let a = row(j);
-    a + (row(j + 1) - a) * smooth(s - j as f64)
-}
-fn elevation(seed: u32, x: f64, s: f64) -> f64 {
-    let bend =
-        92. * (noise(seed ^ 117, 0., s, 230.) - 0.5) + 36. * (noise(seed ^ 37, 0., s, 104.) - 0.5);
-    let bank = (x - bend).abs() - 30. - 23. * noise(seed ^ 9, x, s, 119.);
-    let ridge = 1. - (2. * noise(seed ^ 73, x, s, 165.) - 1.).abs();
-    let rock = noise(seed ^ 15, x, s, 62.) - 0.5;
-    let scree = noise(seed ^ 54, x, s, 24.) - 0.5;
-    let high = ((bank - 12.) / 203.).clamp(0., 1.);
-    (bank * 0.36).min(38.)
-        + smooth(high) * (6. + 111. * ridge * ridge + 44. * rock + 18. * scree)
-        + 15. * rock
-        + 6. * scree
-        + 2. * (noise(seed ^ 123, x, s, 11.) - 0.5)
-}
+mod kernel;
+use kernel::{elevation, random};
+
 fn ground(seed: u32, x: f64, s: f64) -> f64 {
     let (i, j) = ((x / 8.).floor() * 8., (s / 8.).floor() * 8.);
     let (u, v) = ((x - i) / 8., (s - j) / 8.);
@@ -102,11 +71,7 @@ struct Tile {
 }
 fn tile(seed: u32, x: i32, s: i32) -> Tile {
     let mut heights = [0.; 27 * 27];
-    for (k, z) in heights.iter_mut().enumerate() {
-        let i = x * 24 + k as i32 % 27 - 1;
-        let j = s * 24 + k as i32 / 27 - 1;
-        *z = elevation(seed, (i * 8) as f64, (j * 8) as f64);
-    }
+    kernel::halo(seed, x, s, &mut heights);
     let mut vertices = Vec::with_capacity(625);
     let mut triangles = 24 * 24 * 2;
     for j in 0..25 {

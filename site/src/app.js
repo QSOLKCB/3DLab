@@ -163,7 +163,7 @@ function hud(){
   if(id==='road')stats=[Math.round(state.speed*3.6)+' km/h',Math.floor(state.s)+' m',state.score+' / 10 gates'];
   if(o.terrain){
     const info=view.terrain.stats;
-    terrainReadout(info,gl.info.render.calls,surveyRun);
+    terrainReadout(info,gl.info.render.calls,surveyRun,view.terrain.grids);
     stats=[Math.floor(state.s).toLocaleString('en-AU')+' m',gl.info.render.calls+' calls',
       info.mismatches?info.mismatches+' faults':info.edges+' borders matched'];
   }else if(id==='sky')stats=[Math.round(state.plane.position[1])+' m altitude',state.score+' / 10 rings'];
@@ -312,6 +312,15 @@ async function load(newScene=true){
     const next=await createView(gl,id,state,o,placements());
     if(token!==epoch){next.dispose();view?.effects();return;}
     view=next;dirty=true;
+    if(view.terrain){
+      const mode=$('heightMode');
+      mode.disabled=false;
+      mode.onchange=()=>{
+        if(surveyRun||next!==view)return;
+        pause();
+        view.terrain.selectGenerator(mode.value==='wasm');
+      };
+    }
     if(view.materials)bindFoundry(view.materials,gl.software,!!view.motion,()=>{dirty=true;});
     if(view.motion){
       view.sync=bindMotion(view.motion,pause,()=>{dirty=true;},download,notify);
@@ -562,6 +571,8 @@ function frame(ms){
     view.render(state,playing||!!surveyRun);view.sync?.();hud();dirty=false;
     if(surveyRun){
       const report=surveyRun.add(state,view.terrain.stats,gl.info.render,screen);
+      if(report&&(view.terrain.grids.wasm||view.terrain.grids.failed))
+        report.heightGrids={...view.terrain.grids};
       if(report){
         surveyRun=null;
         saveSurvey(report);

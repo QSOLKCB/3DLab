@@ -14,6 +14,9 @@ export function terrainControls(o){
     Object.entries({reference:'3DL-003 reference',low:'Living · low',medium:'Living · medium',high:'Living · high'})
       .map(([key,label])=>'<option value="'+key+'" '+(o.detail===key?'selected':'')+'>'+label+'</option>').join('')+
     '</select></label>'+
+    '<label class="field">Height grid<select id="heightMode" disabled><option value="js">JavaScript</option>'+
+    '<option value="wasm">Rust · Wasm</option></select></label>'+
+    '<div id="heightStatus" role="status"></div>'+
     '<div id="terrainStats"><span>Borders<b id="edgeCount">—</b></span><span>Max gap<b id="edgeGap">—</b></span>'+
     '<span>Draw calls<b id="terrainDraws">—</b></span></div>'+
     '<div id="terrainStatus" role="status"></div>'+
@@ -73,11 +76,16 @@ export function bindTerrain(o,change,run,download,pause,position){
   };
 }
 export function flightUI(active){
-  for(const id of ['terrainSeed','newSeed','detail','routeLength','locateTile','saveRegion'])$(id).disabled=active;
+  for(const id of ['terrainSeed','newSeed','detail','routeLength','heightMode','locateTile','saveRegion'])$(id).disabled=active;
   $('runSurvey').textContent=active?'Stop survey':'Run survey';
   $('viewSurvey').disabled=active||!history.length;
 }
-export function terrainReadout(stats,calls,run){
+export function terrainReadout(stats,calls,run,grids){
+  const status=$('heightStatus');
+  const message=grids.failed?'Wasm unavailable · using JavaScript':
+    grids.wasm?'Rust · '+fmt(grids.wasm)+' grids'+(grids.js?' · '+fmt(grids.js)+' JS':''):'';
+  if(status.textContent!==message)status.textContent=message;
+  if(grids.failed)$('heightMode').value='js';
   $('runSurvey').disabled=false;
   $('edgeCount').textContent=fmt(stats.edges);
   $('edgeGap').textContent=stats.maxGap===0?'0 m':stats.maxGap.toPrecision(3)+' m';
