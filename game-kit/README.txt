@@ -25,3 +25,7 @@ You can also append the absolute path to another exported run.json.
 A run can include up to 256 snapped World Editor placements. Native boxes
 approximate the browser scenery. The level rows determine collision. Plain
 Level-Edit files have no scenery layer.
+
+For kits with a trigger program, T also compares the ordered zone,
+checkpoint and objective events in run.json at 120 Hz. These rules observe
+the recorded route. They never change free play or execute project code.

@@ -6,7 +6,7 @@ import {readArchive,writeArchive} from './archive.js';
 
 export const kitName='3DLab-Game-Kit.zip';
 export const kitFiles=['project.godot','game.tscn','game.gd','arena.gd','rules.gd','level.gd',
-  'replay.gd','hud.gd','README.txt','LICENSE','NOTICE','run.json'];
+  'replay.gd','triggers.gd','hud.gd','README.txt','LICENSE','NOTICE','run.json'];
 const paths=kitFiles.map(name=>['Signal-Rush/'+name,name==='run.json'?4194304:131072]);
 
 // Keep the target on the original grid after turns, even at non-integral

@@ -498,3 +498,24 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #region{padding:0;margin-top:14px}
 #region input{width:54%;background:var(--low);border:1px solid #41434e;border-radius:6px;padding:6px;color:inherit}
 #region select{max-width:66%}
+
+/* Signal Rush replay observers */
+#triggers{padding-inline:0}
+#triggers summary{color:#75dfd6}
+#kitPanel #triggers p{font-size:13px;color:#c6cbd4;margin:4px 0 12px}
+.triggerView{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+#triggerMap{width:100%;cursor:crosshair;max-height:240px;object-fit:fill}
+#triggerLog{max-height:180px;overflow:auto}
+#triggers button{padding:0 9px;background:var(--low);font-size:13px}
+#triggers button:hover,#triggers .now{background:#39404b}
+#triggers #runTriggers{background:var(--hot);color:#111}
+#triggerLog button{display:block;width:100%;text-align:left;margin-bottom:3px;font-variant-numeric:tabular-nums}
+#triggerLog .now{color:#ffbc53}
+.triggerSeek,.triggerActions,#triggerRules,.triggerFields{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+#triggerAt{font-size:13px;min-width:135px}
+#triggerTime{flex:1;min-width:100px}
+.triggerFields select{min-width:0;flex:1}
+.triggerFields label{font-size:12px;color:var(--mute)}
+.triggerFields input{display:block;width:54px;padding:4px;border:1px solid #50545b;border-radius:5px;background:var(--bg);color:white}
+.triggerFields input:disabled{opacity:.45}
+@media(max-width:470px){.triggerView{grid-template-columns:1fr}#triggerMap{max-width:260px;margin:auto}#triggerLog{max-height:116px}}

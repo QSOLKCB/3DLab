@@ -118,7 +118,7 @@ func _physics_process(_delta: float) -> void:
         heading = lerp_angle(heading,target,0.09)
         run.advance()
         if run.complete:
-            var issue := Replay.difference(run.result(),run.expected)
+            var issue := run.mismatch()
             if not issue and sim.finish < 0: issue = "Missing capture."
             hud.status = "Browser replay matched" if not issue else "Replay mismatch"
             hud.error = issue

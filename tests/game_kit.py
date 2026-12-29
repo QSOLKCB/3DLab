@@ -52,7 +52,7 @@ def test(browser,url,offline):
         el('[data-key='+key+']').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input"))}',value)
     el('[data-key=invert]').check()
     el('#nativeKit').click()
-    el('#kitPanel summary').click()
+    el('#kitReplay summary').click()
     assert 'cross a' in el('#kitEvents').inner_text().lower()
     if offline:
         page.screenshot(path=OUT/'panel.png')
