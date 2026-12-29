@@ -1,8 +1,14 @@
 # [![3D Lab v2.0.0 · The Refinery](docs/3dlab-banner.svg)](https://qsolkcb.github.io/3DLab/)
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · **[Download offline HTML](https://qsolkcb.github.io/3DLab/3DLab.html)** · [Getting started](GETTING_STARTED.md) · [Release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Roadmap](ROADMAP.md)
+[![Release v2.0.0](https://img.shields.io/badge/release-v2.0.0-ff783f?style=flat-square)](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0)
+[![3D Lab CI on main](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml/badge.svg?branch=main)](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml?query=branch%3Amain)
+[![Offline HTML · 10.55 MiB](https://img.shields.io/badge/offline_HTML-10.55_MiB-62d9ec?style=flat-square)](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab.html)
+[![Rust CLI · Linux x86-64](https://img.shields.io/badge/Rust_CLI-Linux_x86__64-ffc170?style=flat-square)](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/lab3d-linux-x86_64.tar.gz)
+[![Apache 2.0 licence](https://img.shields.io/badge/licence-Apache_2.0-d1d5db?style=flat-square)](LICENSE)
 
-**3D Lab v2.0.0 · The Refinery** is QSOL-IMC’s browser workshop for building and testing 3D games. Drive a canyon course, fly a seeded valley, practise in a moving target range or build a capture-the-flag arena. Pause at any point, change a setting and step through the simulation at 120 Hz.
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · **[Download offline HTML](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab.html)** · [All downloads](#release-downloads) · [Getting started](GETTING_STARTED.md) · [Release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Roadmap](ROADMAP.md)
+
+**3D Lab v2.0.0 — THE REFINERY** is QSOL-IMC’s browser workshop for building and testing 3D games. Drive a canyon course, fly a seeded valley, practise in a moving target range or build a capture-the-flag arena. Pause at any point, change a setting and step through the simulation at 120 Hz.
 
 The twelve Refinery missions expand the four original games with terrain streaming, material and animation tools, editable scenery, replayable triggers and headless experiments. Three.js, models, fonts and decoders ship locally. **You can play offline without installing a runtime or creating an account.**
 
@@ -20,7 +26,28 @@ The twelve Refinery missions expand the four original games with terrain streami
 | Build a playable arena | [Level editor](https://qsolkcb.github.io/3DLab/#editor) | Place a relay and gate, check the route and play it in Signal Rush. |
 | Automate an experiment | [Agent Workbench](#3dl-r011--the-agent-workbench) | Run a grip sweep, terrain survey and lighting comparison in one batch. |
 
-**Try the offline edition.** Save [3DLab.html](https://qsolkcb.github.io/3DLab/3DLab.html) and the [six-model example](https://qsolkcb.github.io/3DLab/agents/Portable.zip). Open the HTML from disk and drop the intact ZIP onto the viewport. Model studio restores the third model, a bellows with its morph weight set to 61%.
+## Release downloads
+
+These files come from [v2.0.0 — THE REFINERY](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0), released on 29 December 2026. The [live lab](https://qsolkcb.github.io/3DLab/) follows the latest successful deployment from `main`.
+
+**Try it offline.** Save `3DLab.html` and `Portable.zip`. Open the HTML from disk and drop the intact ZIP onto the viewport. Model studio should select the third model, **morph**, with its bellows set to **61%**.
+
+| Download | Size | What to do with it |
+| --- | ---: | --- |
+| [3DLab.html](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab.html) | 10.55 MiB | Open the complete lab in a browser. No server or installation required. |
+| [Portable.zip](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/Portable.zip) | 1.15 MiB | Load the six-model example as a [portable project](#3dl-001c--portable-projects). |
+| [Kite.blend](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/Kite.blend) | 118.21 KiB | Edit the aircraft in Blender 4.3.2 or later. |
+| [3DLab-Godot.zip](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab-Godot.zip) | 1.09 MiB | Extract and open `3DLab-Godot/project.godot` to preview GLBs. |
+| [3DLab-Game-Kit.zip](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab-Game-Kit.zip) | 58.61 KiB | Extract and open `Signal-Rush/project.godot` to play or replay [Signal Rush](#3dl-005--signal-rush-game-kit). |
+| [lab3d-linux-x86_64.tar.gz](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/lab3d-linux-x86_64.tar.gz) | 2.38 MiB | Run the [Linux CLI](#3dl-006--api-sdk-and-rust-cli-for-ai-agents) with the included inputs and reference results. |
+| [qualification.json](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/qualification.json) | 1.05 KiB | Inspect the tagged build’s commit, file sizes and SHA-256 digests for the six packages above. |
+| [SHA256SUMS](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/SHA256SUMS) | 577 B | Verify all seven files, including the qualification report. |
+
+**Verify the full set on Linux.** Save all eight files together with their original names. Before extracting the archives, run the following command in that directory. Expect seven `OK` results.
+
+```sh
+sha256sum --check SHA256SUMS
+```
 
 ## 3DL-001 · Four experiments
 
@@ -153,7 +180,7 @@ Use one binary glTF 2.0 scene with triangle meshes and embedded PNG or JPEG text
 
 1. In [Model studio](https://qsolkcb.github.io/3DLab/#studio), use **Open GLB**, **Add GLBs** or **Example**. **File** switches models. **Remove** drops one model. **Replace GLBs** and dropping GLBs on the viewport replace the list.
 2. Choose **Export → Portable project…** from any workspace. Tick the models to include and choose **Download ZIP**. Leaving all models unticked saves only the project data.
-3. Open [3DLab.html](https://qsolkcb.github.io/3DLab/3DLab.html) and choose **Export → Open project…** or drop the intact ZIP onto the viewport. The studio restores the selected model, clip, speed, time, blend and morph weights. If you omit the active file, the first included model takes its place. With no files the built-in loadout opens.
+3. Open [3DLab.html](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab.html) and choose **Export → Open project…** or drop the intact ZIP onto the viewport. The studio restores the selected model, clip, speed, time, blend and morph weights. If you omit the active file, the first included model takes its place. With no files the built-in loadout opens.
 
 Each project supports **8 GLBs, 64 MiB and 1,500,000 triangles combined**. Each file must also meet the [model limits](#3dl-001b--model-exchange). The ZIP keeps the original model bytes. Export a separate GLB to retain an edited finish or clip.
 
@@ -175,7 +202,7 @@ Choose **Export → Godot game kit… → The Scripting Floor → Run triggers**
 
 ## 3DL-005 · Signal Rush game kit
 
-[Download the playable Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) or build one from your own map with **Export → Godot game kit…**.
+[Download the playable Godot project](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab-Game-Kit.zip) or build one from your own map with **Export → Godot game kit…**.
 
 1. Extract the ZIP, open `Signal-Rush/project.godot` in Godot 4.5+ and press **F5**.
 2. Press **Enter** to play. Use **WASD**, mouse look, **Shift** to sprint and **Space** to jump. **Esc** pauses and **R** restarts.
@@ -197,8 +224,8 @@ Open the region in Blender using **File → Import → glTF 2.0**. Use material 
 
 Both editions include the aircraft source, game kit and viewer in **Export**.
 
-- [Kite.blend](https://qsolkcb.github.io/3DLab/media/Kite.blend) contains 26 named mesh objects and five materials. Open in Blender 4.3.2 or later. Export selected meshes, armatures and clips as binary glTF for Model studio.
-- [3DLab-Godot.zip](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip) contains a Godot 4.5+ preview project with Kite. Extract, open `project.godot`, press **F5** and drop a GLB into the viewer. Drag to orbit, scroll to zoom, **Space** spins and **R** resets. **P** pauses a clip and **C** changes clips. Three uncompressed examples are in `examples/`. Use **Current pose GLB** for a static Draco copy.
+- [Kite.blend](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/Kite.blend) contains 26 named mesh objects and five materials. Open in Blender 4.3.2 or later. Export selected meshes, armatures and clips as binary glTF for Model studio.
+- [3DLab-Godot.zip](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab-Godot.zip) contains a Godot 4.5+ preview project with Kite. Extract, open `project.godot`, press **F5** and drop a GLB into the viewer. Drag to orbit, scroll to zoom, **Space** spins and **R** resets. **P** pauses a clip and **C** changes clips. Three uncompressed examples are in `examples/`. Use **Current pose GLB** for a static Draco copy.
 
 <details>
 <summary>Regenerate the aircraft and viewer</summary>
@@ -248,7 +275,17 @@ The second run should report four successes and zero failures. The final inspect
 
 The [local JSON API](docs/AGENT-API.md) accepts requests on stdin or through an optional loopback HTTP listener. The [JavaScript SDK](site/agents/sdk.js) includes [TypeScript declarations](site/agents/sdk.d.ts). The [Rust CLI](cli/README.md) reads files or stdin and exports CSV for individual experiments. All three retain the `3dlab.agent/1` envelope.
 
-Get the **lab3d-linux-x86_64** kit from a [successful workflow run](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml) or build with Rust 1.88 or later. The first build needs access to the locked crates. Use fresh filenames for CSV exports.
+**Prebuilt Linux x86-64 kit.** Save the [CLI archive](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/lab3d-linux-x86_64.tar.gz) and [SHA256SUMS](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/SHA256SUMS) in a fresh directory. Run `sha256sum --check --ignore-missing SHA256SUMS` and confirm that the archive reports `OK`. Then extract the kit and verify its 105 files using the checksum list inside `lab3d/`.
+
+```sh
+tar -xzf lab3d-linux-x86_64.tar.gz
+cd lab3d
+sha256sum --check --quiet SHA256SUMS
+./lab3d inspect Project.json
+./lab3d batch Workbench.json
+```
+
+**Build from source.** Run these commands from the repository root with Rust 1.88 or later. The first build needs access to the locked crates. Use fresh filenames for CSV exports.
 
 ```sh
 cargo build --release --locked --manifest-path cli/Cargo.toml
@@ -307,15 +344,15 @@ Desktop WebGL 2 was verified on an NVIDIA GeForce RTX 5060 Ti. The software rend
 
 | Check | Recorded result |
 | --- | --- |
-| [Automated tests](https://github.com/QSOLKCB/3DLab/actions/runs/52475052964) | 103 Bun tests and 11 Rust tests passed. |
+| [v2.0.0 build](https://github.com/QSOLKCB/3DLab/actions/runs/52478475999) | 103 Bun tests and 11 Rust tests passed. |
 | [Gameplay balance](docs/qualification/balance.json) | 33 scripted profiles repeated at 30, 60, 120 and 144 Hz display schedules. |
 | [Visual consistency](docs/qualification/browsers.json) | All 20 HTTP and offline frame pairs matched within the same browser and renderer. |
 | [Portable projects](tests/qualification.py) | Ten exports preserved the six-model ZIP byte for byte across three browser engines. |
 | [Binary validation](tests/binary.py) | The offline browser, API, SDK and CLI agreed on 28 accepted and 105 rejected files. All rejected 1,000 single-bit ZIP changes. |
 | [Native replay](docs/SCRIPTING.md) | Godot matched 2,044 traces covering 732,296 ticks. |
-| [Release files](docs/QUALIFICATION.md#release-files) | Each build host reproduced its Linux kit under two file permission masks. The compiled executable and its checksum list differed across hosts. |
+| [Release files](docs/QUALIFICATION.md#release-files) | Each build host reproduced its Linux kit under two file permission masks. The executable and its checksum list differed across hosts. |
 
-GitHub Actions checks the simulations, agent interfaces, embedded Rust modules, game kit, viewer, release files and documentation links. A successful main build publishes the site and offline edition to GitHub Pages. The separate **3DLab-qualification** artifact records file sizes, SHA-256 digests and the checkout revision for that run.
+GitHub Actions checks the simulations, agent interfaces, embedded Rust modules, game kit, viewer, release files and documentation links. A successful main build publishes the site and offline edition to GitHub Pages. For the [v2.0.0 downloads](#release-downloads), use the published [qualification.json](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/qualification.json) from [`b4d3610`](https://github.com/QSOLKCB/3DLab/commit/b4d36108ecdd020bf985d882b47abc6d28d0f73d). Each later workflow produces its own report.
 
 <details>
 <summary>Run the core checks from source</summary>
@@ -359,4 +396,4 @@ See the [full browser matrix](docs/QUALIFICATION.md#reproduce), [release regress
 
 </details>
 
-[Full v2.0.0 release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Qualification report](docs/QUALIFICATION.md) · [Source revisions and attribution](docs/SOURCES.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE) · [2D Lab](https://github.com/QSOLKCB/2DLab)
+[Full v2.0.0 release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Qualification methods and results](docs/QUALIFICATION.md) · [Source revisions and attribution](docs/SOURCES.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE) · [2D Lab](https://github.com/QSOLKCB/2DLab)

@@ -29,8 +29,8 @@ The experiments export their own measurements. Save a project separately to keep
 
 ## Take a project offline
 
-1. Save the [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html) locally as `3DLab.html`. If it opens in the browser, use **Save page as** and choose HTML only.
-2. Download the [six-model example](https://qsolkcb.github.io/3DLab/agents/Portable.zip). Leave the ZIP intact.
+1. Download [3DLab.html](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/3DLab.html) from the v2.0.0 release.
+2. Download the [six-model example](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/Portable.zip). Leave the ZIP intact.
 3. Open the saved HTML, then choose **Export → Open project…** and select the ZIP. You can also drop the ZIP onto the viewport. The studio should open with six entries and the third model, **morph**, selected.
 4. Switch **File** to another model or edit a pose. Choose **Export → Portable project…**, tick the models to keep and select **Download ZIP**.
 5. Close the tab. With networking disabled, open the saved HTML again and load your new ZIP. Check the selected model, pose and settings.
@@ -78,7 +78,7 @@ From the repository root, run `bun examples/workbench.js site/agents/Workbench.j
 
 ### Check your first model in Rust
 
-On Linux x86-64, download **lab3d-linux-x86_64** from a successful [main build](https://github.com/QSOLKCB/3DLab/actions/workflows/lab.yml?query=branch%3Amain). Extract the artifact ZIP, then run the following in its directory.
+On Linux x86-64, download [lab3d-linux-x86_64.tar.gz](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/lab3d-linux-x86_64.tar.gz) and [SHA256SUMS](https://github.com/QSOLKCB/3DLab/releases/download/v2.0.0/SHA256SUMS) into a fresh directory. Run `sha256sum --check --ignore-missing SHA256SUMS` there and confirm that the archive reports `OK`. Then extract it and check the files inside.
 
 ```sh
 tar -xzf lab3d-linux-x86_64.tar.gz
@@ -92,7 +92,7 @@ The test chart has one 2 × 2 PNG and world dimensions of 3 × 2 × 0 metres. A 
 
 ### Check an offline build
 
-After building the standalone HTML and Linux agent kit, run `uv run --no-project python tools/qualify.py` from the checkout. Read `build/qualification.json` for the revision, file sizes and SHA-256 digests. See the [candidate checks](docs/QUALIFICATION.md) for the required inputs, browser tests and physical device gaps.
+After building the standalone HTML and Linux agent kit, run `uv run --no-project python tools/qualify.py` from the checkout. Read `build/qualification.json` for the revision, file sizes and SHA-256 digests. See the [qualification guide](docs/QUALIFICATION.md) for the required inputs, browser tests and physical device gaps.
 
 ## If something looks wrong
 
