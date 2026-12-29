@@ -25,7 +25,8 @@ import {setupTrack} from './track-panel.js';
 import {kitPanel} from './kit-panel.js';
 import {portablePanel} from './portable-panel.js';
 
-let screen=document.getElementById('screen'),forceSoftware=false,softwareTextures=true,importId=0;
+let screen=document.getElementById('screen'),forceSoftware=false,importId=0;
+const softwareOptions={softwareTextures:true,softwareCutouts:true,softwareMips:false};
 const $=id=>document.getElementById(id),vp=$('viewport'),clock=new Clock();
 const keys=new Set(),touchKeys=new Map(),config={};
 const hints={
@@ -299,10 +300,13 @@ async function load(newScene=true){
       }
     }
     if(gl.software){
-      const textures=$('softwareTextures');
-      textures.parentElement.hidden=false;
-      textures.checked=gl.textures=softwareTextures;
-      textures.onchange=()=>{softwareTextures=gl.textures=textures.checked;dirty=true;};
+      for(const [name,target,key] of [['softwareTextures',gl,'textures'],
+        ['softwareCutouts',gl.shadowMap,'cutouts'],['softwareMips',gl,'mipFilter']]){
+        const input=$(name);
+        input.parentElement.hidden=false;
+        input.checked=target[key]=softwareOptions[name];
+        input.onchange=()=>{softwareOptions[name]=target[key]=input.checked;dirty=true;};
+      }
     }
     const next=await createView(gl,id,state,o,placements());
     if(token!==epoch){next.dispose();view?.effects();return;}

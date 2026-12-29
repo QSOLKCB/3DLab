@@ -2,40 +2,31 @@
 // Perspective-correct base colour, one directional light and a CPU depth map.
 import * as T from 'three';
 import {Spans} from './spans.js';
-import {byte,pack,sample,textureData,blend} from './texels.js';
+import {byte,pack,sample,mipLevel,blend} from './texels.js';
 import {Shadows,positions} from './shadows.js';
+import {sampler} from './cpu-map.js';
 
-const wrap=m=>m===T.RepeatWrapping?'repeat':m===T.MirroredRepeatWrapping?'mirror':'clamp';
-function sampler(g,map){
-  const uv=g.attributes[map.channel?'uv'+map.channel:'uv'];
-  if(!uv||!map.image)return null;
-  const image=textureData(map);
-  if(!image)return null;
-  if(map.matrixAutoUpdate)map.updateMatrix();
-  return {image,uv,matrix:map.matrix.elements,srgb:map.colorSpace===T.SRGBColorSpace,
-    s:wrap(map.wrapS),t:wrap(map.wrapT),flip:map.flipY,
-    smooth:map.magFilter===T.LinearFilter&&map.minFilter!==T.NearestFilter};
-}
-const dims=new WeakMap();
-function projectedBuffer(geometry){
-  if(!dims.has(geometry))dims.set(geometry,new Float32Array(geometry.attributes.position.count*3));
-  return dims.get(geometry);
-}
-
-// Split a near-plane crossing face into one or two triangles. Clipping takes
-// place in camera space, before perspective division.
-function clip(a,b,c,near){
-  const out=[];
-  for(const [p,q] of [[a,b],[b,c],[c,a]]){
-    if(p[2]>=near)out.push(p);
-    if((p[2]>=near)!==(q[2]>=near)){
-      const t=(near-p[2])/(q[2]-p[2]);
-      out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,near,
-        p[3]+(q[3]-p[3])*t,p[4]+(q[4]-p[4])*t]);
+// A triangle clipped to the near/far slab has at most five vertices.
+// Keep the two polygon workspaces local to the renderer, including UVs.
+const polygon=()=>Array.from({length:5},()=>new Float64Array(5));
+function clip(points,count,out,plane,keepGreater){
+  let size=0;
+  for(let i=0;i<count;i++){
+    const p=points[i],q=points[(i+1)%count];
+    const inside=keepGreater?p[2]>=plane:p[2]<=plane;
+    if(inside)out[size++].set(p);
+    if(inside!==(keepGreater?q[2]>=plane:q[2]<=plane)){
+      const t=(plane-p[2])/(q[2]-p[2]),v=out[size++];
+      for(let k=0;k<5;k++)v[k]=p[k]+(q[k]-p[k])*t;
+      v[2]=plane;
     }
   }
-  return out;
+  return size;
 }
+function vertex(v,x,y,z,u,w){
+  v[0]=x;v[1]=y;v[2]=z;v[3]=u;v[4]=w;
+}
+
 export class Software {
   constructor(canvas){
     this.domElement=canvas;
@@ -45,6 +36,10 @@ export class Software {
     this.info={render:{triangles:0,calls:0,ms:0}};
     this.shadowMap=new Shadows();
     this.textures=true;
+    this.mipFilter=false;
+    this.modelView=new T.Matrix4();
+    this.projected=new Float32Array(0);
+    this.input=polygon();this.output=polygon();
     this.spans=new Spans();
     this.texel=new Float32Array(4);
     this.ratio=1;
@@ -127,13 +122,19 @@ export class Software {
   mesh(mesh,camera,p){
     const g=mesh.geometry,m=mesh.material,idx=g.index?.array;
     const colors=m.vertexColors&&g.attributes.color;
-    const tex=this.textures&&m.map?sampler(g,m.map):null;
+    if(m.opacity<m.alphaTest)return;
+    // Alpha coverage is geometry even when colour textures are switched off.
+    const tex=(this.textures||m.alphaTest>0)&&m.map?
+      sampler(g,m.map,this.mipFilter&&!m.alphaTest&&!m.transparent):null;
     if(!tex&&mesh.contactShade)return;
-    const mv=new T.Matrix4().multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements;
+    const mv=this.modelView.multiplyMatrices(camera.matrixWorldInverse,mesh.matrixWorld).elements;
     const start=g.drawRange.start;
     const end=Math.min(idx?idx.length:p.length/3,start+g.drawRange.count);
-    const v=projectedBuffer(g),w=this.w,h=this.h,f=this.f;
-    const near=camera.near;
+    if(start+2>=end)return;
+    // Each mesh is fully rasterised before the next transform.
+    if(this.projected.length<p.length)this.projected=new Float32Array(p.length);
+    const v=this.projected,w=this.w,h=this.h,f=this.f;
+    const near=camera.near,far=camera.far;
     const clipX=w/(2*f),clipY=h/(2*f);
     const sun=this.light,up=this.up;
     const fog=this.fog.color,density=this.fog.density;
@@ -142,7 +143,7 @@ export class Software {
     const side=g.closedBatch&&!m.wireframe?T.FrontSide:m.side;
     const base=m.color,fill=this.fill.color,ground=this.fill.groundColor,key=this.sun.color;
     this.info.render.calls++;
-    const face={tex,wire:m.wireframe,transparent:m.transparent,opacity:m.opacity,
+    const face={tex,colour:this.textures,wire:m.wireframe,transparent:m.transparent,opacity:m.opacity,
       alphaTest:m.alphaTest,write:m.depthWrite,mask:0,col:0,r:0,g:0,b:0,fr:0,fg:0,fb:0};
     for(let i=0;i<p.length;i+=3){
       const x=p[i],y=p[i+1],z=p[i+2];
@@ -154,7 +155,7 @@ export class Software {
     for(let k=start;k+2<end;k+=3){
       const i=idx?idx[k]*3:k*3,j=idx?idx[k+1]*3:i+3,q=idx?idx[k+2]*3:i+6;
       const az=v[i+2],bz=v[j+2],cz=v[q+2];
-      if(az<near&&bz<near&&cz<near)continue;
+      if((az<near&&bz<near&&cz<near)||(az>far&&bz>far&&cz>far))continue;
       const ax=v[i],bx=v[j],cx=v[q],ay=v[i+1],by=v[j+1],cy=v[q+1];
       if((ax>az*clipX&&bx>bz*clipX&&cx>cz*clipX)||(ax<-az*clipX&&bx<-bz*clipX&&cx<-cz*clipX)||
         (ay>az*clipY&&by>bz*clipY&&cy>cz*clipY)||(ay<-az*clipY&&by<-bz*clipY&&cy<-cz*clipY))continue;
@@ -183,7 +184,7 @@ export class Software {
       face.g=g0*clear*(m.isMeshBasicMaterial?1:ambient*(ground.g+(fill.g-ground.g)*sky)+direct*key.g);
       face.b=b*clear*(m.isMeshBasicMaterial?1:ambient*(ground.b+(fill.b-ground.b)*sky)+direct*key.b);
       face.fr=(1-clear)*fog.r;face.fg=(1-clear)*fog.g;face.fb=(1-clear)*fog.b;
-      if(!tex)face.col=pack(byte(face.r+face.fr),byte(face.g+face.fg),byte(face.b+face.fb));
+      if(!tex||!face.colour)face.col=pack(byte(face.r+face.fr),byte(face.g+face.fg),byte(face.b+face.fb));
       if(shadow){
         const slope=Math.min(255,Math.round(40/Math.max(.15,lit)));
         face.mask=lit>0?(slope<<8)|Math.round(255*clear*direct/(ambient+direct)):0;
@@ -196,11 +197,26 @@ export class Software {
         ub=d[0]*u1+d[3]*v1+d[6];vb=d[1]*u1+d[4]*v1+d[7];
         uc=d[0]*u2+d[3]*v2+d[6];vc=d[1]*u2+d[4]*v2+d[7];
       }
-      if(az>=near&&bz>=near&&cz>=near){
+      if(az>=near&&bz>=near&&cz>=near&&az<=far&&bz<=far&&cz<=far){
         this.face(face,ax,ay,az,ua,va,bx,by,bz,ub,vb,cx,cy,cz,uc,vc);
       }else{
-        const points=clip([ax,ay,az,ua,va],[bx,by,bz,ub,vb],[cx,cy,cz,uc,vc],near);
-        for(let t=2;t<points.length;t++)this.face(face,...points[0],...points[t-1],...points[t]);
+        let points=this.input,count=3;
+        vertex(points[0],ax,ay,az,ua,va);
+        vertex(points[1],bx,by,bz,ub,vb);
+        vertex(points[2],cx,cy,cz,uc,vc);
+        if(az<near||bz<near||cz<near){
+          count=clip(points,count,this.output,near,true);
+          points=this.output;
+        }
+        if(az>far||bz>far||cz>far){
+          const out=points===this.input?this.output:this.input;
+          count=clip(points,count,out,far,false);
+          points=out;
+        }
+        for(let t=2;t<count;t++){
+          const a=points[0],b=points[t-1],c=points[t];
+          this.face(face,a[0],a[1],a[2],a[3],a[4],b[0],b[1],b[2],b[3],b[4],c[0],c[1],c[2],c[3],c[4]);
+        }
       }
     }
   }
@@ -238,6 +254,13 @@ export class Software {
       }
       return;
     }
+    const levels=tex?.levels;
+    let ux,uy,vx,vy,zx,zy;
+    if(levels){
+      ux=dx0*(ua-uc)+dx1*(ub-uc);uy=dy0*(ua-uc)+dy1*(ub-uc);
+      vx=dx0*(va-vc)+dx1*(vb-vc);vy=dy0*(va-vc)+dy1*(vb-vc);
+      zx=dx0*(za-zc)+dx1*(zb-zc);zy=dy0*(za-zc)+dy1*(zb-zc);
+    }
     for(let y=top;y<=bottom;y++){
       spans.row(y,w);
       let a=dx0*(spans.left-x2)+dy0*(y-y2),b=dx1*(spans.left-x2)+dy1*(y-y2);
@@ -249,10 +272,17 @@ export class Software {
         if(z<=depth[index])continue;
         let col=s.col,alpha=s.opacity;
         if(tex){
-          sample(tex,(a*ua+b*ub+c*uc)/z,(a*va+b*vb+c*vc)/z,rgba);
+          const u=(a*ua+b*ub+c*uc)/z,v=(a*va+b*vb+c*vc)/z;
+          let image=tex.image;
+          if(levels){
+            // Quotient rule for perspective-correct UV gradients.
+            const sw=image.width/z,sh=image.height/z;
+            image=levels[mipLevel(levels,(ux-u*zx)*sw,(vx-v*zx)*sh,(uy-u*zy)*sw,(vy-v*zy)*sh)];
+          }
+          sample(tex,u,v,rgba,image);
           alpha*=rgba[3];
           if(alpha<s.alphaTest)continue;
-          col=pack(byte(s.r*rgba[0]+s.fr),byte(s.g*rgba[1]+s.fg),byte(s.b*rgba[2]+s.fb));
+          if(s.colour)col=pack(byte(s.r*rgba[0]+s.fr),byte(s.g*rgba[1]+s.fg),byte(s.b*rgba[2]+s.fb));
         }
         pixels[index]=s.transparent?blend(col,pixels[index],alpha):col;
         if(s.write)depth[index]=z;

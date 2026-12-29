@@ -44,8 +44,8 @@ export function address(i,n,mode){
   }
   return i<0?0:n-1;
 }
-export function sample(t,u,v,out){
-  const {width:w,height:h,data:p}=t.image;
+export function sample(t,u,v,out,image=t.image){
+  const {width:w,height:h,data:p}=image;
   const lut=t.srgb?srgb:linear;
   const shift=t.smooth?.5:0,x=u*w-shift,y=v*h-shift;
   const i=Math.floor(x),j=Math.floor(y);
@@ -70,4 +70,51 @@ export function blend(front,back,a){
   return pack(Math.round((front&255)*a+(back&255)*b),
     Math.round((front>>8&255)*a+(back>>8&255)*b),
     Math.round((front>>16&255)*a+(back>>16&255)*b));
+}
+
+// Cache by decoded image, not by material. A texture version change replaces
+// the image. Cap extra storage and synchronous construction on large imports.
+const pyramids=[new WeakMap(),new WeakMap()];
+export function mipmaps(image,srgbSpace){
+  if(image.width*image.height>1048576)return null;
+  const cache=pyramids[Number(srgbSpace)];
+  if(cache.has(image))return cache.get(image);
+  const levels=[image],lut=srgbSpace?srgb:linear;
+  let {width:w,height:h,data:src}=image;
+  while(w>1||h>1){
+    const width=Math.max(1,w>>1),height=Math.max(1,h>>1);
+    const data=new Uint8Array(4*width*height);
+    // Area weights include the last row and column for odd extents.
+    for(let y=0;y<height;y++){
+      const top=y*h/height,bottom=(y+1)*h/height;
+      for(let x=0;x<width;x++){
+        const left=x*w/width,right=(x+1)*w/width;
+        let r=0,g=0,b=0,a=0;
+        for(let j=Math.floor(top);j<bottom;j++){
+          const dy=Math.min(j+1,bottom)-Math.max(j,top);
+          for(let i=Math.floor(left);i<right;i++){
+            const weight=dy*(Math.min(i+1,right)-Math.max(i,left));
+            const k=4*(j*w+i);
+            r+=weight*lut[src[k]];g+=weight*lut[src[k+1]];
+            b+=weight*lut[src[k+2]];a+=weight*src[k+3];
+          }
+        }
+        const scale=1/((right-left)*(bottom-top)),k=4*(y*width+x);
+        data[k]=srgbSpace?byte(r*scale):Math.round(255*r*scale);
+        data[k+1]=srgbSpace?byte(g*scale):Math.round(255*g*scale);
+        data[k+2]=srgbSpace?byte(b*scale):Math.round(255*b*scale);
+        data[k+3]=Math.round(a*scale);
+      }
+    }
+    levels.push({width,height,data});
+    w=width;h=height;src=data;
+  }
+  cache.set(image,levels);
+  return levels;
+}
+
+// Nearest mip level from the longer screen-space derivative in texels.
+export function mipLevel(levels,ux,vx,uy,vy){
+  const size=Math.max(ux*ux+vx*vx,uy*uy+vy*vy);
+  return size<2?0:Math.min(levels.length-1,Math.round(.5*Math.log2(size)));
 }

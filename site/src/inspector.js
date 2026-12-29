@@ -29,6 +29,8 @@ export function inspector(id,o,change){
     row('Renderer','<select id="rendererMode"><option>Auto</option><option>Software</option></select>')+
     slider('resolution','Render scale')+
     '<label class="field" hidden>Textures<input type="checkbox" id="softwareTextures"></label>'+
+    '<label class="field" hidden>Mip filtering<input type="checkbox" id="softwareMips"></label>'+
+    '<label class="field" hidden>Cutout shadows<input type="checkbox" id="softwareCutouts"></label>'+
     toggle('shadow','Shadows')+toggle('wire','Wireframe')+(id==='flag'?toggle('cull','Occlusion culling'):''));
   const kit='<button id="nativeKit" class="wide">Godot game kit…</button>';
   const aim=slider('sens','Look sensitivity')+slider('jump','Jump impulse')+toggle('invert','Invert Y');

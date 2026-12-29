@@ -24,6 +24,7 @@ export function removeModel(){
 export const hasModel=()=>!!imported;
 export const modelName=o=>o.asset==='Imported GLB'?imported?.name:o.asset==='Kite'?'Kite':o.gun;
 export const examples={
+  iris:'Iris · Cutout',
   lift:'Lift · Rig + morph','lift-packed':'Lift · Meshopt',
   animation:'Rotor · Animation',skin:'Coupling · Skin',morph:'Bellows · Morph',
   draco:'Rotor · Draco',meshopt:'Rotor · Meshopt'

@@ -1,6 +1,7 @@
 // Directional CPU shadow map. Project all light-visible casters, including
 // objects outside the camera frustum. Coordinates are in texels and light depth.
 import * as T from 'three';
+import {Cutout,sampler} from './cpu-map.js';
 import {DepthMap} from './depth-map.js';
 
 const buffers=new WeakMap();
@@ -19,6 +20,8 @@ export class Shadows extends DepthMap {
   constructor(){
     super();
     this.enabled=false;
+    this.cutouts=true;
+    this.local=new T.Matrix4();
     this.transform=new T.Matrix4();
     this.fromCamera=new T.Matrix4();
   }
@@ -34,7 +37,16 @@ export class Shadows extends DepthMap {
     this.bias=(cam.right-cam.left)/(n*(cam.far-cam.near));
   }
   cast(mesh,p){
-    const m=new T.Matrix4().multiplyMatrices(this.transform,mesh.matrixWorld).elements;
-    this.castTriangles(m,p,mesh.geometry.index?.array);
+    const {geometry:g,material}=mesh;
+    const {start,count}=g.drawRange;
+    if(!count)return;
+    let cutout=null;
+    if(this.cutouts&&material.alphaTest>0){
+      if(material.opacity<material.alphaTest)return;
+      const tex=material.map&&sampler(g,material.map);
+      if(tex)cutout=new Cutout(tex,material.opacity,material.alphaTest);
+    }
+    const m=this.local.multiplyMatrices(this.transform,mesh.matrixWorld).elements;
+    this.castTriangles(m,p,g.index?.array,start,count,cutout);
   }
 }

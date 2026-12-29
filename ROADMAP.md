@@ -47,7 +47,13 @@ Mesh attachments beyond the joint marker, keying reach adjustments, exact STEP a
 
 [Signal Grove and the engineering report](docs/WORLD-EDITOR.md) cover connected terrain finishes, solid cargo and trees, beacon lighting, grouped placement selection, grid snapping, undo and redo, route and collision views, portable projects and native validation. Both renderers produced identical portable projects and game kits. Godot verified the compiled layout through capture at tick 5,790.
 
-The editor works on flat Signal Rush tiles. Cloudbreak height editing, free transforms, nested scene hierarchy, imported prop placement, independent collision shapes, dynamic lamps, Godot scenery reconstruction and physical device testing remain open. The next proposed mission is **3DL-R007 · The Software Renderer**.
+The editor works on flat Signal Rush tiles. Cloudbreak height editing, free transforms, nested scene hierarchy, imported prop placement, independent collision shapes, dynamic lamps, Godot scenery reconstruction and physical device testing remain open.
+
+### 3DL-R007 · The Software Renderer · cutouts, clipping and filtering implemented
+
+[The Iris study](docs/SOFTWARE-RENDERER.md) compares software and WebGL cutout shadows, masked colour, active draw ranges, near and far clipping and optional mip filtering. The original five fixed views matched the baseline on each backend. Iris retained the sampled pose through forced context loss offline. The colour pass now reuses one projection buffer.
+
+Two timing pairs varied too much to establish a general speedup. Vertex alpha, separate alpha maps, translucent shadows, material lighting, smoother mip transitions, sustained low-power performance and physical GPU and phone checks remain open. The next proposed mission is **3DL-R008 · The Interchange**.
 
 ### Proposed mission sequence
 
@@ -55,7 +61,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R007 · THE SOFTWARE RENDERER | Improve rasterisation, sampling, alpha-aware shadows, clipping, depth, lighting and low-end performance. |
 | 3DL-R008 · THE INTERCHANGE | Test Blender, Godot, GLB, Level-Edit and portable exchange including terrain reconstruction, animated assets, materials and reproducible generation. |
 | 3DL-R009 · THE SCRIPTING FLOOR | Compare local Lua, Wasmoon and GDScript events, deterministic order, execution limits, checkpoint triggers and replay. |
 | 3DL-R010 · THE NATIVE ACCELERATOR | Benchmark Rust, C/C++, WebAssembly and compiler experiments against JavaScript before adopting an alternative. |
@@ -67,7 +72,7 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 | Review | Controlled change | What would justify keeping it |
 | --- | --- | --- |
 | 3DL-004 · Shadow stability ([R002 evidence](docs/SHADOW-PAN.md)) | Keep [tick 480](docs/LIGHTING.md) fixed. Pan across the gantry with three 512² maps, then try grid snapping and split blending separately. | Compare unchanged world points for shimmer and the 1024² reference for edge loss. Save the worst crop and the time and memory cost. Check the stationary chase, overhead and kerb views again. |
-| 3DL-001D · Software rendering | Add an alpha-cutout caster to the [five fixed views](docs/RENDERING.md). Test filtered textures separately from shadow changes. | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
+| 3DL-001D · Software rendering | Repeat the [Iris cutout and filtering checks](docs/SOFTWARE-RENDERER.md) on low-power hardware alongside the [five fixed views](docs/RENDERING.md). | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
 | 3DL-002 · Driving physics ([R003 evidence](docs/PHYSICS.md)) | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
 
 ### Animated asset verification · [Lift evidence](docs/ANIMATION.md)
@@ -94,7 +99,7 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 
 ## 3DL-001B · Model exchange · implemented
 
-- [Seven examples](README.md#3dl-001b--model-exchange) cover two animation clips, a weighted two-joint skin, a morph target, Draco and Meshopt. The lab runs them through the local GLB importer.
+- [Eight examples](README.md#3dl-001b--model-exchange) cover two animation clips, a weighted two-joint skin, a morph target, cutout shadows, Draco and Meshopt. The lab runs them through the local GLB importer.
 - Play, pause, select a clip, scrub time, change speed or set a morph weight. WebGL 2 and the software renderer both show the deformation.
 - Export the unchanged original or bake an uncompressed static pose. The Godot viewer plays embedded clips in uncompressed models and accepts baked poses from compressed examples.
 - [Browser checks](tests/models.py) monitor requests with networking disabled, verify the five originals byte for byte and re-import each pose. [Bun tests](tests/exchange.test.js) cover invalid rigs, tracks, shapes, compressed ranges and external references.
@@ -145,7 +150,7 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 - [Terrain](site/agents/Terrain.json) replays 1, 5 and 20 km flights. The fixed-camera cost model matched both renderers at all 501 [stations](docs/terrain.csv) per reference seed. Each 20 km flight compared 43,050 vertex pairs.
 - [Lighting](site/agents/Lighting.json) rebuilds the cascades, ground bake and contact rays for chase, overhead and kerb. The five budget rows and four isolated passes per view matched [3DL-004](docs/lighting.json).
 - Native [project validation](cli/src/project.rs) checks the six configurations, sound recipes, Level-Edit maps and plans, including reachability and survey constraints. The parity suite runs across all three interfaces with networking blocked.
-- [Native portable validation](docs/AGENT-API.md#portable-zip-and-glb-validation) verifies stored ZIPs, embedded GLBs, standalone GLBs and poses without extracting files. Rust, the API, SDK and offline Chromium agreed on 26 accepted and 105 rejected fixtures. All rejected 1,000 single-bit ZIP changes.
+- [Native portable validation](docs/AGENT-API.md#portable-zip-and-glb-validation) verifies stored ZIPs, embedded GLBs, standalone GLBs and poses without extracting files. Rust, the API, SDK and offline Chromium agreed on 28 accepted and 105 rejected fixtures. All rejected 1,000 single-bit ZIP changes.
 - [Decoded textures, world bounds and material probes](docs/AGENT-API.md#texture-bounds-and-material-reports) cover the imported pose and fixed UV sample. Chromium independently checked decoded image channels, Three.js material settings and precise scene bounds.
 
 ### Release preparation
@@ -159,7 +164,7 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Blender reproducibility | The rebuilt Kite has the same oriented triangles and materials. Triangle order varied in four index views. | Check deterministic ordering across Blender runs before claiming byte-identical regeneration. |
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Investigate tangent morphs, eight-weight skinning and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
-| Software rendering | Live gameplay uses base colour, face lighting and one directional map. Transparent cutouts cast solid silhouettes. Copper Run took 51 ms at the median in the recorded run. | Test alpha-aware casters, mip filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
+| Software rendering | Live gameplay uses base colour, face lighting and one directional map. Base-colour cutouts cast masked shadows. Mip filtering is optional. | Test vertex alpha, trilinear filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
 | Physical GPUs | SwiftShader, Mesa llvmpipe and Canvas 2D exercised. No exposed GPU. | Run the [desktop probe](tests/native_gpu.py) on discrete and integrated GPUs. Check the five previews against browser diagnostics and record the actual adapter and driver. |
 | Mobile touch | Chromium emulation passed driving, flight, movement, aim, firing and interruption checks. | Repeat on Android Chrome and iOS Safari. Check two fingers, rotation, release and background/resume on physical screens. |
 | Hardware audio | Web Audio signals and a PulseAudio virtual monitor measured. | Listen on speakers and stereo headphones. Check channel order, game sound, mute and recovery after backgrounding. |

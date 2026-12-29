@@ -2,6 +2,10 @@
 
 [Material Foundry](MATERIALS.md) compares generated base colour, normals, metallic-roughness, filtering and studio reflections at a fixed pose. Software previews base colour and filtering and exports the full maps.
 
+## 3DL-R007 · The Software Renderer
+
+[Cutout and mip comparisons, clipping, timing data and recovery](SOFTWARE-RENDERER.md) extend the original five views below. In the [frame comparison](../site/references.html#cutout), select **Cutout** or **Mip filter** and switch the right side between WebGL 2 and the corresponding CPU control. The original 3DL-001D timing bars remain historical.
+
 ## Cloudbreak detail
 
 Living uses the same indexed terrain and shrinking canopy geometry on both paths. Software honours the active index range. It still transforms the full vertex array, shades faces and paints a separate sky. WebGL uses vertex normals and a sky draw. [Paired measurements](REFINERY.md) include a synchronous WebGL readback. The older five fixed views below use a different protocol.
@@ -44,7 +48,7 @@ The [harness](../tests/rendering.js) advances the same input by two 120 Hz ticks
 
 - The [sampler](../site/src/texels.js) reads local RGBA data, canvas maps and decoded embedded images. It applies base-colour UV transforms, nearest or bilinear filtering, linear-light colour multiplication and alpha testing. Decoded browser images are scaled for CPU sampling to at most 4,096 pixels per edge and 4,194,304 pixels total. The source GLB is unchanged.
 - The [CPU renderer](../site/src/software.js) uses flat face lighting, vertex tints, a simplified sky and fog. It sorts transparent meshes by origin. Fine texture detail may shimmer without mipmaps. Use WebGL 2 for full material shading.
-- The [directional pass](../site/src/shadows.js) draws visible casters in light space, including off-camera meshes. It shares the current skin and morph pose with the colour pass. A slope-dependent bias and four filtered depth comparisons shade visible receivers. The map is 384 × 384 during play and 640 × 640 when paused. Alpha-cutout casters cast the full triangle silhouette. The car also has a textured contact patch.
+- The [directional pass](../site/src/shadows.js) draws visible casters in light space, including off-camera meshes. It shares the current skin and morph pose with the colour pass. A slope-dependent bias and four filtered depth comparisons shade visible receivers. The map is 384 × 384 during play and 640 × 640 when paused. Base-colour alpha masks now affect the shadow map. Disable Cutout shadows for the original solid silhouette. The car also has a textured contact patch.
 - The [portable transfer check](../tests/portable.py) exercises a textured GLB in a clean offline browser. In software mode it checks that disabling the embedded paint texture changes the rendered pixels and re-enabling it restores the frame exactly.
 
 ## Reproduce

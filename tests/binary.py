@@ -109,7 +109,10 @@ def cases(preexec):
     assert digest(sample) == '19c736b02f922b1a4353d7146bd34e08cac73e6b09cd278d9f6c74886190f908'
     yield 'studio', 'zip', sample, True
     yield 'empty', 'zip', archive(), True
-    yield 'full', 'zip', archive([raw for name,raw in models.items() if not name.startswith("lift")]), True
+    # Freeze the eight-model geometry oracle as the example library grows.
+    full = ('animation','draco','foundry','kite','meshopt','morph','skin','swift')
+    yield 'full', 'zip', archive([models[name] for name in full]), True
+    yield 'cutout-rig', 'zip', archive([models[name] for name in ('iris','lift','lift-packed')]), True
     yield 'duplicates', 'zip', archive([models['skin']]*2), True
     anim = models['animation']
     yield from surfaces.cases(change, sparse_triangle(), archive, models)
