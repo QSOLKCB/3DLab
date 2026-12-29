@@ -4,6 +4,8 @@
 
 ![The Rampart misses gate 3 at 140% lateral grip. All three speed curves share a time cursor.](test-track.png)
 
+The [R003 comparison](PHYSICS.md) adds Mako and Rampart reference inputs. This page keeps the original nine Jackal-input laps as a control.
+
 ## What changed on one 1,000 m lap?
 
 All three cars got faster and spent less time at the tyre limit as lateral grip increased. Gate accuracy depended on when each car arrived. The steering was timed for the Jackal, so these results describe one input trace. A driver who adapts to each car could get different results.

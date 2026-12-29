@@ -459,3 +459,19 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 .panActions{display:grid;grid-template-columns:1fr 1.55fr;gap:6px}
 .panActions button{background:var(--low);border:1px solid var(--line);padding:0 4px;font-size:13px}
 .panActions button:hover{background:#343741}
+
+#trackSweep{padding:0 0 8px}
+#trackSweep summary{display:flex;align-items:center;height:40px;font-size:14px}
+.sweepTools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sweepTools select{margin-left:6px}
+#trackSweep p{color:#adb4c2}
+.sweepTable{overflow:auto}
+.sweepTable table{width:100%;white-space:nowrap;text-align:right;border-collapse:collapse;font-size:13px}
+.sweepTable th,.sweepTable td{padding:5px 8px}
+.sweepTable th{color:#adb4c2;font-weight:500}
+.sweepTable :is(th,td):is(:first-child,:nth-child(2),:last-child){text-align:left}
+.sweepTable tr:nth-child(3n+1){border-top:1px solid var(--line)}
+.sweepTable button{height:30px;font-size:13px;width:100%;justify-content:flex-start}
+.sweepTable .clean{color:#88e8d1}
+.sweepTable .misses{color:#ffac9c}
+.sweepTable tr.current{background:#213239}

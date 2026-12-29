@@ -23,7 +23,13 @@ Open checks include moving-camera comparisons on physical GPUs, phones, low-powe
 
 [Pan results, worst crops and raw captures](docs/SHADOW-PAN.md) cover nine lateral positions for each of the three cameras at tick 480. Three 512² maps use a free grid, snapped grid, blended splits or both changes. The middle Original frame reproduced the stationary directional mask in each view. Snapping reduced mean drift in all three. Blending spread the transition over more points and increased mean drift in the snapped kerb view.
 
-Keep the stationary [3DL-004 controls](docs/LIGHTING.md). These pans isolate directional maps. Moving contacts and ambient occlusion, material and atmosphere comparisons, rotation, animated casters, live WebGL cascades and physical GPU timings remain open. The next proposed mission is **3DL-R003 · The Physics Engine**.
+Keep the stationary [3DL-004 controls](docs/LIGHTING.md). These pans isolate directional maps. Moving contacts and ambient occlusion, material and atmosphere comparisons, rotation, animated casters, live WebGL cascades and physical GPU timings remain open.
+
+### 3DL-R003 · The Physics Engine · reference sweeps and numerical checks implemented
+
+[27 measured laps and matched gate captures](docs/PHYSICS.md) separate steering timing from chassis and lateral grip. Each stock chassis cleared all gates on its own recording. The Jackal control still reproduces Rampart’s 2.6 cm miss. Braking, barrier response, swept collisions, rigid rotation and straight assisted flight have independent checks. A sprung mass probe measures integration error in isolation.
+
+Wheel suspension, tyre load transfer, multi-body contacts, aerodynamic flight, physical telemetry and device validation remain open. Live handling and replay formats are unchanged. The next proposed mission is **3DL-R004 · The Material Foundry**.
 
 ### Proposed mission sequence
 
@@ -31,7 +37,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R003 · THE PHYSICS ENGINE | Independently validate vehicle dynamics, suspension, tyres, traction, braking, collisions, rigid bodies and flight physics. |
 | 3DL-R004 · THE MATERIAL FOUNDRY | Evaluate physically based materials, procedural textures, normal maps, roughness, metallic surfaces, reflections, filtering and authoring. |
 | 3DL-R005 · THE ANIMATION ENGINE | Extend skeletal and morph playback, blending, inverse kinematics, attachments, editable clips and GLB exchange. |
 | 3DL-R006 · THE WORLD EDITOR | Edit terrain, objects, vegetation, collisions and lights with snapping, history, scene hierarchy and portable projects. |
@@ -48,7 +53,7 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 | --- | --- | --- |
 | 3DL-004 · Shadow stability ([R002 evidence](docs/SHADOW-PAN.md)) | Keep [tick 480](docs/LIGHTING.md) fixed. Pan across the gantry with three 512² maps, then try grid snapping and split blending separately. | Compare unchanged world points for shimmer and the 1024² reference for edge loss. Save the worst crop and the time and memory cost. Check the stationary chase, overhead and kerb views again. |
 | 3DL-001D · Software rendering | Add an alpha-cutout caster to the [five fixed views](docs/RENDERING.md). Test filtered textures separately from shadow changes. | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
-| 3DL-002 · Driving physics | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
+| 3DL-002 · Driving physics ([R003 evidence](docs/PHYSICS.md)) | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
 
 ### Then · Take one animated asset all the way through
 
@@ -144,7 +149,7 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Mobile touch | Chromium emulation passed driving, flight, movement, aim, firing and interruption checks. | Repeat on Android Chrome and iOS Safari. Check two fingers, rotation, release and background/resume on physical screens. |
 | Hardware audio | Web Audio signals and a PulseAudio virtual monitor measured. | Listen on speakers and stereo headphones. Check channel order, game sound, mute and recovery after backgrounding. |
 | Desktop drops | Thunar → packaged Godot 4.8 passed on a virtual X11 desktop. | Repeat with a physical mouse on native Wayland, Windows Explorer and macOS Finder, including rejection and recovery. |
-| Test track | The reference trace is timed for the Jackal. Personal traces retain up to 90 seconds of input and use the starting setup. | Repeat the sweep with Mako and Rampart reference drives to separate steering timing from chassis effects. |
+| Test track | Three frozen steering traces replay across all three chassis. Personal traces retain up to 90 seconds of input and use the starting setup. | Compare combined braking and cornering with independently measured inputs. Qualify suspension before coupling it to live tyre loads. |
 | Terrain | Matched generated edges up to 20 km and seven camera crossings per renderer on one seed. | Extend to 100 km, physical GPUs, low flight, shadow changes, extreme camera angles and transitions between detail levels. |
 | Lighting | Fixed software stills plus directional-only lateral sweeps with optional snapping and split blending. | Repeat with rotation, moving casters, contacts and a static ground bake. Measure frame time and memory for live WebGL 2 cascades on physical GPUs, including the bake and contact costs. |
 | Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |

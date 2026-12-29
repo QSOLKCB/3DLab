@@ -102,6 +102,27 @@ def check(browser,url,offline,renderer):
     assert '11.033 s' in el('#trackGate').inner_text()
     stock=json.loads(download('json'))
     assert stock['runs']==stock['stock']==report['stock']
+    # Track the same gate through the three references without resetting grip.
+    for key in ('mako','rampart'):
+        el('#trackSource').select_option(key)
+        trial=json.loads(download('json'))
+        assert trial['lateral']==100
+        fixture=json.loads((ROOT/f'site/agents/{key.title()}.json').read_bytes())
+        assert trial['trace']==fixture['trace']
+        assert int(el('#trackSeek').input_value())==trial['runs'][2]['crossings'][2]['tick']
+    el('#trackSweep summary').click()
+    el('#sweepCar').select_option('Rampart')
+    assert el('#sweepRows tr').count()==9
+    with page.expect_download() as save:
+        el('#sweepCSV').click()
+    assert save.value.path().read_bytes()==(ROOT/'docs/physics.csv').read_bytes()
+    el('#sweepRows [data-source=reference][data-lateral="140"]').click()
+    assert el('#trackSeek').input_value()=='1323'
+    assert el('.miss[aria-current]').inner_text()=='3'
+    page.set_viewport_size(dict(width=320,height=768))
+    assert el('#trackPanel').evaluate('e=>e.scrollWidth===e.clientWidth')
+    page.set_viewport_size(dict(width=1280,height=800))
+    el('#trackSweep summary').click()
     set_slider('#lateralGrip',77)
     assert el('#lateralValue').inner_text()=='77%'
     upload(b' '*(1048576+1))

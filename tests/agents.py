@@ -33,8 +33,8 @@ def block_network():
         raise RuntimeError('seccomp_load failed')
 
 
-def expected():
-    with ORACLE.open() as source:
+def expected(path=ORACLE):
+    with path.open() as source:
         return [dict(lateral=int(r['lateral_pct']), chassis=r['chassis'], ticks=int(r['ticks']),
                      finishSeconds=float(r['finish_s']), metres=float(r['distance_m']),
                      averageKmh=float(r['avg_kmh']), peakKmh=float(r['peak_kmh']),
@@ -108,6 +108,20 @@ else:
         assert dest.read_bytes() == ORACLE.read_bytes()
         changes = json.loads(run(SDK+[source, '--compare']))
         assert changes[2]['addedMisses'] == [3] and changes[2]['finishTickDelta'] == -11
+
+        # Independently replay both frozen R003 traces with the Rust engine.
+        with (ROOT/'docs/physics.csv').open() as stream:
+            table = list(csv.DictReader(stream))
+        for name in ('Mako', 'Rampart'):
+            fixture = ROOT/f'site/agents/{name}.json'
+            native = work/f'{name}.csv'
+            trial = request('sweep', input=json.loads(fixture.read_bytes()))
+            assert trial == reply(SDK+[fixture]) == reply([CLI, 'sweep', fixture, '--csv', native])
+            assert trial['result']['runs'] == expected(native)
+            with native.open() as stream:
+                assert [dict(trace=name, **r) for r in csv.DictReader(stream)] == [
+                    r for r in table if r['trace'] == name]
+            native.unlink()
 
         # No trusted answers. Replay must recompute from controls.
         forged = dict(track, runs=[{'ticks': 1}], stock=None)
@@ -305,7 +319,7 @@ else:
                            None if report['ok'] else 'PROJECT')
             assert native == report, doc['map']
         print('Project parity', accepted, 'accepted and', fuzz-accepted, 'rejected', flush=True)
-    print('Network blocked' if offline else 'Normal run', '· 9 laps matched across API, SDK and Rust',
+    print('Network blocked' if offline else 'Normal run', '· 27 laps matched across API, SDK and Rust',
           '· CSV identical · malformed inputs and output collisions rejected',
           '· extra traces', fuzz, flush=True)
 
