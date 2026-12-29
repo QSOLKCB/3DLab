@@ -56,6 +56,8 @@ In **Cloudbreak → Terrain**, choose **Living · high**, open **Terrain region 
 
 Try the [World Editor](docs/WORLD-EDITOR.md) in **Level editor**. Turn on **Route**, choose Pine and replace a wall beside the starting lane. Use **Find placement** to select the tree and **Move** to put it on empty floor. Check **Collision** before playing. Use **Save project JSON** or **Portable project** to keep your scenery.
 
+For a first [scripting experiment](docs/SCRIPTING.md), start with the unchanged Signal Rush map. Choose **Export → Godot game kit… → The Scripting Floor → Run triggers**. Click **Tick 215**. The runner visits checkpoint 2 on the way to the flag. Scrub back through the return leg to see why this checkpoint fires only once. Choose **Save run JSON** to keep it, then **Check run…** to verify it.
+
 Open the [level editor](https://qsolkcb.github.io/3DLab/#editor). Paint a wall and check that both relays, the flag and the return route remain reachable. Choose **Godot game kit…** to export a playable project. Extract the ZIP, open `Signal-Rush/project.godot` in Godot 4.5 or later, press **F5** and then **Enter**. Press **T** to compare the exported browser replay with Godot. The [separate GLB viewer](README.md#blender-and-godot) is for model previews.
 
 ## Optional local tools

@@ -59,7 +59,13 @@ Two timing pairs varied too much to establish a general speedup. Vertex alpha, s
 
 [Exchange report, GPU evidence and reproduction](docs/INTERCHANGE.md) cover welded Cloudbreak regions, Meshopt expansion, Blender import and return, Godot collision meshes, animation and Signal Rush scenery, Level-Edit compatibility and portable archives. Chromium ran on a verified RTX 5060 Ti across all four games and Model studio, including the 100 km survey.
 
-First-frame pixel variation on this adapter remains under investigation. Direct compressed playback in Godot, arbitrary animated material edits, exact native lighting, terrain editing, integrated graphics and physical mobile checks remain open. The next proposed mission is **3DL-R009 · The Scripting Floor**.
+First-frame pixel variation on this adapter remains under investigation. Direct compressed playback in Godot, arbitrary animated material edits, exact native lighting, terrain editing, integrated graphics and physical mobile checks remain open.
+
+### 3DL-R009 · The Scripting Floor · bounded route observers implemented
+
+[Trigger editor, comparison captures and verification](docs/SCRIPTING.md) cover zones, once-only checkpoints, objective events, fixed order, cancellation and replay limits. The browser records Signal Rush at 120 Hz. Native Lua, Wasmoon under Bun and an offline worker matched the edited log. Godot independently reproduced movement and triggers across 1,022 scripted traces alongside 1,022 original runs.
+
+Rules observe generated routes. Live gameplay actions, editable Lua source, full-budget worker timing, per-tick Cloudbreak triggers and physical mobile checks remain open. The next proposed mission is **3DL-R010 · The Native Accelerator**.
 
 ### Proposed mission sequence
 
@@ -67,7 +73,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R009 · THE SCRIPTING FLOOR | Compare local Lua, Wasmoon and GDScript events, deterministic order, execution limits, checkpoint triggers and replay. |
 | 3DL-R010 · THE NATIVE ACCELERATOR | Benchmark Rust, C/C++, WebAssembly and compiler experiments against JavaScript before adopting an alternative. |
 | 3DL-R011 · THE AGENT WORKBENCH | Expand the JSON API, SDK and Rust CLI for headless experiments, batch validation, automated inspection and repeatable reports. |
 | 3DL-R012 · THE FINAL QUALIFICATION | Repeat the audit, visual regressions, balance and adversarial tests, hardware and offline checks, documentation and release preparation. |
@@ -146,7 +151,7 @@ Four playable scenes, a route-checked level editor, a model studio, local sound 
 
 - [Export a playable level](https://qsolkcb.github.io/3DLab/#editor) or download the [default Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip). The native game builds the arena from compiled Level-Edit tiles and accepts local map drops. The existing GLB viewer stays separate.
 - Both engines run the same input sequence at 120 Hz. [Parity checks](docs/GAME-KIT.md) compare route selection, movement, blocked axes, jumps, relay activation, gate openings and crossings, flag pickup, return and capture. Automated runs leave local records unchanged.
-- The native suite exercises the extracted ZIP with 1,022 traces, 15 invalid maps and a deliberate one-tick mismatch. Chromium exported matching custom ZIPs online and offline. A windowed Godot 4.8 session completed both the automatic replay and a separate keyboard-controlled capture.
+- The native suite exercises the extracted ZIP with 2,044 traces, 15 invalid maps and deliberate relay and checkpoint mismatches. Chromium exported matching custom ZIPs online and offline. A windowed Godot 4.8 session completed both the automatic replay and a separate keyboard-controlled capture.
 
 ## 3DL-006 · API, SDK and Rust CLI for AI agents · implemented for 3DL-002 through 3DL-004
 
@@ -177,7 +182,7 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Test track | Three frozen steering traces replay across all three chassis. Personal traces retain up to 90 seconds of input and use the starting setup. | Compare combined braking and cornering with independently measured inputs. Qualify suspension before coupling it to live tyre loads. |
 | Terrain | Matched 207,350 vertex pairs in 100 km on the RTX. Seven warmed crossings matched exactly. | Study first-frame variation, continuous banking and live changes between detail levels. |
 | Lighting | Fixed software stills plus directional-only lateral sweeps with optional snapping and split blending. | Repeat with rotation, moving casters, contacts and a static ground bake. Measure frame time and memory for live WebGL 2 cascades on physical GPUs, including the bake and contact costs. |
-| Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
+| Scripting | [Signal Rush observers](docs/SCRIPTING.md) match Lua and Godot on the example route. The separate Cloudbreak probe samples stations. | Test sustained workloads, live input traces and per-tick flight events. Review isolation before considering user code. |
 | Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
 | Agent tools | Offline replays on Linux x86-64. Terrain uses the reference aspect ratio, lighting uses three fixed prepasses and project validation covers JSON, original portable ZIPs and GLBs. | Repeat the comparisons on ARM64. Compare additional viewport sizes and lighting poses against fresh browser captures. Compare sampled playback poses, additional colour profiles and the final shaded output on hardware. |

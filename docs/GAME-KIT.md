@@ -2,6 +2,8 @@
 
 [Edit a level](https://qsolkcb.github.io/3DLab/#editor) · [Download the default project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) · [Godot sources](../game-kit) · [Browser rules](../site/src/sim.js)
 
+The optional [route trigger inspector](SCRIPTING.md) adds ordered zone, checkpoint and objective events to the replay. A successful run adds `script` and `expected.triggers` to run.json. Press **T** to verify them in the new kit. Downloading without running triggers retains the original data format.
+
 ## Play and compare
 
 The [World Editor](WORLD-EDITOR.md) exports its collision grid to the kit. Pine, Cargo, Amber and Cyan become walls. Moss and Slate become floor. Save a browser project to edit the visual layer later.

@@ -8,6 +8,8 @@ For [R003](PHYSICS.md), substitute [Mako.json](../site/agents/Mako.json) or [Ram
 
 [Material Foundry](MATERIALS.md) exports ordinary GLBs. Pass a saved finish to `lab3d validate` or SDK binary validation to inspect texture hashes, transforms and the sampled material. The studio reflection environment is preview-only.
 
+For `3dlab.game/1` Signal Rush trigger logs use the [local route replay tool](SCRIPTING.md#reproduce) or the exported Godot kit. R009 leaves the agent commands and project schemas unchanged.
+
 ## Start with the nine laps
 
 Run from the repository root. The first command prints the full sweep. The second shows the effect of moving from 100% to 140%. Neither installs packages or starts a server.
