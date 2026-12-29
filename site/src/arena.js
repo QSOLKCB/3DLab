@@ -118,7 +118,9 @@ export function flagArena(root,g,o,world=[]){
       continue;
     }
     if(t==='#'){
-      if([i-1,i+1,i-g.w,i+g.w].every(j=>!g.cells[j]||g.cells[j]==='#'))continue;
+      // A solid collision cell can hold a shorter or open-sided prop.
+      // Only full panels can conceal the wall behind them.
+      if([i-1,i+1,i-g.w,i+g.w].every(j=>!g.cells[j]||(g.cells[j]==='#'&&!items.has(j))))continue;
       panels(b,l,x,z,3.97,5.9,3.97,aqua);
       walls.push({center:[x,0,z],min:[x-2,0,z-2],max:[x+2,6,z+2]});
       continue;

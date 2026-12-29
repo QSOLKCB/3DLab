@@ -13,6 +13,30 @@ OUT=ROOT/'build/world'/('software' if SOFTWARE else 'webgl')
 OUT.mkdir(parents=True,exist_ok=True)
 
 
+def exposed_wall(page):
+    # A ray at 2 m clears the beacon base and misses its central post.
+    # It must hit the centre wall at z ~= 14, before the rear wall at z ~= 10.
+    hits=page.evaluate("""async()=>{
+        const T=await import('three');
+        const {flagArena}=await import('./src/arena.js');
+        const {GLTFExporter}=await import('./vendor/three/exporters/GLTFExporter.js');
+        const {GLTFLoader}=await import('./vendor/three/loaders/GLTFLoader.js');
+        const rows=['#######','#....E#','#.###.#','#.###.#','#.###.#','#..S..#','#######'];
+        const root=new T.Group();
+        flagArena(root,{w:7,h:7,cells:rows.join('')},{},[[3,4,'amber']]);
+        const ray=new T.Raycaster(new T.Vector3(13,2,20),new T.Vector3(0,0,-1));
+        function hit(scene){
+            scene.updateMatrixWorld(true);
+            return ray.intersectObject(scene,true)[0].point.z;
+        }
+        const bytes=await new GLTFExporter().parseAsync(root,{binary:true});
+        const loaded=await new GLTFLoader().parseAsync(bytes,'');
+        return [hit(root),hit(loaded.scene)];
+    }""")
+    print('Centre wall Z in scene and GLB',hits,flush=True)
+    assert all(13.9<z<14.1 for z in hits),hits
+
+
 def edit(page):
     el=page.locator
     el('nav a[href="#editor"]').click()
@@ -121,6 +145,7 @@ with sync_playwright() as p, TemporaryDirectory() as folder:
     with ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=folder)) as server:
         Thread(target=server.serve_forever,daemon=True).start()
         with session(p,f'http://127.0.0.1:{server.server_port}/3DLab/') as page:
+            exposed_wall(page)
             data,blob=edit(page)
         server.shutdown()
     with session(p,(ROOT/'build/3DLab.html').as_uri(),True) as page:

@@ -23,12 +23,14 @@ Open [Signal Grove](world/Signal-Grove.json) with **Export → Open project**. S
 
 | Renderer and buffer | Culling | Plain | Scenery |
 | --- | --- | ---: | ---: |
-| WebGL 2 SwiftShader 929 × 507 | On | 9 / 20,704 | 17 / 22,896 |
-| WebGL 2 SwiftShader 929 × 507 | Off | 17 / 22,544 | 17 / 22,896 |
-| Software 1240 × 677 | On | 8 / 19,184 | 16 / 21,376 |
-| Software 1240 × 677 | Off | 16 / 21,024 | 16 / 21,376 |
+| WebGL 2 SwiftShader 929 × 507 | On | 9 / 20,704 | 17 / 23,040 |
+| WebGL 2 SwiftShader 929 × 507 | Off | 17 / 22,544 | 17 / 23,040 |
+| Software 1240 × 677 | On | 8 / 19,184 | 16 / 21,520 |
+| Software 1240 × 677 | Off | 16 / 21,024 | 16 / 21,520 |
 
-The first comparison showed eight extra submissions. Short planters and open beacon towers cannot safely stand in for the tall occluders used by the existing [relay visibility test](../site/vendor/occlusion.js). The two four-part relays remain submitted. Disabling that test isolates the new geometry at 352 additional triangles and unchanged submission counts in each renderer for this view.
+The first comparison showed eight extra submissions. Short planters and open beacon towers cannot safely stand in for the tall occluders used by the existing [relay visibility test](../site/vendor/occlusion.js). The two four-part relays remain submitted. Disabling that test isolates the new geometry at 496 additional triangles and unchanged submission counts in each renderer for this view.
+
+**Exposed wall regression.** In a 3 × 3 wall block, replacing the southern middle tile with Amber left the centre panel missing. The builder had skipped cells surrounded by four solid collision tiles even when a prop left a gap. It now retains walls next to placements. A ray from (13, 2, 20) m toward −Z previously reached the rear wall at Z 9.985 m. The [regression](../tests/world.py) now hits the centre at Z 13.985 m in both the live geometry and the reopened GLB. Retaining the additional geometry raised the unculled difference in Signal Grove from 352 to 496 triangles.
 
 The [arena builder](../site/src/arena.js) adds geometry to the existing lit and unlit batches. Beacon caps and bands use unlit colour. Each beacon contributes 0.24 times its linear RGB colour to each cardinally adjacent floor panel. This static approximation has no moving shadows or effect on characters. Moss tufts and slate grooves are visual details. The simulation still uses flat ground.
 
@@ -37,7 +39,7 @@ The [arena builder](../site/src/arena.js) adds geometry to the existing lit and 
 The [editor](../site/src/editor.js) and [state operations](../site/src/world.js) keep the map and placements together. Pointer gaps interpolate along the longer grid axis, rounding to the nearest cell. A connected fill computes its entire region before checking the 256-cell budget. An oversized fill leaves the project intact. Project loaders reject duplicate, out-of-bounds or incompatible entries before replacing an open project. The [project contract](AGENT-API.md#native-project-checks) describes the optional data.
 
 - **Compatibility.** Level-Edit JSON and the [Godot game kit](GAME-KIT.md) carry the compiled gameplay tiles only. Static Scene GLB includes the scenery visible in the rendered world. Older project readers may discard the optional layer. History and viewport switches stay local.
-- **Baseline.** Merged revision `d66fe459054d954ac8f635f5aa138d0973e6958c` passed 81 Bun tests and the HTTP and offline Switchyard replay. Standalone HTML grew from 10,959,275 to 10,974,779 bytes (+15,504).
+- **Baseline.** Merged revision `d66fe459054d954ac8f635f5aa138d0973e6958c` passed 81 Bun tests and the HTTP and offline Switchyard replay. Standalone HTML grew from 10,959,275 to 10,974,975 bytes (+15,700).
 - **Regression.** [Bun tests](../tests/world.test.js) include 1,000 deterministic edits, a full budget, an oversized fill and history boundaries. [Chromium](../tests/world.py) verified a ten-placement project, rejected an invalid placement without changing the loaded project, exported GLB and reproduced the 5,872-byte ZIP exactly in a fresh offline browser on each path. The two Godot kits were byte-identical. Godot 4.8 verified the exported run through capture at tick 5,790.
 - **Limits.** Grouped placement lookup is a flat list by category. Free transforms, nested parenting, independent collider shapes, height sculpting, editable Cloudbreak regions, custom model placement and native scenery reconstruction remain open. A 375 px layout check does not qualify physical phones, touch ergonomics, other browser engines or GPU performance.
 
