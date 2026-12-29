@@ -7,7 +7,7 @@ export class DepthMap {
     this.spans=new Spans();
     this.projected=new Float32Array(0);
   }
-  castTriangles(m,p,idx){
+  castTriangles(m,p,idx,start=0,length=Infinity,cutout=null){
     const n=this.n,depth=this.depth;
     if(this.projected.length<p.length)this.projected=new Float32Array(p.length);
     const v=this.projected;
@@ -17,8 +17,8 @@ export class DepthMap {
       v[i+1]=m[1]*x+m[5]*y+m[9]*z+m[13]-.5;
       v[i+2]=m[2]*x+m[6]*y+m[10]*z+m[14];
     }
-    const count=idx?idx.length:p.length/3;
-    for(let k=0;k<count;k+=3){
+    const count=Math.min(idx?idx.length:p.length/3,start+length);
+    for(let k=start;k+2<count;k+=3){
       const i=idx?idx[k]*3:k*3,j=idx?idx[k+1]*3:i+3,q=idx?idx[k+2]*3:i+6;
       const ax=v[i],bx=v[j],cx=v[q],ay=v[i+1],by=v[j+1],cy=v[q+1];
       const left=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),right=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)));
@@ -30,12 +30,17 @@ export class DepthMap {
       const da=(by-cy)/area,db=(cy-ay)/area,ea=(cx-bx)/area,eb=(ax-cx)/area;
       const az=v[i+2],bz=v[j+2],cz=v[q+2];
       const step=da*(az-cz)+db*(bz-cz),slope=ea*(az-cz)+eb*(bz-cz);
+      if(cutout)cutout.triangle(i/3,j/3,q/3,da,db,ea,eb);
       const spans=this.spans;
       spans.set(ax,ay,bx,by,cx,cy);
       for(let y=top;y<=bottom;y++){
         spans.row(y,n);
         let z=cz+step*(spans.left-cx)+slope*(y-cy);
         const end=y*n+spans.right;
+        if(cutout){
+          cutout.span(depth,y*n+spans.left,end,z,step,spans.left-cx,y-cy);
+          continue;
+        }
         for(let s=y*n+spans.left;s<=end;s++,z+=step)if(z>=0&&z<depth[s])depth[s]=z;
       }
     }
