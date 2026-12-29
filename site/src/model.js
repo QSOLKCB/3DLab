@@ -24,6 +24,7 @@ export function removeModel(){
 export const hasModel=()=>!!imported;
 export const modelName=o=>o.asset==='Imported GLB'?imported?.name:o.asset==='Kite'?'Kite':o.gun;
 export const examples={
+  lift:'Lift · Rig + morph','lift-packed':'Lift · Meshopt',
   animation:'Rotor · Animation',skin:'Coupling · Skin',morph:'Bellows · Morph',
   draco:'Rotor · Draco',meshopt:'Rotor · Meshopt'
 };
@@ -104,8 +105,10 @@ export async function openModels(inputs,selected,append,isCurrent){
       triangles+=info.triangles;
       if(triangles>1500000)throw Error('Combined models exceed 1,500,000 triangles.');
       Object.assign(info,await surfaces(bytes,doc));
-      const {scene,animations}=await decode(bytes,info);
-      const item={name,bytes,scene,animations,info};
+      const {scene,animations,parser}=await decode(bytes,info);
+      const nodeIds=[];
+      scene.traverse(node=>nodeIds.push(parser.associations.get(node)?.nodes));
+      const item={name,bytes,scene,animations,info,nodeIds};
       pending.push(item);
       checkModel(scene,animations,info);
       item.pose=checkPose(file?null:input.pose,animations,scene);

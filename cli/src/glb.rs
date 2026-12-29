@@ -244,6 +244,11 @@ fn check_pose(pose: &Value, durations: &[f64], morphs: usize) -> Option<()> {
     } else {
         *at(durations, &pose["clip"])?
     };
+    if let Some(blend) = pose.get("blend") {
+        let primary = index(durations, &pose["clip"])?;
+        let secondary = index(durations, &blend["clip"])?;
+        require(primary != secondary && (0.0..=1.).contains(&blend["weight"].as_f64()?))?;
+    }
     let weights = pose["weights"].as_array()?;
     require(
         (0.0..=duration).contains(&pose["time"].as_f64()?)
@@ -256,7 +261,11 @@ pub fn pose_summary(pose: &Value) -> Value {
     if pose.is_null() {
         Value::Null
     } else {
-        json!({"clip":pose["clip"],"time":pose["time"],"rate":pose["rate"],"weights":pose["weights"]})
+        let mut result = json!({"clip":pose["clip"],"time":pose["time"],"rate":pose["rate"],"weights":pose["weights"]});
+        if let Some(b) = pose.get("blend") {
+            result["blend"] = json!({"clip":b["clip"],"weight":b["weight"]});
+        }
+        result
     }
 }
 

@@ -62,9 +62,24 @@ export function inspector(id,o,change){
         '<input id="timeline" aria-label="Clip time" type="range" min="0" max="1000"></label>'+
         row('Speed','<select id="rate"><option value="0.25">0.25×</option><option value="0.5">0.5×</option>'+
         '<option value="1" selected>1×</option><option value="2">2×</option></select>')+'</div></div>'+
+        '<div id="editClip">'+
+          '<div class="modelActions"><button class="wide" id="prevTick">−1 tick</button><button class="wide" id="nextTick">+1 tick</button></div>'+
+          '<div id="mixRow">'+row('Blend with','<select id="blendClip"></select>')+
+          '<label class="slider" id="blendRow"><span class="field">Mix<output id="mixValue"></output></span>'+
+          '<input id="clipMix" aria-label="Mix" type="range" min="0" max="100" value="50"></label></div>'+
+          '<details id="trim"><summary>Export edited clip '+icon('down')+'</summary>'+
+          '<div class="modelActions"><button class="wide" id="clipIn">Set start</button><button class="wide" id="clipOut">Set end</button></div>'+
+          '<p id="cutTimes"></p><button class="wide" id="saveClip">Edited GLB</button>'+
+          '<p>Scrub to each cut. Saves the mix at playback speed with source materials. Up to 60 s at 30 Hz.</p></details></div>'+
         '<div id="shapeRow">'+row('Shape','<select id="shape"></select>')+
         '<label class="slider"><span class="field">Weight<output id="weightValue"></output></span>'+
-        '<input id="weight" aria-label="Morph weight" type="range" min="0" max="100"></label></div>')
+        '<input id="weight" aria-label="Morph weight" type="range" min="0" max="100"></label></div>'+
+        '<div id="jointRow">'+row('Pin joint','<select id="joint"><option value="-1">None</option></select>')+'</div>'+
+        '<details id="reach" hidden><summary>Two-bone reach '+icon('down')+'</summary>'+
+        ['X','Y','Z'].map(axis=>'<label class="slider"><span class="field">Offset '+axis+'<output>0%</output></span>'+
+          '<input id="reach'+axis+'" aria-label="Offset '+axis+'" type="range" min="-100" max="100" value="0"></label>').join('')+
+        '<p id="reachNote"></p><button class="wide" id="clearReach">Reset reach</button></details>'+
+        '<button class="wide" id="saveSample">Pose JSON</button>')
         .replace('<details open>','<details open id="motion" hidden>');
   }else if(id==='editor'){
     el.innerHTML=section('grid','Tile palette','<div class="brushes">'+Object.entries(tiles).map(([t,[name,col]])=>

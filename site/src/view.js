@@ -1,3 +1,4 @@
+import {editClip} from './clip-export.js';
 import {foundry} from './foundry.js';
 import * as T from 'three';
 import {studioModel} from './model.js';
@@ -26,7 +27,7 @@ export async function createView(gl,id,a,o){
   const studio=id==='studio',fp=id==='range'||id==='flag';
   const light=illuminate(scene,o,id==='range'||studio,studio);
   let model,vehicle,update,markers,terrain,zoom=1,angle=0,elevation=0,mode=0;
-  let dimensions,wideModel,motion,original,studioAngle;
+  let dimensions,wideModel,motion,pin,original,studioAngle;
   if(studio){
     const data=await studioModel(o);
     model=data.model;original=data.bytes;
@@ -40,7 +41,15 @@ export async function createView(gl,id,a,o){
     stage.scale.setScalar(fit);
     stage.position.copy(bounds.getCenter(vec())).multiplyScalar(-fit);
     stage.add(model);
-    if(data.info)motion=motionFor(model,data.animations,data.info,data.entry);
+    if(data.info){
+      motion=motionFor(model,data.animations,data.info,data.entry);
+      if(motion.bones.length){
+        pin=solid(scene,new T.SphereGeometry(.016,16,8),0x31ffbe,0,0,0,false);
+        pin.visible=pin.castShadow=pin.receiveShadow=false;
+        pin.material.depthTest=false;pin.renderOrder=10;
+      }
+      motion.exportClip=(from,to)=>editClip(data.entry,motion,from,to);
+    }
     const base=solid(scene,new T.CylinderGeometry(1.5,1.55,.1,64),0x273042,0,-.36,0);
     base.castShadow=false;
     const grid=new T.GridHelper(10,100,0x526379,0x374458);grid.position.y=-.305;scene.add(grid);
@@ -110,6 +119,10 @@ export async function createView(gl,id,a,o){
         cam.lookAt(x,y+1,z-4);
       }
     }else if(studio){
+      if(pin){
+        pin.visible=!!motion.pin;
+        motion.pin?.getWorldPosition(pin.position);
+      }
       const distance=(wideModel?.91:1.19)*narrow;
       orbit(focus,distance,wideModel?.46:.17,mode===1?0:mode===2?Math.PI/2:studioAngle);
       cam.lookAt(focus);

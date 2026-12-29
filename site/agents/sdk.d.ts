@@ -82,7 +82,7 @@ export type PortableReport = {
   modelBytes:number, vertices:number, triangles:number,
   models:{
     name:string, path:string, size:number, sha256:string, info:ModelInfo,
-    pose:null | {clip:number, time:number, rate:0.25|0.5|1|2, weights:number[]}
+    pose:null | {clip:number, time:number, rate:0.25|0.5|1|2, weights:number[], blend?:{clip:number, weight:number}}
   }[]
 };
 export type ErrorCode = 'GLB' | 'PORTABLE' | 'VERSION' | 'REQUEST' | 'JSON' | 'SIZE' | 'TRACE' | 'PROJECT' | 'TERRAIN' | 'LIGHTING' |

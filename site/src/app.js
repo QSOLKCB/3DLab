@@ -308,7 +308,7 @@ async function load(newScene=true){
     view=next;dirty=true;
     if(view.materials)bindFoundry(view.materials,gl.software,!!view.motion,()=>{dirty=true;});
     if(view.motion){
-      view.sync=bindMotion(view.motion,pause,()=>{dirty=true;});
+      view.sync=bindMotion(view.motion,pause,()=>{dirty=true;},download,notify);
       sceneUI();
     }
     if($('dimensions'))$('dimensions').textContent='X × Y × Z   ·   '+view.dimensions;

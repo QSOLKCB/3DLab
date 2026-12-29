@@ -481,3 +481,10 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 .mapStrip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
 .mapStrip canvas{width:100%;border-radius:6px;border:1px solid var(--line)}
 #finishSeed{width:50%;background:var(--low);color:inherit;padding:7px;border:1px solid var(--line);border-radius:6px}
+
+#mixRow,#jointRow{margin-top:14px}
+#trim,#reach{padding:0;border:none}
+#trim summary,#reach summary{height:40px;color:#c0c2ca;font-size:14px}
+#trim .wide{margin-top:4px}
+#motion select{max-width:60%}
+#shapeRow{margin-top:12px}
