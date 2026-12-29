@@ -19,6 +19,8 @@
 
 For **The Living Terrain**, open the local build at `#terrain`. Pause with Esc, switch **Landscape** from **3DL-003 reference** to **Living · high**, and compare the same shoreline. Choose **Living · low** to shorten the forest draw distance. Open **Live measurements** to see the window cost and tile counts. Start with 1 km before the longer 100 km survey.
 
+In **Lighting**, open the camera list and choose **Chase pan**. Press **Play pan**, then drag the frame slider. Compare **Original** and **Snap** at the same frame. **Worst transition** jumps to the second frame of the strongest change for that setting. The three crop panels show the fixed points before, after and their absolute difference. [Reading the scores](docs/SHADOW-PAN.md).
+
 The experiments export their own measurements. Save a project separately to keep the scene settings, edited level and applied sounds.
 
 ## Take a project offline

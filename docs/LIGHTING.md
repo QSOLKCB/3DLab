@@ -6,6 +6,8 @@
 
 ![Chase camera with a draggable split between the reference and three 256² cascades](lighting.png)
 
+[3DL-R002 · Light and Shadow](SHADOW-PAN.md) adds three **pan** options in the same camera list. They hold the simulation at tick 480, disable both extra effects and test directional stability. Use the original stationary cameras for the budget rows and baked or contact shadow comparisons below.
+
 ## Try it
 
 1. Open **Inspector → Environment → Lighting**. In the single-file edition the same control works offline. The study pauses play and uses its own copy of Copper Run.
@@ -43,7 +45,7 @@ For each camera the software renderer records unshadowed colour, reciprocal dept
 
 **Overlap** sums the smaller of the two mask bytes at every pixel and divides by the sum of the larger bytes. Unchanged sky and other zero pairs contribute nothing. **Edges** are pixels with at least 51/255 light loss and a four-connected neighbour below that threshold. A match can be one pixel away horizontally, vertically or diagonally. Recall counts the fraction of reference edges matched. Precision counts the fraction of candidate edges matched. **Edge F1** is their harmonic mean. The reference is a high-budget rendering of the same algorithms, so shared artefacts can still score perfectly.
 
-The table counts the depth texels generated across three maps at four bytes per texel. A 384² bake adds 144 KiB at every enabled resolution. Contact rays, intermediate buffers, geometry and map setup are separate work. The CPU processes cascades sequentially and caches screen masks. Peak memory and frame-rate gains require separate benchmarks. The live gameplay renderer is unchanged. Moving-camera stability and physical GPU timing remain on the [roadmap](../ROADMAP.md).
+The table counts the depth texels generated across three maps at four bytes per texel. A 384² bake adds 144 KiB at every enabled resolution. Contact rays, intermediate buffers, geometry and map setup are separate work. The CPU processes cascades sequentially and caches screen masks. Peak memory and frame-rate gains require separate benchmarks. The live gameplay renderer is unchanged. The [lateral pan](SHADOW-PAN.md) measures software stability separately. Physical GPU timing remains on the [roadmap](../ROADMAP.md).
 
 ## Reproduce
 

@@ -44,6 +44,8 @@ All six 20 km runs checked 43,050 vertex pairs each without a border mismatch. A
 
 **[Compare shadow budgets](https://qsolkcb.github.io/3DLab/?lighting=1)** or open **Inspector → Environment → Lighting**. Choose a camera, drag the divider across the gantry shadows and switch to **Difference** to spot lost slats. Compare three cascades at four resolutions, isolate baked occlusion and contact shadows, then save PNGs and JSON in one ZIP.
 
+**[3DL-R002 · Light and Shadow](docs/SHADOW-PAN.md)** adds a moving comparison. Choose **Chase pan**, play the nine frames, then switch between **Original**, **Snap**, **Blend** and **Both**. The crop shows the largest change at fixed world points. Snapping reduced average shimmer in all three camera sweeps.
+
 At Copper Run tick 480, three 512² maps used 75% fewer depth texels than three 1024² maps and matched over 90% of the reference edges within one pixel in every view. The study uses software captures in both browser editions. [Method and results](docs/LIGHTING.md) · [Measured data](docs/lighting.json)
 
 ## 3DL-005 · Signal Rush game kit

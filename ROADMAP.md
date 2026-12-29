@@ -19,13 +19,18 @@ The first review should include a short replay and a before-and-after strip for 
 
 Open checks include moving-camera comparisons on physical GPUs, phones, low-power CPUs and other browsers. The new corner, high, reverse and return tests use staged poses. Continuous manoeuvres, ground mesh decimation, asynchronous generation, GPU memory and timer queries, physical input latency and a selected-region collision export remain open. Blender 5.0.1 generated a different manifest from the recorded 4.3.2 export. Check the exporter differences before changing the reference asset.
 
+### 3DL-R002 · Light and Shadow · moving camera study implemented
+
+[Pan results, worst crops and raw captures](docs/SHADOW-PAN.md) cover nine lateral positions for each of the three cameras at tick 480. Three 512² maps use a free grid, snapped grid, blended splits or both changes. The middle Original frame reproduced the stationary directional mask in each view. Snapping reduced mean drift in all three. Blending spread the transition over more points and increased mean drift in the snapped kerb view.
+
+Keep the stationary [3DL-004 controls](docs/LIGHTING.md). These pans isolate directional maps. Moving contacts and ambient occlusion, material and atmosphere comparisons, rotation, animated casters, live WebGL cascades and physical GPU timings remain open. The next proposed mission is **3DL-R003 · The Physics Engine**.
+
 ### Proposed mission sequence
 
 These are proposals for separate reviews. The earlier priorities, controls and unfinished checks still apply.
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R002 · LIGHT AND SHADOW | Stabilise moving cascades, blend splits and evaluate ambient occlusion, contacts, material lighting and atmosphere. |
 | 3DL-R003 · THE PHYSICS ENGINE | Independently validate vehicle dynamics, suspension, tyres, traction, braking, collisions, rigid bodies and flight physics. |
 | 3DL-R004 · THE MATERIAL FOUNDRY | Evaluate physically based materials, procedural textures, normal maps, roughness, metallic surfaces, reflections, filtering and authoring. |
 | 3DL-R005 · THE ANIMATION ENGINE | Extend skeletal and morph playback, blending, inverse kinematics, attachments, editable clips and GLB exchange. |
@@ -41,7 +46,7 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Review | Controlled change | What would justify keeping it |
 | --- | --- | --- |
-| 3DL-004 · Shadow stability | Keep [tick 480](docs/LIGHTING.md) fixed. Pan across the gantry with three 512² maps, then try grid snapping and split blending separately. | Compare unchanged world points for shimmer and the 1024² reference for edge loss. Save the worst crop and the time and memory cost. Check the stationary chase, overhead and kerb views again. |
+| 3DL-004 · Shadow stability ([R002 evidence](docs/SHADOW-PAN.md)) | Keep [tick 480](docs/LIGHTING.md) fixed. Pan across the gantry with three 512² maps, then try grid snapping and split blending separately. | Compare unchanged world points for shimmer and the 1024² reference for edge loss. Save the worst crop and the time and memory cost. Check the stationary chase, overhead and kerb views again. |
 | 3DL-001D · Software rendering | Add an alpha-cutout caster to the [five fixed views](docs/RENDERING.md). Test filtered textures separately from shadow changes. | The holes should transmit light and opaque silhouettes should survive. Compare CPU timings and inspect the same pose after WebGL context loss. |
 | 3DL-002 · Driving physics | Record Mako and Rampart reference inputs. Replay each trace across all three chassis at 60%, 100% and 140% lateral grip. | Compare speed, saturation and gate misses by input trace. Preserve the original [Jackal sweep](docs/TEST-TRACK.md), including Rampart's 2.6 cm miss at gate 3. |
 
@@ -141,7 +146,7 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Desktop drops | Thunar → packaged Godot 4.8 passed on a virtual X11 desktop. | Repeat with a physical mouse on native Wayland, Windows Explorer and macOS Finder, including rejection and recovery. |
 | Test track | The reference trace is timed for the Jackal. Personal traces retain up to 90 seconds of input and use the starting setup. | Repeat the sweep with Mako and Rampart reference drives to separate steering timing from chassis effects. |
 | Terrain | Matched generated edges up to 20 km and seven camera crossings per renderer on one seed. | Extend to 100 km, physical GPUs, low flight, shadow changes, extreme camera angles and transitions between detail levels. |
-| Lighting | Fixed software stills with hard cascade splits, a static ground bake and contacts from visible depth. | Compare moving-camera shimmer and split blending. Measure frame time and memory for live WebGL 2 cascades on physical GPUs, including the bake and contact costs. |
+| Lighting | Fixed software stills plus directional-only lateral sweeps with optional snapping and split blending. | Repeat with rotation, moving casters, contacts and a static ground bake. Measure frame time and memory for live WebGL 2 cascades on physical GPUs, including the bake and contact costs. |
 | Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
 | Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |

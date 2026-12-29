@@ -106,6 +106,8 @@ The `3DL-003/764x451` model uses the reference camera aspect, terrain visibility
 
 ### 3DL-004 · Copper Run lighting
 
+The browser’s [moving shadow study](SHADOW-PAN.md) exports `3dl-shadow-pan/1`. The agent interfaces accept the stationary format below. They do not replay the pan or measure its timings.
+
 [Lighting.json](../site/agents/Lighting.json) uses the panel’s exact `3dl-lighting/1` spelling. Choose `chase`, `overhead` or `kerb`. The scene is fixed at tick 480 and 960 × 540. Both `baked` and `contacts` default to true. Each run scores three cascades at 1024, 512, 256 and 128 texels per side, then repeats with cascades disabled (0). `selectedSize` defaults to 256 and chooses the isolated cascade measurement. The full reference always uses 1024 with both effects enabled.
 
 The [prepasses](SOURCES.md#3dl-006--local-replay-data) contain camera transforms, receiver flags, depth and mesh data. JavaScript and Rust rasterise the light maps, build the ground bake, trace the contact rays and compare masks. `measurements` includes overlap, edge precision, recall and F1, shadow storage and the step budget. `isolated` separates cascades, bake, contacts and unshadowed output. `contactSamples` counts the rays’ depth samples for the reference calculation even when the selected budget disables contacts. [3DL-004](LIGHTING.md) provides the visual comparisons and PNG exports.
