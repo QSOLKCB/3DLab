@@ -42,6 +42,8 @@ The experiments export their own measurements. Save a project separately to keep
 | The original rig, animations and materials | Original GLB |
 | One frozen pose for a static viewer | Current pose GLB |
 
+For a [software shadow comparison](docs/SOFTWARE-RENDERER.md), choose **Iris · Cutout** in Model studio and scrub to 0.75 s. Select **Software** in Rendering. Leave **Shadows** on, then toggle **Cutout shadows** to compare the light reaching the plate. Use **Auto** to return to WebGL when available.
+
 To try **The Animation Engine**, choose **Model studio → Example → Lift · Rig + morph**. In **Motion**, select **Reach**, set **Blend with** to **Fold**, scrub to 1.00 s and set **Mix** to 50%. The gripper weight reads 63% (0.625 in **Pose JSON**). [Try a wrist adjustment or export a shorter clip](docs/ANIMATION.md#try-a-blend).
 
 To try **Material Foundry**, select **Kite** in Model studio and expand **Material Foundry**. Choose Pearl, then change Texture from Source to Hammered. Compare with **Show original**. Clear that switch and save **Export → Model GLB** before leaving the studio. For imported models, save **Current pose GLB**. [Finish controls and export limits](docs/MATERIALS.md)

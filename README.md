@@ -100,7 +100,7 @@ Use [Surface.glb](https://qsolkcb.github.io/3DLab/agents/Surface.glb) as a known
 | `bounds` | Minimum (−2, −3, 3), maximum (1, −1, 3), size 3 × 2 × 0 m |
 | `materials[0].sample` | Linear RGBA (0.6, 0, 0, 0.5) at UV (0.5, 0.5). The 0.55 cutoff discards this sample. |
 
-The offline browser, API, SDK and CLI agreed on 26 accepted and 105 rejected files. All rejected 1,000 single-bit ZIP changes. The material sample describes inputs to shading. Rendering still depends on lighting, the camera and the display.
+The offline browser, API, SDK and CLI agreed on 28 accepted and 105 rejected files. All rejected 1,000 single-bit ZIP changes. The material sample describes inputs to shading. Rendering still depends on lighting, the camera and the display.
 
 [Validation method and limits](docs/AGENT-API.md#texture-bounds-and-material-reports) · [Schemas](site/agents/schemas) · [Source revisions](docs/SOURCES.md)
 
@@ -109,6 +109,12 @@ The offline browser, API, SDK and CLI agreed on 26 accepted and 105 rejected fil
 **[Run device checks](https://qsolkcb.github.io/3DLab/?devices=1)** or choose **Export → Device checks** in either edition. The panel samples the current frame, lets you try two controls together and plays a left-to-right stereo check. It also links to the Godot viewer. Save a local JSON report with observed results, your confirmations and optional notes.
 
 The [device test record](docs/DEVICES.md) covers five desktop views, touch emulation across all four games, a measured virtual stereo output and file drops from Thunar into windowed Godot 4.8. Physical GPU acceleration, a real touchscreen and audible speaker or headphone output still need on-device confirmation.
+
+## 3DL-R007 · The Software Renderer
+
+Choose **Model studio → Example → Iris · Cutout**. Switch to **Rendering → Software** and toggle **Cutout shadows**. Light should pass through the copper grille. **Mip filtering** is a separate opt-in control for smooth opaque textures. Both settings stay on this device for the session.
+
+[Drag across the matched frames](https://qsolkcb.github.io/3DLab/references.html#cutout) · [Context recovery, timing and memory results](docs/SOFTWARE-RENDERER.md)
 
 ## 3DL-001D · Software rendering
 
@@ -158,6 +164,7 @@ Open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Inspec
 | [Coupling · Skin](site/media/skin.glb) | Scrub Flex. The two joints bend the upper flange while the lower flange stays put. |
 | [Bellows · Morph](site/media/morph.glb) | Scrub Hydraulics to 1.0 s. The bellows contract from 2.92 m to about 1.34 m tall. |
 | [Rotor · Draco](site/media/draco.glb) | Load the same 2,776 triangles with `KHR_draco_mesh_compression`. |
+| [Iris · Cutout](site/media/iris.glb) | Inspect the animated grille and the light reaching the ceramic plate at 0.75 s. |
 | [Lift](site/media/lift.glb) | Compare Reach and Fold on a four-joint arm with a morphing gripper. |
 | [Lift packed](site/media/lift-packed.glb) | Repeat with lossless Meshopt compression. |
 | [Rotor · Meshopt](site/media/meshopt.glb) | Compare the 2,776-triangle `EXT_meshopt_compression` version. |

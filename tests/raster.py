@@ -46,3 +46,29 @@ def run(page):
 
 with sync_playwright() as p, session(p,(ROOT/'build/3DLab.html').as_uri(),True) as page:
     run(page)
+
+
+def compare(page):
+    page.goto((ROOT/'site/references.html').as_uri()+'#cutout')
+    assert page.locator('#label').inner_text()=='WebGL 2'
+    for width in [1280,375]:
+        page.set_viewport_size(dict(width=width,height=840))
+        for key,mode in [('cutout','solid'),('filter','base'),('road','before')]:
+            page.locator(f'#scenes [data-key={key}]').click()
+            for against in ['webgl','before']:
+                page.locator(f'#compare [data-key={against}]').click()
+                expected=mode if against=='before' else 'webgl'
+                for name,target in [('reference',expected),('current','cpu')]:
+                    image=page.locator('#'+name)
+                    image.evaluate('e=>e.decode()')
+                    assert image.get_attribute('src').endswith(key+'-'+target+'.png')
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    print('Comparison controls matched the captured images at both widths')
+
+
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page()
+    page.context.set_offline(True)
+    compare(page)
+    browser.close()

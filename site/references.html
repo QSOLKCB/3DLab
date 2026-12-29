@@ -70,6 +70,7 @@ details a{color:var(--hot);text-decoration:underline}
 <div class="grid">
 <figure class="panel">
   <div class="choices" id="scenes" role="group" aria-label="Reference frame">
+    <button data-key="cutout">Cutout</button><button data-key="filter">Mip filter</button>
     <button data-key="road">Copper Run</button><button data-key="uv">UV pattern</button><button data-key="clip">Near plane</button>
     <button data-key="shadow">Shadow A</button><button data-key="moved">Shadow B</button>
   </div>
@@ -86,14 +87,14 @@ details a{color:var(--hot);text-decoration:underline}
   <figcaption><p id="caption" aria-live="polite"></p></figcaption>
 </figure>
 <aside class="panel">
-  <div class="row"><h2>CPU render time</h2>
+  <div class="row"><h2>3DL-001D timings</h2>
     <div class="choices choice" id="metric" role="group" aria-label="Timing statistic"><button data-key="median">Median</button><button data-key="p95">P95</button></div>
   </div>
   <div class="legend"><span>Previous</span><span>Textures + shadows</span></div>
   <div id="measurements" aria-live="polite"></div>
   <p id="sample"></p>
-  <p>Shorter bars mean faster rendering. These are recorded measurements from headless Chromium. Your results will depend on your device.</p>
-  <p><a id="raw" download="3DLab-frame-times.json" href="#">Download timing data ↓</a></p>
+  <p>The bars show the original five-scene study. Cutout and mip filter timings appear under their frames. These are recorded measurements from headless Chromium. Your results will depend on your device.</p>
+  <p><a id="raw" download="3DLab-frame-times.json" href="#">Download 3DL-001D timing data ↓</a></p>
 </aside>
 </div>
 <details class="panel"><summary>How the comparison works</summary>
@@ -106,7 +107,11 @@ details a{color:var(--hot);text-decoration:underline}
 <script>
 const $=id=>document.getElementById(id);
 const runs=JSON.parse($('runs').textContent),{before,after}=runs,stats=after.comparison;
-let scene='road',compare='webgl';
+const controls={
+  cutout:{mode:'solid',label:'Solid shadow',caption:'Shadow overlap with WebGL 2 rose from 61.3% to 96.8%. Median CPU time went from 1.8 to 1.9 ms.'},
+  filter:{mode:'base',label:'Bilinear only',caption:'Mean channel error fell from 5.764 to 0.196 on the receding checkerboard. Median CPU time went from 4.8 to 6.5 ms.'}
+};
+let scene=Object.hasOwn(controls,location.hash.slice(1))?location.hash.slice(1):'road',compare='webgl';
 function group(id,value,change){
   function select(key){
     for(const b of $(id).children)b.setAttribute('aria-pressed',String(key===b.dataset.key));
@@ -118,11 +123,13 @@ function group(id,value,change){
 function view(){
   const base='./references/'+scene+'-';
   $('current').src=$('original').href=base+'cpu.png';
-  $('reference').src=base+compare+'.png';
-  $('label').textContent=compare==='webgl'?'WebGL 2':'Previous CPU';
+  const control=controls[scene],label=control?.label??'Previous CPU';
+  $('compare').lastElementChild.textContent=label;
+  $('reference').src=base+(compare==='before'&&control?control.mode:compare)+'.png';
+  $('label').textContent=compare==='webgl'?'WebGL 2':label;
   $('current').alt=scene+' in software';
   $('reference').alt=scene+' in '+$('label').textContent;
-  const msg=scene==='road'?'Look for the asphalt grain, the shadow beside the car and the stripe of shade across the lane.':
+  const msg=control?control.caption+' R007 · 60 frames at 620 × 348 after 15 warm-up frames.':scene==='road'?'Look for the asphalt grain, the shadow beside the car and the stripe of shade across the lane.':
     scene==='uv'||scene==='clip'?'Mean colour error against WebGL 2 fell from '+before.comparison[scene].toFixed(2)+' to '+stats[scene].toFixed(2)+' levels per channel.':
     'Shadow overlap with WebGL 2 was '+(100*stats[scene]).toFixed(1)+'%. Switch between A and B to follow the moving block.';
   $('caption').textContent=msg;
