@@ -16,6 +16,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--site', type=Path, default=ROOT/'site')
 parser.add_argument('--out', type=Path, default=ROOT/'build/render')
 parser.add_argument('--baseline', action='store_true', help='measure the old renderer without enforcing new features')
+parser.add_argument('--hardware', action='store_true', help='Require desktop WebGL 2 and matching Linux PCI hardware')
 parser.add_argument('--frames', type=int, default=60)
 args = parser.parse_args()
 assert args.frames >= 20
@@ -30,13 +31,20 @@ class Handler(SimpleHTTPRequestHandler):
 with ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=args.site)) as server, sync_playwright() as p:
     Thread(target=server.serve_forever, daemon=True).start()
     browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM'),
-        args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
+        headless=not args.hardware, args=[] if args.hardware else ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
+    if args.hardware:
+        from native_gpu import probe
+        device=probe(browser)
+        assert device['acceleratedWithMatchingAdapter'],device
+        browser.contexts[0].close()
     page = browser.new_page(viewport={'width': 1000, 'height': 700}, device_scale_factor=1)
     page.route('**/frames.html', lambda route: route.fulfill(content_type='text/html',
         body='<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>'))
     page.goto(f'http://127.0.0.1:{server.server_port}/frames.html')
     report = page.evaluate(Path(__file__).with_suffix('.js').read_text(), {
         'frames': args.frames, 'baseline': args.baseline})
+    if args.hardware:
+        report['device']=device
     report['chromium'] = browser.version
     browser.close()
     server.shutdown()

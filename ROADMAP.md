@@ -17,7 +17,7 @@ The first review should include a short replay and a before-and-after strip for 
 
 [Engineering report and captures](docs/REFINERY.md) · Reference and Living share the 49-tile simulation window. Living adds blended terrain materials, anchored forests, distance-dependent canopy detail and conservative culling. A separate 100 km route runs in the browser and all three agent interfaces. Keep the original 20 km evidence below as the control.
 
-Open checks include moving-camera comparisons on physical GPUs, phones, low-power CPUs and other browsers. The new corner, high, reverse and return tests use staged poses. Continuous manoeuvres, ground mesh decimation, asynchronous generation, GPU memory and timer queries, physical input latency and a selected-region collision export remain open. Blender 5.0.1 generated a different manifest from the recorded 4.3.2 export. Check the exporter differences before changing the reference asset.
+Open checks include moving-camera comparisons on integrated GPUs, phones, low-power CPUs and other browsers. The new corner, high, reverse and return tests use staged poses. Continuous manoeuvres, ground mesh decimation, asynchronous generation, GPU memory and timer queries, and physical input latency remain open. Blender 5.0.1 generated a different manifest from the recorded 4.3.2 export. Check the exporter differences before changing the reference asset.
 
 ### 3DL-R002 · Light and Shadow · moving camera study implemented
 
@@ -35,25 +35,31 @@ Wheel suspension, tyre load transfer, multi-body contacts, aerodynamic flight, p
 
 [Material controls, GLB tests and captures](docs/MATERIALS.md) cover per-surface tint, metallic and roughness factors, three seeded finishes, tangent normals, filtering and optional WebGL studio reflections. Original imports stay intact. Use Model GLB or Current pose GLB to keep the visible finish.
 
-Session edits reset on view reload. Editable project recipes, animated material export, automatic UV generation, full software material lighting and physical GPU and mobile measurements remain open.
+Session edits reset on view reload. Editable project recipes, animated material export, automatic UV generation, full software material lighting and integrated GPU and mobile measurements remain open.
 
 ### 3DL-R005 · The Animation Engine · studio playback and clip export implemented
 
 [The Lift study](docs/ANIMATION.md) combines a four-joint arm with a morphing gripper. Blend two clips by phase, step through poses, pin a joint, preview two-bone reach and export a trimmed, retimed animation. Portable projects restore the blend. The Blender and Meshopt copies produced identical pose samples on both renderers.
 
-Mesh attachments beyond the joint marker, keying reach adjustments, exact STEP and cubic interpolation in edits, animated material edits and independent native timeline evaluation remain open. Godot rejected direct Meshopt playback. Physical GPU and mobile checks remain outstanding.
+Mesh attachments beyond the joint marker, keying reach adjustments, exact STEP and cubic interpolation in edits, animated material edits and independent native timeline evaluation remain open. Godot rejected direct Meshopt playback. Integrated graphics and mobile checks remain outstanding.
 
 ### 3DL-R006 · The World Editor · Signal Rush grid editing implemented
 
 [Signal Grove and the engineering report](docs/WORLD-EDITOR.md) cover connected terrain finishes, solid cargo and trees, beacon lighting, grouped placement selection, grid snapping, undo and redo, route and collision views, portable projects and native validation. Both renderers produced identical portable projects and game kits. Godot verified the compiled layout through capture at tick 5,790.
 
-The editor works on flat Signal Rush tiles. Cloudbreak height editing, free transforms, nested scene hierarchy, imported prop placement, independent collision shapes, dynamic lamps, Godot scenery reconstruction and physical device testing remain open.
+The editor works on flat Signal Rush tiles. Cloudbreak height editing, free transforms, nested scene hierarchy, imported prop placement, independent collision shapes, dynamic lamps, exact native material matching and mobile testing remain open.
 
 ### 3DL-R007 · The Software Renderer · cutouts, clipping and filtering implemented
 
 [The Iris study](docs/SOFTWARE-RENDERER.md) compares software and WebGL cutout shadows, masked colour, active draw ranges, near and far clipping and optional mip filtering. The original five fixed views matched the baseline on each backend. Iris retained the sampled pose through forced context loss offline. The colour pass now reuses one projection buffer.
 
-Two timing pairs varied too much to establish a general speedup. Vertex alpha, separate alpha maps, translucent shadows, material lighting, smoother mip transitions, sustained low-power performance and physical GPU and phone checks remain open. The next proposed mission is **3DL-R008 · The Interchange**.
+Two timing pairs varied too much to establish a general speedup. Vertex alpha, separate alpha maps, translucent shadows, material lighting, smoother mip transitions, sustained low-power performance and integrated graphics and phone checks remain open.
+
+### 3DL-R008 · The Interchange · local exchange implemented
+
+[Exchange report, GPU evidence and reproduction](docs/INTERCHANGE.md) cover welded Cloudbreak regions, Meshopt expansion, Blender import and return, Godot collision meshes, animation and Signal Rush scenery, Level-Edit compatibility and portable archives. Chromium ran on a verified RTX 5060 Ti across all four games and Model studio, including the 100 km survey.
+
+First-frame pixel variation on this adapter remains under investigation. Direct compressed playback in Godot, arbitrary animated material edits, exact native lighting, terrain editing, integrated graphics and physical mobile checks remain open. The next proposed mission is **3DL-R009 · The Scripting Floor**.
 
 ### Proposed mission sequence
 
@@ -61,7 +67,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R008 · THE INTERCHANGE | Test Blender, Godot, GLB, Level-Edit and portable exchange including terrain reconstruction, animated assets, materials and reproducible generation. |
 | 3DL-R009 · THE SCRIPTING FLOOR | Compare local Lua, Wasmoon and GDScript events, deterministic order, execution limits, checkpoint triggers and replay. |
 | 3DL-R010 · THE NATIVE ACCELERATOR | Benchmark Rust, C/C++, WebAssembly and compiler experiments against JavaScript before adopting an alternative. |
 | 3DL-R011 · THE AGENT WORKBENCH | Expand the JSON API, SDK and Rust CLI for headless experiments, batch validation, automated inspection and repeatable reports. |
@@ -165,12 +170,12 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Model exchange | One embedded scene per GLB up to 32 MiB and 750,000 triangles. The browser decodes Draco and Meshopt. Pose export is static. | Investigate tangent morphs, eight-weight skinning and direct compressed playback in Godot. Keep linked resources disabled. |
 | Portable projects | Original 3D Lab ZIPs up to eight GLBs, 64 MiB of models and 1,500,000 triangles combined. | Compare clean transfers across Firefox, Safari and Chromium. Measure peak memory when replacing a full library on mobile. |
 | Software rendering | Live gameplay uses base colour, face lighting and one directional map. Base-colour cutouts cast masked shadows. Mip filtering is optional. | Test vertex alpha, trilinear filtering, normal and material maps, and shadow stability during camera motion. Profile distant scenery and frame pacing on low-power hardware. |
-| Physical GPUs | SwiftShader, Mesa llvmpipe and Canvas 2D exercised. No exposed GPU. | Run the [desktop probe](tests/native_gpu.py) on discrete and integrated GPUs. Check the five previews against browser diagnostics and record the actual adapter and driver. |
+| Physical GPUs | [RTX 5060 Ti verified](docs/DEVICES.md) with five distinct Chromium WebGL 2 previews and matching PCI and graphics process evidence. | Repeat on integrated GPUs and other drivers. |
 | Mobile touch | Chromium emulation passed driving, flight, movement, aim, firing and interruption checks. | Repeat on Android Chrome and iOS Safari. Check two fingers, rotation, release and background/resume on physical screens. |
 | Hardware audio | Web Audio signals and a PulseAudio virtual monitor measured. | Listen on speakers and stereo headphones. Check channel order, game sound, mute and recovery after backgrounding. |
 | Desktop drops | Thunar → packaged Godot 4.8 passed on a virtual X11 desktop. | Repeat with a physical mouse on native Wayland, Windows Explorer and macOS Finder, including rejection and recovery. |
 | Test track | Three frozen steering traces replay across all three chassis. Personal traces retain up to 90 seconds of input and use the starting setup. | Compare combined braking and cornering with independently measured inputs. Qualify suspension before coupling it to live tyre loads. |
-| Terrain | Matched generated edges up to 20 km and seven camera crossings per renderer on one seed. | Extend to 100 km, physical GPUs, low flight, shadow changes, extreme camera angles and transitions between detail levels. |
+| Terrain | Matched 207,350 vertex pairs in 100 km on the RTX. Seven warmed crossings matched exactly. | Study first-frame variation, continuous banking and live changes between detail levels. |
 | Lighting | Fixed software stills plus directional-only lateral sweeps with optional snapping and split blending. | Repeat with rotation, moving casters, contacts and a static ground bake. Measure frame time and memory for live WebGL 2 cascades on physical GPUs, including the bake and contact costs. |
 | Scripting | A trusted Lua fixture under Bun and offline Chromium agrees with typed GDScript on sampled tile and kilometre events. | Add per-tick volume, checkpoint and objective triggers. Check replay order, quotas and cancellation before enabling editable scripts. Compare Godot terrain generation and rendering separately. |
 | Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |

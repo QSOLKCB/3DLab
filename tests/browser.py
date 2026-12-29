@@ -10,6 +10,7 @@ import sys
 import wave
 from threading import Thread
 
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 from models import check_models
 
@@ -31,7 +32,7 @@ def serve():
             server.shutdown()
 
 with serve() as base, sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    browser=launch_browser(p)
     page=browser.new_page(viewport={'width':1100,'height':730},accept_downloads=True)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

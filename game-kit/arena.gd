@@ -70,12 +70,47 @@ func light_scene() -> void:
     sun.directional_shadow_max_distance = 45
     add_child(sun)
 
+# Simplified native counterparts. The compiled tile still owns collision.
+func scenery(kind: String) -> void:
+    if kind == "moss" or kind == "slate":
+        var moss := kind == "moss"
+        box(Vector3(0,-0.06,0),Vector3(3.96,0.12,3.96),Color("427354" if moss else "475374"))
+        for j in 6:
+            var x := 1.55*cos(j*2.4)
+            var z := 1.55*sin(j*2.4)
+            if moss:
+                box(Vector3(x,0.06,z),Vector3(0.16,0.12,0.26),Color("72ae66"))
+            elif j < 2:
+                box(Vector3(1.92*j-0.96,0.005,0),Vector3(0.04,0.01,3.9),INK)
+        return
+    if kind == "crate":
+        box(Vector3(0,1.7,0),Vector3(3.92,3.4,3.92),Color("aa5231"))
+        for y in [0.15,3.25]:
+            box(Vector3(0,y,0),Vector3(3.98,0.3,3.98),INK)
+        return
+    var pine := kind == "pine"
+    var tint: Color = Color("6cb868") if pine else (LIGHT if kind == "cyan" else TINT.a)
+    box(Vector3(0,0.75,0),Vector3(3.95,1.5,3.95),METAL)
+    box(Vector3(0,1.25,0),Vector3(3.99,0.1,3.99),tint,true)
+    if pine:
+        box(Vector3(0,2,0),Vector3(0.52,1.4,0.52),Color("6e452c"))
+        for j in 3:
+            var span := 3.2-j*0.85
+            box(Vector3(0,3.1+j*1.25,0),Vector3(span,1.35,span),Color("176356").lightened(j*0.12))
+    else:
+        box(Vector3(0,3,0),Vector3(0.8,3,0.8),INK)
+        box(Vector3(0,4.55,0),Vector3(1.35,1,1.35),tint,true)
+        box(Vector3(0,5.2,0),Vector3(1.6,0.3,1.6),METAL)
+
 func build(level: Level) -> void:
     light_scene()
     for i in level.cells.length():
         var t := level.cells[i]
         var p := level.point(i)
         tile_origin = Vector3(p.x*4,0,p.y*4)
+        if level.placements.has(i):
+            scenery(level.placements[i])
+            continue
         if t == "#":
             if not floor_neighbour(level, i): continue
             box(Vector3(0,2.55,0),Vector3(3.94,5.1,3.94),INK)
@@ -142,7 +177,7 @@ func build(level: Level) -> void:
 
 func floor_neighbour(level: Level, i: int) -> bool:
     for j in [i-1,i+1,i-level.w,i+level.w]:
-        if j >= 0 and j < level.cells.length() and level.cells[j] != "#": return true
+        if j >= 0 and j < level.cells.length() and (level.cells[j] != "#" or level.placements.has(j)): return true
     return false
 
 func marker(t: String) -> void:

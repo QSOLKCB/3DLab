@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 from time import perf_counter
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,8 +15,7 @@ html = Path(sys.argv[1]).resolve() if baseline else ROOT/'build/3DLab.html'
 script = (ROOT/'tests/refinery.js').read_text()
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-angle=swiftshader',
-                                      '--enable-precise-memory-info'])
+    browser = launch_browser(p,['--enable-precise-memory-info'])
     for cpu in (False, True):
         page = browser.new_page(viewport=dict(width=1100,height=730))
         errors = []

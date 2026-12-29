@@ -4,6 +4,8 @@
 
 ![The Kite flying above a forested inlet with live terrain checks in the Inspector](terrain.jpg)
 
+Use **Terrain region GLB** to [export the collision surface](INTERCHANGE.md) and its vertex colours. Set the centre by tile index or pause with **Use aircraft tile**.
+
 ## How far did the checks hold?
 
 **20 km per flight** in the original 3DL-003 study. The [separate R001 run](REFINERY.md) reached 100 km on seed 1983. All six flights completed with zero measured differences in position, normal or vertex colour along generated tile borders. Seven separate camera crossings also produced identical before/after pixels in each renderer. Those checks cover sampled routes and poses. They cannot guarantee every view on every device.

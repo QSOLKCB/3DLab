@@ -1,3 +1,4 @@
+import {readWorld} from './world.js';
 import {source} from './art.js';
 import {gameRun,customiseKit,kitName} from './game-kit.js';
 import {Level} from '../vendor/level.js';
@@ -28,8 +29,9 @@ function preview(run){
   }
 }
 
-export function kitPanel(map,settings,download){
+export function kitPanel(map,settings,download,world=[]){
   const run=gameRun(map,settings);
+  if(world.length)run.world=readWorld(run.level.rows,world);
   const panel=$('kitPanel'),save=$('saveKit'),list=$('kitEvents');
   const {events,split,finish}=run.expected;
   preview(run);

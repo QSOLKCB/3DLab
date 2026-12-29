@@ -95,7 +95,7 @@ export function inspector(id,o,change){
       '<div class="modelActions"><button class="wide" id="moveCell">Move</button><button class="wide" id="removeCell">Remove</button></div>'+
       '<p id="cellInfo"></p><button class="wide primary" id="try">Play in Signal Rush</button>')+
       section('flag','Tile palette',tools(tiles)+'<button class="wide" id="open">Open map…</button>'+kit+
-      '<p>Save a project to keep scenery. Level-Edit and Godot keep only the playable layout.</p>');
+      '<p>Save a project to keep scenery. The Godot kit includes scenery. Level-Edit keeps the playable grid.</p>');
     bindEditor();return;
   }
   el.innerHTML=first+lighting+view+section('gauge','Live measurements','<div id="metrics"></div>').replace('<details open>','<details>');

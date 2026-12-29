@@ -103,7 +103,7 @@ export function terrainView(root,o,scene){
   sea.name='Horizon';sea.rotation.x=-Math.PI/2;root.add(sea);
   const frustum=new T.Frustum(),projection=new T.Matrix4(),box=new T.Box3();
   const metrics={replacementMs:0,groundOnly:0,visibleTiles:0};
-  let field,state,living,seed;
+  let field,state,living,seed,east,forward;
   function add(t){
     const mesh=t.mesh=new T.Mesh(geometry(t,seed,living),material);
     mesh.name='Tile '+t.x+' '+t.s;mesh.receiveShadow=true;
@@ -121,14 +121,13 @@ export function terrainView(root,o,scene){
       material.wireframe=o.wire;
     }
     const [x,y,z]=a.plane.position;
-    const east=Math.floor(x/width),forward=Math.floor(-z/width);
+    east=Math.floor(x/width);forward=Math.floor(-z/width);
     metrics.replacementMs=0;
     if(field.move(x,-z)){
       // Translate everything by integer tile widths, including the camera.
       for(const t of field.tiles.values())t.mesh.position.set((t.x-east)*width,0,(forward-t.s)*width);
       metrics.replacementMs=performance.now()-start;
     }
-    sea.position.set(x-east*width,-3,z+forward*width);
     sea.material.color.copy(scene.fog.color);
     return [x-east*width,y,z+forward*width];
   }
@@ -138,6 +137,7 @@ export function terrainView(root,o,scene){
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     }
     const [x,,z]=state.plane.position;
+    sea.position.set(x-east*width,-3,z+forward*width);
     metrics.visibleTiles=metrics.groundOnly=0;
     for(const t of field.tiles.values()){
       horizon(t,x,-z,ranges[o.detail],camera&&frustum,box);

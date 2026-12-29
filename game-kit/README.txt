@@ -21,3 +21,7 @@ Headless comparison from this directory
 This replays the 120 Hz inputs and checks gate and objective events,
 movement, collisions and timing. A mismatch returns a nonzero exit code.
 You can also append the absolute path to another exported run.json.
+
+A run can include up to 256 snapped World Editor placements. Native boxes
+approximate the browser scenery. The level rows determine collision. Plain
+Level-Edit files have no scenery layer.

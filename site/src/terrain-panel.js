@@ -1,4 +1,5 @@
-import {validSeed} from './terrain.js';
+import {regionGLB} from './interchange.js';
+import {validSeed,width} from './terrain.js';
 import {routes,surveyCSV} from './survey.js';
 
 const $=id=>document.getElementById(id);
@@ -20,6 +21,14 @@ export function terrainControls(o){
     '<button class="wide primary" id="runSurvey" disabled>Run survey</button>'+
     '<button class="wide" id="viewSurvey">Flight reports</button>'+
     '<p>Play to fly freely. A survey restarts the flight and renders one frame every 40 m. Change the seed and repeat to compare.</p>'+
+    '<details id="region"><summary>Terrain region GLB</summary>'+
+    '<label class="field">Area<select id="patchSize"><option value="1">1 tile · 192 m</option>'+
+    '<option value="3" selected>3 × 3 · 576 m</option><option value="5">5 × 5 · 960 m</option></select></label>'+
+    '<label class="field">East tile<input type="number" id="eastTile" value="0" min="-1000000" max="1000000" required></label>'+
+    '<label class="field">Forward tile<input type="number" id="forwardTile" value="0" min="-1000000" max="1000000" required></label>'+
+    '<button class="wide" id="locateTile">Use aircraft tile</button>'+
+    '<button class="wide" id="saveRegion">Download region GLB</button>'+
+    '<p id="regionInfo" role="status">Ground and water surface at source scale, without trees or horizon fade.</p></details>'+
     '<a class="wide" href="#sky">Back to rings ↗</a>';
 }
 
@@ -27,7 +36,23 @@ function reportsButton(){
   $('viewSurvey').disabled=!history.length;
   $('viewSurvey').textContent='Flight reports'+(history.length?' · '+history.length:'');
 }
-export function bindTerrain(o,change,run,download,pause){
+export function bindTerrain(o,change,run,download,pause,position){
+  const east=$('eastTile'),forward=$('forwardTile');
+  $('locateTile').onclick=()=>{
+    pause();
+    const [x,,z]=position();
+    east.value=Math.floor(x/width);
+    forward.value=Math.floor(-z/width);
+  };
+  $('saveRegion').onclick=()=>{
+    if(!east.reportValidity()||!forward.reportValidity())return;
+    const side=Number($('patchSize').value),x=east.valueAsNumber,s=forward.valueAsNumber;
+    try{
+      const bytes=regionGLB(o.seed,x,s,side,!!o.detail&&o.detail!=='reference');
+      download('Cloudbreak-'+o.seed+'-'+x+'-'+s+'-'+side+'.glb',bytes,'model/gltf-binary');
+      $('regionInfo').textContent='Exported '+side*side+' tiles · '+fmt(bytes.byteLength)+' bytes';
+    }catch(e){$('regionInfo').textContent=e.message;}
+  };
   const seed=$('terrainSeed');
   seed.onchange=()=>{
     if(!validSeed(seed.valueAsNumber)){seed.value=o.seed;return;}
@@ -48,7 +73,7 @@ export function bindTerrain(o,change,run,download,pause){
   };
 }
 export function flightUI(active){
-  for(const id of ['terrainSeed','newSeed','detail','routeLength'])$(id).disabled=active;
+  for(const id of ['terrainSeed','newSeed','detail','routeLength','locateTile','saveRegion'])$(id).disabled=active;
   $('runSurvey').textContent=active?'Stop survey':'Run survey';
   $('viewSurvey').disabled=active||!history.length;
 }
