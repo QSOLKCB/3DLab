@@ -37,4 +37,4 @@ func _initialize() -> void:
         runs += 1
         ticks += replay.sim.tick
     print("Godot   ",runs," traces   ",ticks," ticks   ",invalid," rejected maps")
-    quit(0 if runs >= 1022 and invalid >= 15 else 1)
+    quit(0 if runs >= 2044 and invalid >= 15 else 1)

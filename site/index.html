@@ -251,7 +251,27 @@
     <canvas id="kitRoute" aria-label="Shortest route to the flag"></canvas>
     <div><strong id="kitMap"></strong><p id="kitSteps"></p><span id="kitTime"></span></div>
   </div>
-  <details><summary>Browser replay · 120 Hz</summary><ol id="kitEvents"></ol></details>
+  <details id="kitReplay"><summary>Browser replay · 120 Hz</summary><ol id="kitEvents"></ol></details>
+  <details id="triggers">
+    <summary>The Scripting Floor · Route triggers</summary>
+    <p>Pick a cell on the map or enter a column and row. Checkpoints fire once. Zones report entry and exit. Select a rule to remove it.</p>
+    <div class="triggerView">
+      <canvas id="triggerMap" aria-label="Route with numbered regions"></canvas>
+      <div id="triggerLog" aria-label="Replay events"></div>
+    </div>
+    <div class="triggerSeek"><output id="triggerAt"></output><input type="range" id="triggerTime" min="0" aria-label="Replay tick" hidden></div>
+    <div id="triggerRules"></div>
+    <div class="triggerFields">
+      <select id="triggerKind" aria-label="Trigger type"><option value="checkpoint">Checkpoint</option><option value="zone">Zone</option></select>
+      <label>X<input id="triggerX" type="number" min="0" value="1"></label>
+      <label>Z<input id="triggerZ" type="number" min="0" value="1"></label>
+      <label>Width<input id="triggerW" type="number" min="1" value="1"></label>
+      <label>Depth<input id="triggerD" type="number" min="1" value="1"></label>
+      <button id="addTrigger">Add</button>
+    </div>
+    <div class="triggerActions"><button id="runTriggers" class="primary">Run triggers</button><button id="saveTriggers">Save run JSON</button><input type="file" id="triggerFile" accept=".json" hidden><button id="checkTriggers">Check run…</button><button id="resetTriggers">Reset</button></div>
+    <p role="status" id="triggerStatus"></p>
+  </details>
   <p>Extract the ZIP, open <b>project.godot</b> in Godot 4.5+ and press <b>F5</b>. Press <b>Enter</b> to play your map or <b>T</b> to replay this route and compare the results.</p>
   <p id="kitError" role="alert"></p>
   <button id="saveKit" class="wide primary">Download game kit ZIP</button>

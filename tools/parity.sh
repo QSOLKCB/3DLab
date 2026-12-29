@@ -28,3 +28,9 @@ if "$engine" --headless --path "$project" -- --verify "$PWD/build/mismatch.json"
 fi
 grep -qF 'FAIL   run.events[1][0]' "$temp/negative"
 echo "Changed relay tick rejected as expected"
+if "$engine" --headless --path "$project" -- --verify "$PWD/build/trigger-mismatch.json" >"$temp/negative" 2>&1; then
+  echo "Accepted a changed checkpoint tick" >&2
+  exit 1
+fi
+grep -qF 'FAIL   run.triggers[3][0]' "$temp/negative"
+echo "Changed checkpoint tick rejected as expected"

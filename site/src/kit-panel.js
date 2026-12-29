@@ -1,3 +1,4 @@
+import {triggerPanel} from './trigger-panel.js';
 import {readWorld} from './world.js';
 import {source} from './art.js';
 import {gameRun,customiseKit,kitName} from './game-kit.js';
@@ -35,6 +36,7 @@ export function kitPanel(map,settings,download,world=[]){
   const panel=$('kitPanel'),save=$('saveKit'),list=$('kitEvents');
   const {events,split,finish}=run.expected;
   preview(run);
+  const selected=triggerPanel(run,download);
   $('kitMap').textContent=run.level.name;
   $('kitSteps').textContent=run.route.length+' steps to the flag · '+run.settings.walk+'% speed';
   $('kitTime').textContent=runTime(split)+' flag  /  '+runTime(finish)+' capture';
@@ -50,16 +52,19 @@ export function kitPanel(map,settings,download,world=[]){
   $('kitError').textContent='';
   $('closeKit').onclick=()=>panel.close();
   save.disabled=false;
-  save.onclick=async()=>{
+  const send=async()=>{
+    const snapshot=selected();
     save.disabled=true;
     try{
       const res=await fetch(source(kitName));
       if(!res.ok)throw Error('Unable to load the game kit.');
-      const zip=customiseKit(new Uint8Array(await res.arrayBuffer()),run);
+      const zip=customiseKit(new Uint8Array(await res.arrayBuffer()),snapshot);
+      if(!panel.open||save.onclick!==send||snapshot!==selected())return;
       download(kitName,zip,'application/zip');
       panel.close();
-    }catch(e){$('kitError').textContent=e.message;}
-    finally{save.disabled=false;}
+    }catch(e){if(save.onclick===send)$('kitError').textContent=e.message;}
+    finally{if(save.onclick===send)save.disabled=false;}
   };
+  save.onclick=send;
   panel.showModal();
 }

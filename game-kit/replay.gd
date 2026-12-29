@@ -1,6 +1,8 @@
 extends RefCounted
 const Level = preload("res://level.gd")
 const Rules = preload("res://rules.gd")
+const Triggers = preload("res://triggers.gd")
+var triggers: Triggers
 const DEFAULT := {"walk":100, "jump":100, "sens":100, "invert":false}
 var level := Level.new()
 var settings: Dictionary = DEFAULT
@@ -52,6 +54,14 @@ func prepare(doc: Variant) -> String:
         total += int(cmd[0])
         if total > 1800000:
             return "Replay exceeds the tick limit."
+    if doc.has("script"):
+        triggers = Triggers.new()
+        if total > Triggers.MAX_TICKS or not triggers.configure(doc.script,level):
+            return "Invalid trigger program or tick limit."
+        if not doc.expected.get("triggers") is Array or doc.expected.triggers.size() > Triggers.MAX_EVENTS:
+            return "Invalid trigger log."
+    else:
+        triggers = null
     settings = opts
     commands = doc.commands
     expected = doc.expected
@@ -59,6 +69,9 @@ func prepare(doc: Variant) -> String:
 
 func begin() -> void:
     sim = Rules.new(level, settings, true)
+    if triggers:
+        triggers.reset()
+        triggers.observe(sim)
     cursor = 0
     elapsed = 0
     checks.clear()
@@ -69,6 +82,11 @@ func advance() -> void:
     var cmd: Array = commands[cursor]
     sim.yaw = cmd[5]
     sim.step(cmd[1],cmd[2],cmd[3],cmd[4])
+    if triggers:
+        triggers.observe(sim)
+        if triggers.overflow:
+            complete = true
+            return
     elapsed += 1
     if elapsed == int(cmd[0]) or sim.finish >= 0:
         checks.append(sim.checkpoint())
@@ -77,9 +95,18 @@ func advance() -> void:
         complete = cursor == commands.size() or sim.finish >= 0
 
 func result() -> Dictionary:
-    return {"events":sim.events, "checks":checks, "mask":sim.mask, "taken":sim.taken,
+    var data := {"events":sim.events, "checks":checks, "mask":sim.mask, "taken":sim.taken,
         "split":null if sim.split < 0 else sim.split/2.0,
         "finish":null if sim.finish < 0 else sim.finish/2.0}
+
+    if triggers:
+        data["triggers"] = triggers.events
+    return data
+
+func mismatch() -> String:
+    if triggers and triggers.overflow:
+        return "Trigger event budget exceeded."
+    return difference(result(), expected)
 
 static func difference(actual: Variant, ref: Variant, path := "run") -> String:
     if actual is Dictionary:
@@ -105,4 +132,4 @@ func verify() -> String:
     begin()
     while not complete:
         advance()
-    return difference(result(), expected)
+    return mismatch()
