@@ -29,6 +29,7 @@ jobs:
           bun tools/accelerator/embed.js --check
           cargo +1.88.0 build --release --locked --offline --manifest-path cli/Cargo.toml
           python3 tests/agents.py --offline --fuzz 1000
+          python3 tests/workbench.py --offline --fuzz 1000
           python3 tests/binary.py --offline --mutations 1000 --limits
           python3 tests/release.py --offline
           sh tools/agent-kit.sh

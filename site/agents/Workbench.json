@@ -1,0 +1,18 @@
+{
+  "format": "3dlab.batch/1",
+  "jobs": [
+    {
+      "id": "start",
+      "command": "sweep",
+      "ticks": 120,
+      "lateral": [60, 140],
+      "input": {
+        "format": "3dlab.track/1", "hz": 120, "lateral": 100,
+        "setup": {"power": 100, "mass": 100, "grip": 110},
+        "trace": [[240, 1, 0, false]]
+      }
+    },
+    {"id": "valley", "command": "terrain", "input": {"format": "3dlab.terrain/1", "seed": 1983, "metres": 1000}},
+    {"id": "shadows", "command": "lighting", "input": {"format": "3dl-lighting/1", "view": "chase"}}
+  ]
+}

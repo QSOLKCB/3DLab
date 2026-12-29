@@ -37,6 +37,8 @@ test -s "$kit/licenses/meshopt-pure-1.3.0-LICENSE.md"
     cmp check.csv test-track.csv
     rm check.csv
     ./lab3d validate Project.json > project-check.json
+    ./lab3d inspect Project.json > inspection.json
+    ./lab3d batch Workbench.json > workbench-report.json
     ./lab3d validate Portable.zip > portable-check.json
     ./lab3d validate Surface.glb > surface-check.json
     ./lab3d validate kite.glb > glb-check.json
