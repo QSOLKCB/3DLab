@@ -1,0 +1,78 @@
+{
+  "browser": "161.0.8219.4",
+  "feature": "webgl",
+  "status": "enabled",
+  "adapter": {
+    "vendorId": 4318,
+    "deviceId": 11524,
+    "vendorString": "Google Inc. (NVIDIA Corporation)",
+    "deviceString": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2 NVIDIA 595.112.07)",
+    "driverVendor": "NVIDIA",
+    "driverVersion": "595.112.07"
+  },
+  "linuxDrmMatch": true,
+  "nvidiaGraphicsProcess": true,
+  "frames": {
+    "road": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "path": "unverified",
+      "frame": true,
+      "width": 929,
+      "height": 469,
+      "operator": "pending"
+    },
+    "sky": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "path": "unverified",
+      "frame": true,
+      "width": 929,
+      "height": 469,
+      "operator": "pending"
+    },
+    "range": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "path": "unverified",
+      "frame": true,
+      "width": 929,
+      "height": 469,
+      "operator": "pending"
+    },
+    "flag": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "path": "unverified",
+      "frame": true,
+      "width": 929,
+      "height": 469,
+      "operator": "pending"
+    },
+    "studio": {
+      "api": "WebGL 2",
+      "renderer": "ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5060 Ti/PCIe/SSE2, OpenGL ES 3.2)",
+      "path": "unverified",
+      "frame": true,
+      "width": 929,
+      "height": 469,
+      "operator": "pending"
+    }
+  },
+  "acceleratedWithMatchingAdapter": true,
+  "inventory": [
+    {
+      "vendor": 4318,
+      "device": 11524,
+      "kind": "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU",
+      "name": "NVIDIA GeForce RTX 5060 Ti"
+    },
+    {
+      "vendor": 65541,
+      "device": 0,
+      "kind": "PHYSICAL_DEVICE_TYPE_CPU",
+      "name": "llvmpipe (LLVM 22.1.2, 256 bits)"
+    }
+  ],
+  "integrated": false
+}

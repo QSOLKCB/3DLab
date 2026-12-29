@@ -61,6 +61,10 @@ Save project JSON or a portable ZIP to keep editable scenery. Level-Edit and the
 
 Open **Export → Godot game kit… → The Scripting Floor** and choose **Run triggers**. Place a checkpoint or mark a zone, inspect the exact tick of each event and save the replay for Godot. The rules observe the generated Signal Rush route. [Try the example and compare JavaScript, Lua and GDScript](docs/SCRIPTING.md).
 
+## 3DL-R010 · The Native Accelerator
+
+Open **Cloudbreak → Terrain → Height grid** and switch from JavaScript to **Rust · Wasm**. Compare the same paused hillside or run a survey. The optional accelerator shares the Rust CLI’s height calculation and works offline. [Measurements, matching frames and hardware checks](docs/ACCELERATOR.md)
+
 ## 3DL-005 · Signal Rush game kit
 
 **[Download the playable Godot project](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip)** or build one from your own map in the [level editor](https://qsolkcb.github.io/3DLab/#editor). Choose **Godot game kit…** in the Inspector or Export menu, review the route and download the ZIP. Both browser editions include the exporter.

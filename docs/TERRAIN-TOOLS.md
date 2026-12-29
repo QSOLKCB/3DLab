@@ -80,4 +80,4 @@ python3 tests/terrain_wasm.py build/probe.wasm
 
 The [browser test](../tests/terrain_wasm.py) uses the same [small WASI adapter](../tools/terrain-wasi.js) as Bun. It captures output without terminal colours, supplies no arguments or environment and fails on unexpected calls. Use it only for this trusted probe. Chromium 158.0.8127.0 accepted the module without experimental flags. Chromium 133.0.6943.0 rejected it at compilation. The expected UTF-8 output with LF newlines has SHA-256 `b66a79d638666a6834a3edc00ad532c3e80b7864fe452eca4f8bdd6fef1000f2`.
 
-**Next decision** — Compare batched tile generation against JavaScript, including startup, memory, buffer copies, border parity and per-frame cost. Keep JavaScript as the default while that evidence is missing.
+[R010 measurements and build instructions](ACCELERATOR.md) compare complete tiles, height batches, memory and frame times. Only the shared Rust height kernel ships as an optional accelerator. The compiler probe remains a separate rounded-output check.

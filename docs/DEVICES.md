@@ -47,6 +47,8 @@ SOFTWARE=1 python3 tests/devices.py
 python3 tests/native_gpu.py
 ```
 
+**Integrated graphics.** With the standalone edition built, use `uv run --no-project --with playwright python tests/accelerator.py --integrated --out build/integrated` on a graphical Linux host with Chromium, DRM and Vulkan tools. Select the intended GPU in the desktop environment first. The [R010 test](ACCELERATOR.md) rejects ambiguous, discrete and software results. Review the active renderer and inventory in `adapter.json` before reporting hardware coverage.
+
 **Audio monitor.** To repeat the digital output check on a PulseAudio test session, route only the browser under test to a dedicated stereo null sink named `LabStereo`. Launch a fresh browser with `PULSE_SINK=LabStereo`. Start the capture below, wait three seconds, play the stereo test once, wait for it to finish and stop capture with Ctrl+C. The analyser expects stereo interleaved signed 16-bit little-endian PCM, unity gain and 48 kHz. A virtual sink cannot establish audibility.
 
 ```sh

@@ -65,7 +65,13 @@ First-frame pixel variation on this adapter remains under investigation. Direct 
 
 [Trigger editor, comparison captures and verification](docs/SCRIPTING.md) cover zones, once-only checkpoints, objective events, fixed order, cancellation and replay limits. The browser records Signal Rush at 120 Hz. Native Lua, Wasmoon under Bun and an offline worker matched the edited log. Godot independently reproduced movement and triggers across 1,022 scripted traces alongside 1,022 original runs.
 
-Rules observe generated routes. Live gameplay actions, editable Lua source, sustained low-power worker timing, per-tick Cloudbreak triggers and physical mobile checks remain open. The next proposed mission is **3DL-R010 · The Native Accelerator**.
+Rules observe generated routes. Live gameplay actions, editable Lua source, sustained low-power worker timing, per-tick Cloudbreak triggers and physical mobile checks remain open.
+
+### 3DL-R010 · The Native Accelerator · optional terrain kernel implemented
+
+[Compiler comparisons, parity checks and offline measurements](docs/ACCELERATOR.md) cover native Rust and C++, three Wasm builds and JavaScript. Cloudbreak can use the CLI’s Rust height kernel while keeping JavaScript as the default and fallback. The 100 km Rust flight matched 207,350 border pairs on the RTX 5060 Ti.
+
+The integrated check rejected this host. Its only DRM render device is discrete and Vulkan also lists a CPU renderer. Repeat on physical integrated graphics with matching PCI, Vulkan and Chromium evidence. Low-power, mobile, other browsers and sustained frame pacing remain open. The next proposed mission is **3DL-R011 · The Agent Workbench**.
 
 ### Proposed mission sequence
 
@@ -73,7 +79,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R010 · THE NATIVE ACCELERATOR | Benchmark Rust, C/C++, WebAssembly and compiler experiments against JavaScript before adopting an alternative. |
 | 3DL-R011 · THE AGENT WORKBENCH | Expand the JSON API, SDK and Rust CLI for headless experiments, batch validation, automated inspection and repeatable reports. |
 | 3DL-R012 · THE FINAL QUALIFICATION | Repeat the audit, visual regressions, balance and adversarial tests, hardware and offline checks, documentation and release preparation. |
 
@@ -183,6 +188,6 @@ The [release checks](docs/RELEASE-CHECK.md) include malformed assets, fresh scen
 | Terrain | Matched 207,350 vertex pairs in 100 km on the RTX. Seven warmed crossings matched exactly. | Study first-frame variation, continuous banking and live changes between detail levels. |
 | Lighting | Fixed software stills plus directional-only lateral sweeps with optional snapping and split blending. | Repeat with rotation, moving casters, contacts and a static ground bake. Measure frame time and memory for live WebGL 2 cascades on physical GPUs, including the bake and contact costs. |
 | Scripting | [Signal Rush observers](docs/SCRIPTING.md) match Lua and Godot on the example route. The separate Cloudbreak probe samples stations. | Test sustained workloads, live input traces and per-tick flight events. Review isolation before considering user code. |
-| Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | Benchmark batched mesh generation, startup, memory and frame times against JavaScript and Emscripten. Test feature detection and retain the JavaScript fallback. |
+| Compilers | The Porffor → FTLC probe matched 1,000 heights. Its Wasm passed on Chromium 158. Chromium 133 required an [experimental exception-handling flag](docs/TERRAIN-TOOLS.md). | [R010](docs/ACCELERATOR.md) compared tile batches, startup, memory and frame times and exercised JS fallback. Repeat on other CPUs before changing defaults. |
 | Godot gameplay | Signal Rush on desktop with keyboard and mouse. Native rendering uses its own materials and HUD. The kit imports compiled maps. | Test gamepad and touch, game audio and the native build on more platforms. Extend parity to the driving, flight and target-range rules separately. |
 | Agent tools | Offline replays on Linux x86-64. Terrain uses the reference aspect ratio, lighting uses three fixed prepasses and project validation covers JSON, original portable ZIPs and GLBs. | Repeat the comparisons on ARM64. Compare additional viewport sizes and lighting poses against fresh browser captures. Compare sampled playback poses, additional colour profiles and the final shaded output on hardware. |

@@ -21,6 +21,8 @@ For **The Physics Engine**, open **Test track** in Copper Run. Choose **Jackal r
 
 For **The Living Terrain**, open the local build at `#terrain`. Pause with Esc, switch **Landscape** from **3DL-003 reference** to **Living · high**, and compare the same shoreline. Choose **Living · low** to shorten the forest draw distance. Open **Live measurements** to see the window cost and tile counts. Start with 1 km before the longer 100 km survey.
 
+To try [The Native Accelerator](docs/ACCELERATOR.md), choose **Height grid → Rust · Wasm**. The flight pauses at the current position. Look for **Rust · 49 grids** and run the same 1 km survey. The JSON report records the grid counts. A fresh view starts with JavaScript. If Wasm is blocked, the inspector reports the fallback and you can keep flying.
+
 In **Lighting**, open the camera list and choose **Chase pan**. Press **Play pan**, then drag the frame slider. Compare **Original** and **Snap** at the same frame. **Worst transition** jumps to the second frame of the strongest change for that setting. The three crop panels show the fixed points before, after and their absolute difference. [Reading the scores](docs/SHADOW-PAN.md).
 
 The experiments export their own measurements. Save a project separately to keep the scene settings, edited level and applied sounds.
