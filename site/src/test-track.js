@@ -2,6 +2,7 @@
 // Only the chassis and the lateral axis of the tyre budget vary within a test.
 import {advance,chassis,defaults,finish,fresh,gates,handlingLimits} from './sim.js';
 import {HZ} from '../vendor/clock.js';
+import {mako,rampart} from './steering.js';
 
 export const maxTicks=90*HZ;
 const format='3dlab.track/1';
@@ -27,13 +28,15 @@ export function record(trace,input){
   else trace.push([1,input.forward,input.side,input.brake]);
 }
 
-export function referenceTrace(){
+export function referenceTrace(model=0){
+  const samples=[steering,mako,rampart][model];
+  if(!samples)throw new RangeError("Unknown reference chassis");
   const trace=[];
   for(let t=0;t<60*HZ;t++){
     const seconds=t/HZ;
     record(trace,{
       forward:seconds>=8&&seconds<8.75 ? .35 : seconds>=14&&seconds<14.5 ? .65 : 1,
-      side:(steering[Math.floor(t*8/HZ)]||0)/100,
+      side:(samples[Math.floor(t*8/HZ)]||0)/100,
       brake:seconds>=11&&seconds<11.25
     });
   }
