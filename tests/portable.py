@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from zipfile import ZipFile
 
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 
 from models import MEDIA, unpack
@@ -48,8 +49,7 @@ def textured_kite(page):
 
 @contextmanager
 def session(playwright, url, offline=False):
-    browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM'),
-        args=['--enable-unsafe-swiftshader', '--use-angle=swiftshader'])
+    browser = launch_browser(playwright)
     try:
         page = browser.new_page(viewport={'width': 1280, 'height': 840}, accept_downloads=True)
         errors = []

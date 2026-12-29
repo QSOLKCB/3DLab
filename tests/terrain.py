@@ -10,6 +10,7 @@ import sys
 from time import perf_counter
 from threading import Thread
 
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -163,8 +164,7 @@ if __name__=='__main__':
     software=bool(os.getenv('SOFTWARE'))
     handler=partial(SimpleHTTPRequestHandler,directory=ROOT/'site')
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),
-            args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+        browser=launch_browser(p)
         print('Chromium',browser.version,flush=True)
         offline=run(browser,(ROOT/'build/3DLab.html').as_uri(),True,software,long_run)
         if not long_run:

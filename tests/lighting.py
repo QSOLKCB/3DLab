@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Thread
 from zipfile import ZipFile
 
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -195,8 +196,7 @@ def check(browser,url,offline,renderer):
 if __name__=='__main__':
     handler=partial(SimpleHTTPRequestHandler,directory=ROOT/'site')
     with sync_playwright() as p:
-        browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),
-            args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+        browser=launch_browser(p)
         modes=('software',) if os.getenv('SOFTWARE')=='1' else ('webgl2','software')
         with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
             Thread(target=server.serve_forever,daemon=True).start()

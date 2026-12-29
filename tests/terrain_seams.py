@@ -2,18 +2,19 @@
 from pathlib import Path
 import os
 
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM'),
-        args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    browser=launch_browser(p)
     page=browser.new_page(viewport=dict(width=1280,height=850))
     page.context.set_offline(True)
     page.goto((ROOT/'build/3DLab.html').as_uri()+'#terrain')
     page.locator('#runSurvey:enabled').wait_for()
-    results=page.evaluate('''async()=>{
+    page.on('console',lambda m:print(m.text) if m.text.startswith('Cold vs warm') else None)
+    results=page.evaluate('''async hardware=>{
       const {createView,renderer}=await import("lab/src/view.js");
       const {fresh}=await import("lab/src/sim.js"),{opts}=await import("lab/src/project.js");
       const copy=document.createElement('canvas'),list=[];
@@ -33,6 +34,16 @@ with sync_playwright() as p:
           ctx.drawImage(canvas,0,0);
           return ctx.getImageData(0,0,copy.width,copy.height).data;
         }
+        if(hardware&&!cpu){
+          // Measure startup separately. The desktop driver can change pixels
+          // between identical draws even without replacing any tiles.
+          const cold=frame(1-1e-10,82,192-1e-10),warm=frame(1-1e-10,82,192-1e-10);
+          let count=0;
+          for(let i=0;i<cold.length;i+=4){
+            if([0,1,2].some(c=>Math.abs(cold[i+c]-warm[i+c])>8))count++;
+          }
+          console.log('Cold vs warm pixels over 8 at identical pose: '+count);
+        }
         for(const [x,s,y] of [[1,192,82],[-24,576,50],[70,1920,120],[0,480,50],
                               [192,1088,130],[0,9984,89],[0,19968,84]]){
           const a=frame(x-1e-10,y,s-1e-10),before=view.terrain.stats.generated;
@@ -50,7 +61,7 @@ with sync_playwright() as p:
         view.dispose();canvas.remove();gl.dispose?.();
       }
       return list;
-    }''')
+    }''',os.getenv('LAB_GPU')=='1')
     browser.close()
     assert len(results)==14 and {row[0] for row in results}=={'software','webgl2'}
     print('Renderer, east, forward, largest channel delta, pixels over 8',results)

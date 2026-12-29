@@ -1,4 +1,6 @@
 """Fixed-camera finish comparisons and GLB round trips, HTTP and offline."""
+import base64
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
@@ -51,7 +53,11 @@ def compare(page, offline):
 
     def frame(key):
         page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))')
-        raw=el('#screen').screenshot()
+        # Read the preserved framebuffer before desktop compositing and scaling.
+        if os.getenv('LAB_GPU') == '1':
+            raw=base64.b64decode(el('#screen').evaluate('c=>c.toDataURL().split(",")[1]'))
+        else:
+            raw=el('#screen').screenshot()
         frames[key]=Image.open(BytesIO(raw)).convert('RGB')
         if offline:
             (OUT/f'{mode}-{key}.png').write_bytes(raw)

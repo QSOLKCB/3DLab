@@ -6,6 +6,7 @@ import json
 from threading import Thread
 from zipfile import ZipFile
 
+from native_gpu import launch_browser
 from playwright.sync_api import sync_playwright
 from lighting import ROOT, OUT, decode, edges, matched
 
@@ -129,7 +130,7 @@ if __name__=='__main__':
     handler=partial(SimpleHTTPRequestHandler,directory=ROOT/'site')
     with ThreadingHTTPServer(('127.0.0.1',0),handler) as server, sync_playwright() as p:
         Thread(target=server.serve_forever,daemon=True).start()
-        browser=p.chromium.launch(args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+        browser=launch_browser(p)
         try:
             offline=run(browser,(ROOT/'build/3DLab.html').as_uri(),True)
             assert run(browser,f'http://127.0.0.1:{server.server_port}/',False)==offline
