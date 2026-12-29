@@ -6,6 +6,8 @@ Replay Copper Run, survey Cloudbreak, compare shadow budgets or validate a proje
 
 For [R003](PHYSICS.md), substitute [Mako.json](../site/agents/Mako.json) or [Rampart.json](../site/agents/Rampart.json) for Copper-Run.json in any sweep. Each input is a standard `3dlab.track/1` recording. The [combined CSV](physics.csv) prefixes the usual columns with the trace name. Each API, SDK or Rust sweep still uses one trace.
 
+[Material Foundry](MATERIALS.md) exports ordinary GLBs. Pass a saved finish to `lab3d validate` or SDK binary validation to inspect texture hashes, transforms and the sampled material. The studio reflection environment is preview-only.
+
 ## Start with the nine laps
 
 Run from the repository root. The first command prints the full sweep. The second shows the effect of moving from 100% to 140%. Neither installs packages or starts a server.

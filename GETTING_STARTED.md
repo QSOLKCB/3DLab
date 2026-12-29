@@ -42,6 +42,8 @@ The experiments export their own measurements. Save a project separately to keep
 | The original rig, animations and materials | Original GLB |
 | One frozen pose for a static viewer | Current pose GLB |
 
+To try **Material Foundry**, select **Kite** in Model studio and expand **Material Foundry**. Choose Pearl, then change Texture from Source to Hammered. Compare with **Show original**. Clear that switch and save **Export → Model GLB** before leaving the studio. For imported models, save **Current pose GLB**. [Finish controls and export limits](docs/MATERIALS.md)
+
 To import your own model, open [Model studio](https://qsolkcb.github.io/3DLab/#studio) and choose **Open GLB**. Embed the textures in the file. A project holds up to eight GLBs, 32 MiB per file and 64 MiB combined. See the [model limits](README.md#3dl-001b--model-exchange) for supported formats.
 
 ## Build or inspect a level

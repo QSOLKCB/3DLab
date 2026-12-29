@@ -29,7 +29,13 @@ Keep the stationary [3DL-004 controls](docs/LIGHTING.md). These pans isolate dir
 
 [27 measured laps and matched gate captures](docs/PHYSICS.md) separate steering timing from chassis and lateral grip. Each stock chassis cleared all gates on its own recording. The Jackal control still reproduces Rampart’s 2.6 cm miss. Braking, barrier response, swept collisions, rigid rotation and straight assisted flight have independent checks. A sprung mass probe measures integration error in isolation.
 
-Wheel suspension, tyre load transfer, multi-body contacts, aerodynamic flight, physical telemetry and device validation remain open. Live handling and replay formats are unchanged. The next proposed mission is **3DL-R004 · The Material Foundry**.
+Wheel suspension, tyre load transfer, multi-body contacts, aerodynamic flight, physical telemetry and device validation remain open. Live handling and replay formats are unchanged.
+
+### 3DL-R004 · The Material Foundry · studio authoring implemented
+
+[Material controls, GLB tests and captures](docs/MATERIALS.md) cover per-surface tint, metallic and roughness factors, three seeded finishes, tangent normals, filtering and optional WebGL studio reflections. Original imports stay intact. Use Model GLB or Current pose GLB to keep the visible finish.
+
+Session edits reset on view reload. Editable project recipes, animated material export, automatic UV generation, full software material lighting and physical GPU and mobile measurements remain open. The next proposed mission is **3DL-R005 · The Animation Engine**.
 
 ### Proposed mission sequence
 
@@ -37,7 +43,6 @@ These are proposals for separate reviews. The earlier priorities, controls and u
 
 | Mission | Proposed scope |
 | --- | --- |
-| 3DL-R004 · THE MATERIAL FOUNDRY | Evaluate physically based materials, procedural textures, normal maps, roughness, metallic surfaces, reflections, filtering and authoring. |
 | 3DL-R005 · THE ANIMATION ENGINE | Extend skeletal and morph playback, blending, inverse kinematics, attachments, editable clips and GLB exchange. |
 | 3DL-R006 · THE WORLD EDITOR | Edit terrain, objects, vegetation, collisions and lights with snapping, history, scene hierarchy and portable projects. |
 | 3DL-R007 · THE SOFTWARE RENDERER | Improve rasterisation, sampling, alpha-aware shadows, clipping, depth, lighting and low-end performance. |

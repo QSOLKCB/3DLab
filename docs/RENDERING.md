@@ -1,5 +1,7 @@
 # 3DL-001D · Software rendering
 
+[Material Foundry](MATERIALS.md) compares generated base colour, normals, metallic-roughness, filtering and studio reflections at a fixed pose. Software previews base colour and filtering and exports the full maps.
+
 ## Cloudbreak detail
 
 Living uses the same indexed terrain and shrinking canopy geometry on both paths. Software honours the active index range. It still transforms the full vertex array, shades faces and paints a separate sky. WebGL uses vertex normals and a sky draw. [Paired measurements](REFINERY.md) include a synchronous WebGL readback. The older five fixed views below use a different protocol.
