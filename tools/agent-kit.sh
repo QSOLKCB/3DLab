@@ -1,6 +1,8 @@
 #!/bin/sh
 # Package the already tested Linux release, preserving executable permissions.
 set -eu
+# Stable glob order in SHA256SUMS, independent of the build host locale.
+export LC_ALL=C
 cd "$(dirname "$0")/.."
 mkdir -p build
 tmp=$(mktemp -d build/agent-kit.XXXXXX)
@@ -46,4 +48,11 @@ test -s "$kit/licenses/meshopt-pure-1.3.0-LICENSE.md"
     ./lab3d lighting Lighting.json > shadows.json
     sha256sum lab3d *.json *.csv *.zip *.glb schemas/*.json README.md Cargo.lock NOTICE LICENSE licenses/* > SHA256SUMS
 )
-tar -C "$tmp" -czf build/lab3d-linux-x86_64.tar.gz lab3d
+# This Linux artifact uses GNU tar. Strip local owner names and timestamps.
+# Set explicit modes before archiving, independent of the caller's umask.
+find "$kit" -type f -exec chmod 644 {} +
+chmod 755 "$kit/lab3d"
+find "$kit" -type d -exec chmod 755 {} +
+tar -C "$tmp" --format=gnu --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+    -czf "$tmp/kit.tar.gz" lab3d
+mv "$tmp/kit.tar.gz" build/lab3d-linux-x86_64.tar.gz

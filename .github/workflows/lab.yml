@@ -33,11 +33,6 @@ jobs:
           python3 tests/binary.py --offline --mutations 1000 --limits
           python3 tests/release.py --offline
           sh tools/agent-kit.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: lab3d-linux-x86_64
-          path: build/lab3d-linux-x86_64.tar.gz
-          if-no-files-found: error
       - name: Compare browser routes with the packaged native game
         run: |
           engine=Godot_v4.8-stable_linux.x86_64
@@ -48,6 +43,23 @@ jobs:
       - run: python3 tools/viewer.py --check
       - run: python3 tools/standalone.py
       - run: sha256sum -c docs/SHA256SUMS
+      - name: Qualify the release files and repeat the Linux kit build
+        run: |
+          cp build/lab3d-linux-x86_64.tar.gz "$RUNNER_TEMP/first-kit.tar.gz"
+          (umask 077 && sh tools/agent-kit.sh)
+          cmp "$RUNNER_TEMP/first-kit.tar.gz" build/lab3d-linux-x86_64.tar.gz
+          python3 tests/qualification_files.py
+          python3 tools/qualify.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lab3d-linux-x86_64
+          path: build/lab3d-linux-x86_64.tar.gz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: 3DLab-qualification
+          path: build/qualification.json
+          if-no-files-found: error
       - run: cp build/3DLab.html site/3DLab.html
       - run: cp build/Portable.zip site/agents/Portable.zip
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
