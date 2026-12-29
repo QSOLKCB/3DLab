@@ -6,7 +6,7 @@
 
 | I want to… | Start here | What I can save |
 | --- | --- | --- |
-| Compare three chassis on one input trace | [Test track](https://qsolkcb.github.io/3DLab/?track=1) | Replay JSON and lap telemetry |
+| Compare three chassis on three steering traces | [Test track](https://qsolkcb.github.io/3DLab/?track=1) | Replay JSON and lap telemetry |
 | Look for seams across a seeded valley | [Terrain](https://qsolkcb.github.io/3DLab/#terrain) | Flight reports and per-station CSV |
 | See what a smaller shadow budget costs | [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) | Reference frames, masks and scores |
 | Make a playable map | [Level editor](https://qsolkcb.github.io/3DLab/#editor) | Level-Edit JSON or a [Godot game kit](https://qsolkcb.github.io/3DLab/media/3DLab-Game-Kit.zip) |
@@ -30,9 +30,11 @@ Press **Play** or Enter. **Esc** or **P** pauses. **Step** advances one 120 Hz t
 
 ## 3DL-002 · Test track
 
-**[Replay one drive on all three chassis](https://qsolkcb.github.io/3DLab/?track=1)** or open **Copper Run → Handling → Test track…** in the Inspector. Choose the Jackal reference or your last drive. Adjust lateral grip from 40% to 160% and compare finish time, average and peak speeds, time at the tyre limit and missed gates against each car’s 100% baseline.
+**[Replay one drive on all three chassis](https://qsolkcb.github.io/3DLab/?track=1)** or open **Copper Run → Handling → Test track…** in the Inspector. Choose the Jackal, Mako or Rampart reference or your last drive. Adjust lateral grip from 40% to 160% and compare finish time, average and peak speeds, time at the tyre limit and missed gates against each car’s 100% baseline.
 
 Try **140%** and select **Rampart → gate 3**. Switch to **100%** to see how a single tick changes the outcome. Replay or scrub the speed chart, tyre use or course view. Keep your inputs and results as JSON or export per-tick CSV. Both editions work locally. [Nine laps and test method](docs/TEST-TRACK.md) · [Results CSV](docs/test-track.csv)
+
+To isolate steering timing, keep Rampart gate 3 selected at 140% and change the input trace to **Rampart reference**. Expand **Compare all 27 reference laps** to inspect each recording and download the results. [Physics checks and matched crossings](docs/PHYSICS.md) · [27 laps CSV](docs/physics.csv)
 
 ## 3DL-003 · Terrain
 

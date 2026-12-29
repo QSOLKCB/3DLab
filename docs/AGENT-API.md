@@ -4,6 +4,8 @@ Replay Copper Run, survey Cloudbreak, compare shadow budgets or validate a proje
 
 [Browser export](../site/agents/Copper-Run.json) · [3DL-002 measurements](test-track.csv) · [Request schema](../site/agents/schemas/request.schema.json) · [Result schema](../site/agents/schemas/result.schema.json) · [Error schema](../site/agents/schemas/error.schema.json)
 
+For [R003](PHYSICS.md), substitute [Mako.json](../site/agents/Mako.json) or [Rampart.json](../site/agents/Rampart.json) for Copper-Run.json in any sweep. Each input is a standard `3dlab.track/1` recording. The [combined CSV](physics.csv) prefixes the usual columns with the trace name. Each API, SDK or Rust sweep still uses one trace.
+
 ## Start with the nine laps
 
 Run from the repository root. The first command prints the full sweep. The second shows the effect of moving from 100% to 140%. Neither installs packages or starts a server.

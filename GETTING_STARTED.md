@@ -17,6 +17,8 @@
 | [Terrain](https://qsolkcb.github.io/3DLab/#terrain) | Keep the initial seed and run the shortest survey. | Look for border mismatches in Flight reports. When comparing draw calls, keep the renderer, viewport and camera fixed. |
 | [Lighting](https://qsolkcb.github.io/3DLab/?lighting=1) | Keep the chase camera and switch from 1024 to 512. | Drag the divider across the gantry. Choose **Difference** to see which shadow edges changed. |
 
+For **The Physics Engine**, open **Test track** in Copper Run. Choose **Jackal reference**, **140%** and Rampart gate **3**. Change to **Rampart reference** and compare the distance from centre. Expand **Compare all 27 reference laps** to see the effect of steering timing on a single chassis. [Results and replay guide](docs/PHYSICS.md)
+
 For **The Living Terrain**, open the local build at `#terrain`. Pause with Esc, switch **Landscape** from **3DL-003 reference** to **Living · high**, and compare the same shoreline. Choose **Living · low** to shorten the forest draw distance. Open **Live measurements** to see the window cost and tile counts. Start with 1 km before the longer 100 km survey.
 
 In **Lighting**, open the camera list and choose **Chase pan**. Press **Play pan**, then drag the frame slider. Compare **Original** and **Snap** at the same frame. **Worst transition** jumps to the second frame of the strongest change for that setting. The three crop panels show the fixed points before, after and their absolute difference. [Reading the scores](docs/SHADOW-PAN.md).
