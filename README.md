@@ -1,6 +1,6 @@
 # [![3D Lab v2.0.0 · The Refinery](docs/3dlab-banner.svg)](https://qsolkcb.github.io/3DLab/)
 
-**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · **[Download offline HTML](https://qsolkcb.github.io/3DLab/3DLab.html)** · [Getting started](GETTING_STARTED.md) · [Release notes](RELEASE_NOTES_v2.0.0.md) · [Roadmap](ROADMAP.md)
+**[Open 3D Lab](https://qsolkcb.github.io/3DLab/)** · **[Download offline HTML](https://qsolkcb.github.io/3DLab/3DLab.html)** · [Getting started](GETTING_STARTED.md) · [Release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Roadmap](ROADMAP.md)
 
 **3D Lab v2.0.0 · The Refinery** is QSOL-IMC’s browser workshop for building and testing 3D games. Drive a canyon course, fly a seeded valley, practise in a moving target range or build a capture-the-flag arena. Pause at any point, change a setting and step through the simulation at 120 Hz.
 
@@ -359,4 +359,4 @@ See the [full browser matrix](docs/QUALIFICATION.md#reproduce), [release regress
 
 </details>
 
-[Full v2.0.0 release notes](RELEASE_NOTES_v2.0.0.md) · [Qualification report](docs/QUALIFICATION.md) · [Source revisions and attribution](docs/SOURCES.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE) · [2D Lab](https://github.com/QSOLKCB/2DLab)
+[Full v2.0.0 release notes](https://github.com/QSOLKCB/3DLab/releases/tag/v2.0.0) · [Qualification report](docs/QUALIFICATION.md) · [Source revisions and attribution](docs/SOURCES.md) · [Apache 2.0](LICENSE) · [Credits](NOTICE) · [2D Lab](https://github.com/QSOLKCB/2DLab)
