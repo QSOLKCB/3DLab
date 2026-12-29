@@ -90,6 +90,10 @@ sha256sum -c SHA256SUMS
 
 The test chart has one 2 × 2 PNG and world dimensions of 3 × 2 × 0 metres. A silent `cmp` means your portable report matches the reference. To build the CLI from source, follow the [Rust instructions](cli/README.md). To automate experiments, see the [local API and SDK](docs/AGENT-API.md).
 
+### Check an offline build
+
+After building the standalone HTML and Linux agent kit, run `uv run --no-project python tools/qualify.py` from the checkout. Read `build/qualification.json` for the revision, file sizes and SHA-256 digests. See the [candidate checks](docs/QUALIFICATION.md) for the required inputs, browser tests and physical device gaps.
+
 ## If something looks wrong
 
 - **The browser falls back to software rendering.** Lower the render scale or turn off software textures. The lab can continue without WebGL 2.
