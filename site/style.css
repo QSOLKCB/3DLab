@@ -488,3 +488,10 @@ details+details{border:none}details{border-top:1px solid var(--line)!important}
 #trim .wide{margin-top:4px}
 #motion select{max-width:60%}
 #shapeRow{margin-top:12px}
+.worldViews{display:flex;justify-content:space-between;margin:13px 0;font-size:13px}
+.worldViews label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.worldViews input{accent-color:var(--hot)}
+#hierarchy{display:block}
+#cellInfo{color:#cad3de;font-variant-numeric:tabular-nums}
+.brushes button{min-width:0;overflow:hidden}
+.brushes span{display:grid;place-items:center;flex-shrink:0}
