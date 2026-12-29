@@ -1,3 +1,4 @@
+import {unpackMeshopt} from './interchange.js';
 import {bindFoundry} from './foundry-panel.js';
 import {scenes,defaults,fresh,advance,dt} from './sim.js';
 import {renderer,createView} from './view.js';
@@ -240,7 +241,7 @@ function settings(){
       load(false);
     }else{if(key!=='metrics')view?.effects();dirty=true;}
   });
-  if(o.terrain)bindTerrain(o,seed=>{o.seed=seed;restart();},runSurvey,download,pause);
+  if(o.terrain)bindTerrain(o,seed=>{o.seed=seed;restart();},runSurvey,download,pause,()=>state.plane.position);
   if($('lightingLab'))$('lightingLab').onclick=openLighting;
   if($('testTrack'))$('testTrack').onclick=openTrack;
   if($('nativeKit'))$('nativeKit').onclick=openKit;
@@ -405,7 +406,7 @@ vp.ondrop=e=>{
 function openKit(){
   menu(false);
   if(playing)pause();
-  try{kitPanel(current(),config.flag,download);}
+  try{kitPanel(current(),config.flag,download,placements());}
   catch(e){notify('Game kit needs a playable map · '+e.message,5500);}
 }
 $('export').onclick=()=>{
@@ -415,6 +416,15 @@ $('export').onclick=()=>{
   $('menu').innerHTML=(edit?'':button('glb','Export GLB','cube',view?.motion?'Original GLB':id==='studio'?'Model GLB':'Scene GLB')+
     (view?.motion?button('pose','Export current pose GLB','layers','Current pose GLB'):'')+
     button('png','Export PNG','camera','Viewport PNG'))+button('json','Export map','grid','Level-Edit JSON');
+  const entry=id==='studio'&&view?.motion?models()[selectedModel()]:null;
+  if(entry?.info.meshopt&&!entry.info.draco){
+    $('menu').insertAdjacentHTML('beforeend',button('unpackGLB','Expand original Meshopt GLB','cube','Uncompressed GLB'));
+    $('unpackGLB').onclick=async()=>{
+      menu(false);
+      try{download('3DLab-unpacked.glb',await unpackMeshopt(entry.bytes),'model/gltf-binary');}
+      catch(e){notify('Expansion failed · '+e.message);}
+    };
+  }
   $('menu').insertAdjacentHTML('beforeend','<hr>'+
     button('portable','Save portable project ZIP','cube','Portable project…')+
     button('projectJSON','Save project JSON','save','Save project JSON')+
@@ -511,7 +521,7 @@ window.onmouseup=e=>{suppressTrigger=false;if(e.button===0)mouseFire=false;if(e.
 window.onkeydown=e=>{
   if(document.querySelector('dialog[open]'))return;
   if(e.code==='Escape'){menu(false);if(playing||surveyRun)pause();return;}
-  if(e.target.id==='terrainSeed'||id==='editor'||e.ctrlKey||e.altKey||e.metaKey)return;
+  if(e.target.type==='number'||id==='editor'||e.ctrlKey||e.altKey||e.metaKey)return;
   if(e.target.closest('input,select,button,a')&&['Space','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.code))return;
   if(!e.repeat){
     if(e.code==='KeyP'||e.code==='Enter'){toggle();return;}

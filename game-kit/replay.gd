@@ -33,6 +33,8 @@ func prepare(doc: Variant) -> String:
     var problem := level.prepare(doc.get("level"))
     if not problem.is_empty():
         return problem
+    if not level.read_world(doc.get("world", [])):
+        return "Invalid scenery or collision tile."
     if doc.get("route") != level.route:
         return "Shortest route differs from the browser."
     var opts = doc.get("settings")

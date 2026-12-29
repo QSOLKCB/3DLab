@@ -9,6 +9,24 @@ var start: int
 var goal: int
 var need: int
 var route: String
+var placements := {}
+
+func read_world(items: Variant) -> bool:
+    if not items is Array or items.size() > 256:
+        return false
+    var parsed := {}
+    for item in items:
+        if not item is Array or item.size() != 3 or not whole(item[0],1,w-2) or not whole(item[1],1,h-2):
+            return false
+        if not item[2] is String or item[2] not in ["moss","slate","crate","pine","amber","cyan"]:
+            return false
+        var index := int(item[0])+int(item[1])*w
+        var tile := "." if item[2] in ["moss","slate"] else "#"
+        if parsed.has(index) or cells[index] != tile:
+            return false
+        parsed[index] = item[2]
+    placements = parsed
+    return true
 
 static func whole(v: Variant, lo: int, hi: int) -> bool:
     return (v is float or v is int) and v >= lo and v <= hi and floor(v) == v

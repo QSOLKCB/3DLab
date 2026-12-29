@@ -89,7 +89,8 @@ func _load_glb(path: String) -> bool:
     if not extensions is Array:
         return false
     if "KHR_draco_mesh_compression" in extensions or "EXT_meshopt_compression" in extensions:
-        label.text = "Open compressed models in 3D Lab and export Current pose GLB for this viewer."
+        var choice := "Current pose GLB" if "KHR_draco_mesh_compression" in extensions else "Uncompressed GLB"
+        label.text = "Open in 3D Lab and export " + choice + " for this viewer."
         return false
     var doc := GLTFDocument.new()
     var state := GLTFState.new()
