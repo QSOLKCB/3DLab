@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 pub fn validate(v: &Value) -> Option<Value> {
-    check_map(&v["map"])?;
+    check_map(&v["map"], v.get("world"))?;
     settings(v)?;
     Some(json!({"format":v["format"],"scene":v["scene"]}))
 }
@@ -261,8 +261,22 @@ impl Grid {
         (steps, visited)
     }
 }
-fn check_map(map: &Value) -> Option<()> {
+fn check_map(map: &Value, world: Option<&Value>) -> Option<()> {
     let g = Grid::compile(map)?;
+    if let Some(items) = world {
+        let mut seen = HashSet::new();
+        for item in list(items, 256)? {
+            let row = item.as_array()?;
+            require(row.len() == 3)?;
+            let (x, y) = g.point(&row[0], &row[1])?;
+            let tile = match row[2].as_str()? {
+                "moss" | "slate" => b'.',
+                "crate" | "pine" | "amber" | "cyan" => b'#',
+                _ => return None,
+            };
+            require(seen.insert((x, y)) && g.cells[y * g.w + x] == tile)?;
+        }
+    }
     let count = |tile| g.cells.iter().filter(|&&t| t == tile).count();
     require(count(b'S') == 1 && count(b'E') == 1)?;
     let (a, b) = (count(b'a'), count(b'b'));

@@ -1,3 +1,4 @@
+import {readWorld} from './world.js';
 import {defaultSeed,validSeed} from './terrain.js';
 import {defaults,scenes,validate,handlingLimits} from './sim.js';
 import {effects,bank,validateSound} from './audio.js';
@@ -42,11 +43,13 @@ export function readProject(doc){
     config.sky.detail=detail;
   }
   const sounds=Object.fromEntries(Object.keys(effects).map(k=>[k,validateSound(doc.sounds?.[k])]));
-  return {format,scene:doc.scene,map,config,sounds};
+  const result={format,scene:doc.scene,map,config,sounds};
+  if(doc.world!==undefined)result.world=readWorld(map.rows,doc.world);
+  return result;
 }
-export function project(scene,map,current){
+export function project(scene,map,current,world=[]){
   const config=Object.fromEntries(ids.map(id=>[id,{...(current[id]||opts(id))}]));
   // A local file is never serialised as a path or silently reopened.
   if(config.studio.asset==='Imported GLB')config.studio.asset='Loadout';
-  return readProject({format,scene,map,config,sounds:bank});
+  return readProject({format,scene,map,config,sounds:bank,world:world.length?world:undefined});
 }

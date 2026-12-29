@@ -110,6 +110,14 @@
         "format": {"const": "3dlab.project/1"},
         "scene": {"enum": ["road", "range", "sky", "flag", "studio", "editor"]},
         "config": {"type": "object", "required": ["road", "range", "sky", "flag", "studio", "editor"]},
+        "world": {
+          "type": "array", "maxItems": 256,
+          "items": {"type": "array", "minItems": 3, "maxItems": 3, "prefixItems": [
+            {"type": "integer", "minimum": 1, "maximum": 46},
+            {"type": "integer", "minimum": 1, "maximum": 30},
+            {"enum": ["moss", "slate", "pine", "crate", "amber", "cyan"]}
+          ]}
+        },
         "map": {"type": "object", "required": ["format", "name"]},
         "sounds": {"type": "object", "required": ["drive", "air", "shot", "rack", "ping", "bump"]}
       }
