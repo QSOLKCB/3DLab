@@ -108,7 +108,11 @@ The offline browser, API, SDK and CLI agreed on 28 accepted and 105 rejected fil
 
 **[Run device checks](https://qsolkcb.github.io/3DLab/?devices=1)** or choose **Export → Device checks** in either edition. The panel samples the current frame, lets you try two controls together and plays a left-to-right stereo check. It also links to the Godot viewer. Save a local JSON report with observed results, your confirmations and optional notes.
 
-The [device test record](docs/DEVICES.md) covers five desktop views, touch emulation across all four games, a measured virtual stereo output and file drops from Thunar into windowed Godot 4.8. Physical GPU acceleration, a real touchscreen and audible speaker or headphone output still need on-device confirmation.
+The [device test record](docs/DEVICES.md) covers five desktop views, touch emulation across all four games, a measured virtual stereo output and file drops from Thunar into windowed Godot 4.8. Chromium ran WebGL 2 on a verified NVIDIA RTX 5060 Ti. Integrated graphics, a real touchscreen and audible speaker or headphone output still need on-device confirmation.
+
+## 3DL-R008 · The Interchange
+
+[Send a landscape, an animated model or a playable arena to another tool](docs/INTERCHANGE.md). Download a welded Cloudbreak region for Blender, expand a Meshopt model with its original rig and clips for Godot, or take all six kinds of editor scenery into Signal Rush. All three exports work offline.
 
 ## 3DL-R007 · The Software Renderer
 
@@ -208,7 +212,7 @@ uv run --offline --no-project python tools/standalone.py
 The **Export** menu includes Blender source, the playable Signal Rush game kit and the GLB viewer in both editions.
 
 - [Kite.blend](https://qsolkcb.github.io/3DLab/media/Kite.blend) has 26 named mesh objects and five materials. Open in Blender 4.3.2 or later. To send edits to the studio, export selected meshes, armatures and clips as binary glTF.
-- [3DLab-Godot.zip](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip) contains a complete Godot 4.5+ preview project with Kite. Extract, open `project.godot` and press F5. Drop a GLB into the running viewer. Drag to orbit, scroll to zoom, press Space to spin or R to reset. The viewer reports mesh count and dimensions and provides its own lights. The three uncompressed examples are in `examples/`. Press P to pause or resume a clip and C to switch clips. Open Draco and Meshopt files in the browser first and send **Current pose GLB** to Godot.
+- [3DLab-Godot.zip](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip) contains a complete Godot 4.5+ preview project with Kite. Extract, open `project.godot` and press F5. Drop a GLB into the running viewer. Drag to orbit, scroll to zoom, press Space to spin or R to reset. The viewer reports mesh count and dimensions and provides its own lights. The three uncompressed examples are in `examples/`. Press P to pause or resume a clip and C to switch clips. Use **Uncompressed GLB** for Meshopt and **Current pose GLB** for a static Draco copy.
 
 [tools/kite.py](tools/kite.py) regenerates both the editable source and the joined runtime model. It overwrites `site/media/Kite.blend` and `site/media/kite.glb`, so save custom edits elsewhere. Rebuild the viewer archive after changing the model or viewer sources.
 

@@ -6,6 +6,8 @@
 
 ![Studio showing Lift at one second, a half blend and a pinned wrist](animation/lift.png)
 
+For Meshopt originals, [Uncompressed GLB](INTERCHANGE.md) now preserves the source clips for Blender and Godot. Use the edited clip or current pose controls for session changes.
+
 ## Try a blend
 
 1. Open **Model studio → Example → Lift · Rig + morph**. Press **C** once for the front view. In **Motion** choose **Reach** and set **Blend with** to **Fold**.

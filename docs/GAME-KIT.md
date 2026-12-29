@@ -4,7 +4,9 @@
 
 ## Play and compare
 
-The [World Editor](WORLD-EDITOR.md) exports its collision grid to the kit. Pine, Cargo, Amber and Cyan become walls. Moss and Slate become floor. Save a browser project to retain the visual layer.
+The [World Editor](WORLD-EDITOR.md) exports its collision grid to the kit. Pine, Cargo, Amber and Cyan become walls. Moss and Slate become floor. Save a browser project to edit the visual layer later.
+
+[R008](INTERCHANGE.md) adds an optional `world` array to `3dlab.game/1` in run.json. Each entry is an interior column, row and scenery kind. Godot validates up to 256 unique cells against the compiled map before building the scene. Moss and slate require floor. Cargo (`crate`), pine, amber and cyan require walls. A plain Level-Edit map contains no placements.
 
 In the level editor, open a Level-Edit map or plan. Choose **Godot game kit…** and inspect the white route, flag split and return time. Expand **Browser replay** to see event ticks and zero-based tile coordinates. Download the ZIP, extract it, open `Signal-Rush/project.godot` and press **F5**. Use Godot 4.5 or later. Tests here used 4.8.
 

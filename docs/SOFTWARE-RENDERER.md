@@ -47,7 +47,7 @@ The separate fixed-camera controls in R007 B measured 1.80 / 2.01 ms for a solid
 
 The [offline check](../tests/raster.py) used a 1280 × 840 page and forced context loss on a paused Iris pose. It compared Pose JSON through fallback and Auto recovery, then reproduced the software frame byte for byte after switching back. The two software controls are session choices. The comparison page also opened directly from disk at 1280 and 375 px widths.
 
-Software still uses face lighting, a simplified sky and one directional map. This study covers base-colour alpha and material opacity. Separate alpha maps, vertex alpha, translucent shadow transmission, trilinear and anisotropic filtering, normal maps, physical GPUs, phones and low-power CPU pacing remain unqualified. The frozen 3DL-004 study has its own inputs. Future tests should isolate rendering load, measure cold texture generation and track sustained frame pacing.
+[R008](INTERCHANGE.md) repeated the framebuffer comparisons against a physical RTX 5060 Ti. Software still uses face lighting, a simplified sky and one directional map. This study covers base-colour alpha and material opacity. Separate alpha maps, vertex alpha, translucent shadow transmission, trilinear and anisotropic filtering, normal maps, integrated GPUs, phones and low-power CPU pacing remain unqualified. The frozen 3DL-004 study has its own inputs. Future tests should isolate rendering load, measure cold texture generation and track sustained frame pacing.
 
 ## Reproduce
 

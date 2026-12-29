@@ -2,9 +2,13 @@
 
 [Open device checks](https://qsolkcb.github.io/3DLab/?devices=1) or open **Export → Device checks** in the [single-file edition](https://qsolkcb.github.io/3DLab/3DLab.html). Opening the panel pauses the scene.
 
-## Test record · 27 December 2026
+## Desktop GPU verified · 29 December 2026
 
-The Linux test environment exposed no physical GPU, touchscreen or sound card. Those three results remain **unchecked**. The desktop integration ran with native windows, a virtual X11 display and programmatically generated mouse and keyboard events.
+[Probe evidence](interchange/native-gpu.json) · [Measurements and repeat instructions](INTERCHANGE.md). Chromium 161.0.8219.4 rendered five distinct offline WebGL 2 previews on a GeForce RTX 5060 Ti under Linux. Chromium reported accelerated WebGL, PCI 10de:2d04 matched Linux DRM and the Chromium GPU process appeared as a graphics client on that card in nvidia-smi with driver 595.112.07. The app leaves operator fields pending until a human confirms them. The external probe checks hardware independently. Integrated graphics and physical mobile devices remain untested.
+
+## Historical test record · 27 December 2026
+
+The Linux test environment exposed no physical GPU, touchscreen or sound card. Those three results were **unchecked**. The desktop integration ran with native windows, a virtual X11 display and programmatically generated mouse and keyboard events.
 
 | Check | Observation |
 | --- | --- |
@@ -23,7 +27,7 @@ WebKitGTK displayed “Apple GPU” on this Linux software renderer. Treat rende
 1. **GPU** — Choose **Auto** in Rendering. Check the frame preview, then inspect the browser’s graphics diagnostics, for example `chrome://gpu` or Firefox’s `about:support`. Verify accelerated WebGL and the active adapter against the machine. Record the browser, OS, GPU and driver. Use **GPU verified** only after checking the hardware.
 2. **Touch** — In Copper Run, tap **Try in game**. Hold ↑ and ← together until the car moves and steers, then release both. The panel returns after a common simulation tick and clean releases. Pause cancels the attempt. On a phone or tablet, try both orientations. In Sector 09 walk, drag to look and fire. Lift all fingers and check that movement and firing stop. Background and resume the app.
 3. **Sound** — Set a comfortable volume. Choose **Play stereo check** for a quiet 510 Hz burst on the left and a 760 Hz burst on the right. The explicit test plays independently of game mute. Confirm only what you hear. Check Copper Run with mute on and off and after resuming. Record mono downmixing or wrong channels as an issue.
-4. **Godot** — Extract the [viewer ZIP](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip), open `project.godot` in Godot 4.5+ and press F5. Use a separate running game window. Drag files from `examples/` onto that window. Verify **Index stop** then **Revolution** with C on the rotor, **Hydraulics** on the morph and **Flex** on the skin. Try P, mouse drag, wheel and R. For compressed models, export **Current pose GLB** from Model studio first.
+4. **Godot** — Extract the [viewer ZIP](https://qsolkcb.github.io/3DLab/media/3DLab-Godot.zip), open `project.godot` in Godot 4.5+ and press F5. Use a separate running game window. Drag files from `examples/` onto that window. Verify **Index stop** then **Revolution** with C on the rotor, **Hydraulics** on the morph and **Flex** on the skin. Try P, mouse drag, wheel and R. For Meshopt export **Uncompressed GLB**. For Draco export **Current pose GLB** from Model studio first.
 5. **Save local report** downloads `3DLab-device-checks.json` in format `3dlab.devices/1`. Each section has an operator value of `pending`, `confirmed` or `issue`. The report includes timestamp, scene, viewport, pixel ratio, renderer and frame dimensions, touch observations, playback status and optional notes. It excludes screenshots, models and recordings. The app stores results in the open page only. It never requests a microphone or uploads a report.
 
 ## Repeat the checks
