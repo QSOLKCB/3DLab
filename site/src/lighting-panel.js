@@ -26,7 +26,20 @@ function frame(shot,mask,mode){
   return output;
 }
 
-async function archive(shot,report,active){
+function cropImage({before,after,crop}){
+  const {w,h}=crop,image=new ImageData(w*3,h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+    const k=j*w+i;
+    const values=[before[k],after[k],Math.abs(before[k]-after[k])];
+    for(let c=0;c<3;c++){
+      const p=(j*w*3+c*w+i)*4,v=values[c];
+      image.data.set([v,v,v,255],p);
+    }
+  }
+  return image;
+}
+
+async function archive(shot,report,active,crop){
   const {width,height}=shot.info,canvas=document.createElement('canvas');
   canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d'),files=[];
@@ -37,7 +50,7 @@ async function archive(shot,report,active){
     files.push([name+'.png',new Uint8Array(await blob.arrayBuffer())]);
   }
   const size=report.selectedSize;
-  const layers=[
+  const layers=crop?[['reference',shot.reference],['selected',active]]:[
     ['reference',shot.reference],['selected',active],
     ['unshadowed',shot.mask(0,false,false)],['cascades',shot.mask(size,false,false)],
     ['baked',shot.mask(0,true,false)],['contacts',shot.mask(0,false,true)]
@@ -47,6 +60,13 @@ async function archive(shot,report,active){
     await png(name+'-mask',mask,'raw');
   }
   await png('difference',active,'difference');
+  if(crop){
+    canvas.width=crop.width;canvas.height=crop.height;
+    ctx.putImageData(crop,0,0);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('Crop encoding failed.');
+    files.push(['worst.png',new Uint8Array(await blob.arrayBuffer())]);
+  }
   files.push(['capture.json',new TextEncoder().encode(JSON.stringify(report,null,2))]);
   return writeArchive(files);
 }
@@ -56,6 +76,64 @@ export function setupLighting(download){
   const split=$('lightSplit'),bake=$('lightBake'),contact=$('lightContact'),status=$('lightStatus');
   const table=$('lightResults'),zip=$('lightZIP'),json=$('lightJSON');
   let shot,measurements,active,left,right,version=0,mode='scene',size=256;
+  let pan,crop,variant='snap';
+  const slider=$('panIndex'),rows=$('panResults');
+  function showPan(){
+    slider.style.setProperty('--fill',100*slider.value/slider.max+'%');
+    const index=Number(slider.value),sample=pan.report.samples[index],current=pan.frames[index];
+    shot={info:pan.report,pixels:current.pixels,reference:current.reference};
+    active=current.masks[variant];
+    for(const b of rows.children)b.setAttribute('aria-pressed',b.dataset.variant===variant);
+    $('lightChoice').textContent=pan.report.summary.find(r=>r.id===variant).label;
+    $('panPose').textContent=(index+1)+' / '+pan.frames.length+' · '+sample.offset.toFixed(1)+' m';
+    const r=sample.results[variant];
+    $('panScore').textContent=percent(r.edgeF1)+' edge F1'+(r.delta?' · '+r.delta.changed.toLocaleString('en-AU')+' points changed by >8':' · Start of pan');
+    draw();
+  }
+  function choosePan(id){
+    variant=id;
+    const worst=pan.worst[id];
+    crop=cropImage(worst);
+    $('panCrop').getContext('2d').putImageData(crop,0,0);
+    $('panCaption').textContent='Worst crop · '+worst.index+' → '+(worst.index+1)+' · Before / after / change';
+    showPan();
+  }
+  let playback;
+  function stopPan(){
+    clearInterval(playback);
+    playback=null;
+    $('panPlay').textContent='Play pan';
+  }
+  $('panPlay').onclick=()=>{
+    if(playback)return stopPan();
+    if(slider.value===slider.max)slider.value=0;
+    showPan();
+    $('panPlay').textContent='Pause';
+    playback=setInterval(()=>{
+      if(!panel.open||!pan)return stopPan();
+      slider.stepUp();
+      showPan();
+      if(slider.value===slider.max)stopPan();
+    },220);
+  };
+  slider.oninput=()=>{stopPan();showPan();};
+  $('panWorst').onclick=()=>{stopPan();slider.value=pan.worst[variant].index;showPan();};
+  function displayPan(result){
+    pan=result;
+    slider.max=pan.frames.length-1;
+    status.textContent='Tick 480 · 960 × 540 · Software · Directional shadows only · Reference 3 × 1024²';
+    rows.replaceChildren(...pan.report.summary.map(({id,label,cascadeMs,shimmer,edgeF1})=>{
+      const b=document.createElement('button');
+      b.dataset.variant=id;
+      b.onclick=()=>choosePan(id);
+      for(const v of [label,cascadeMs.toFixed(1),shimmer.toFixed(3),percent(edgeF1)]){
+        const cell=document.createElement('span');
+        cell.textContent=v;b.append(cell);
+      }
+      return b;
+    }));
+    choosePan(variant);
+  }
   function wipe(){
     const cut=Math.round(canvas.width*split.value/100);
     $('lightLine').style.left=split.value+'%';
@@ -102,15 +180,21 @@ export function setupLighting(download){
     choose(size);
   }
   function report(){
+    if(pan)return {...pan.report,variant,index:Number(slider.value)};
     return {...shot.info,selectedSize:size,baked:bake.checked,contacts:contact.checked,measurements,
       isolated:{cascades:shot.measure(size,false,false),baked:shot.measure(0,true,false),
         contacts:shot.measure(0,false,true),unshadowed:shot.measure(0,false,false)}};
   }
-  function name(){return '3DL-004-'+shot.info.view+'-'+size;}
+  function name(){return pan?'3DL-R002-'+pan.report.preset+'-'+variant+'-'+slider.value:'3DL-004-'+shot.info.view+'-'+size;}
   async function refresh(){
+    stopPan();
     const request=++version;
-    shot=active=left=right=null;
+    pan=crop=shot=active=left=right=null;
     json.disabled=zip.disabled=$('lightBody').hidden=true;
+    const moving=$('lightView').value.startsWith('pan-');
+    $('lightStudy').textContent=(moving?'3DL-R002':'3DL-004')+' · Copper Run';
+    $('stillControls').hidden=$('lightAbout').hidden=moving;
+    $('panControls').hidden=$('panAbout').hidden=!moving;
     // Yield between passes so closing the dialog or switching cameras
     // cancels the old job before it can publish any results.
     const current=()=>request===version&&panel.open;
@@ -124,6 +208,11 @@ export function setupLighting(download){
       if(!await progress('Preparing Copper Run…'))return;
       const result=await capture($('lightView').value,progress);
       if(!current())return;
+      if(moving){
+        displayPan(result);
+        json.disabled=zip.disabled=$('lightBody').hidden=false;
+        return;
+      }
       shot=result;
       const {width,height,tick,hz}=shot.info;
       status.textContent='Tick '+tick+' · '+(tick/hz).toFixed(2)+' s · '+width+' × '+height+' · Software capture · Reference 3 × 1024² with both effects';
@@ -132,7 +221,7 @@ export function setupLighting(download){
     }catch(error){if(current())status.textContent='Capture failed. '+error.message;}
   }
   $('closeLighting').onclick=()=>panel.close();
-  panel.onclose=()=>{if(!panel.open){version++;shot=active=left=right=null;}};
+  panel.onclose=()=>{if(!panel.open){stopPan();version++;pan=crop=shot=active=left=right=null;}};
   $('lightView').onchange=refresh;
   bake.onchange=contact.onchange=compare;
   split.oninput=wipe;
@@ -146,7 +235,7 @@ export function setupLighting(download){
     const request=version,filename=name()+'.zip';
     zip.disabled=true;
     try{
-      const data=await archive(shot,report(),active);
+      const data=await archive(shot,report(),active,crop);
       if(request===version)download(filename,data,'application/zip');
     }catch(error){if(request===version)status.textContent='Export failed. '+error.message;}
     finally{if(request===version)zip.disabled=false;}

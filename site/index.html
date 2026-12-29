@@ -96,7 +96,7 @@
 <dialog id="lightingPanel" aria-labelledby="lightingTitle">
   <div class="trackHead">
     <div>
-      <div class="eyebrow">3DL-004 · Copper Run</div>
+      <div class="eyebrow" id="lightStudy">3DL-004 · Copper Run</div>
       <h2 id="lightingTitle">Lighting</h2>
     </div>
     <div class="lightTools">
@@ -104,6 +104,11 @@
         <option value="chase">Chase camera</option>
         <option value="overhead">Overhead</option>
         <option value="kerb">Kerbside</option>
+        <optgroup label="Gantry pan">
+          <option value="pan-chase">Chase pan</option>
+          <option value="pan-overhead">Overhead pan</option>
+          <option value="pan-kerb">Kerbside pan</option>
+        </optgroup>
       </select>
       <button id="lightJSON"><i data-i="save"></i>JSON</button>
       <button id="lightZIP" title="Download the PNG frames, masks and measurements"><i data-i="save"></i>Frames ZIP</button>
@@ -130,7 +135,21 @@
         <span id="lightHint"></span>
       </div>
     </div>
-    <div class="lightControls">
+    <div class="lightControls" id="panControls" hidden>
+      <h3>Shadow stability</h3>
+      <div class="lightHeading"><span>3 × 512²</span><span>ms</span><span>Drift</span><span>Edge F1</span></div>
+      <div id="panResults" role="group" aria-label="Mean scores across the gantry pan"></div>
+      <label for="panIndex">Pan frame <output id="panPose"></output></label>
+      <input type="range" id="panIndex" min="0" max="8" value="4" step="1">
+      <p id="panScore"></p>
+      <div class="panActions">
+        <button id="panPlay">Play pan</button>
+        <button id="panWorst">Worst transition</button>
+      </div>
+      <canvas id="panCrop" width="288" height="90" aria-label="Worst fixed-point shadow crop before, after and absolute change"></canvas>
+      <p id="panCaption"></p>
+    </div>
+    <div class="lightControls" id="stillControls">
       <h3>Shadow budget</h3>
       <div class="lightHeading"><span>Maps</span><span>MiB</span><span>Overlap</span><span>Edge F1</span></div>
       <div id="lightResults" role="group" aria-label="Cascade resolution and scores"></div>
@@ -139,6 +158,12 @@
       <p id="lightCost" aria-live="polite"></p>
     </div>
   </div>
+  <details id="panAbout" hidden>
+    <summary>How to read the pan<i data-i="down"></i></summary>
+    <p>Only the camera moves. Drag the frame slider to cross the frozen gantry. Compare a freely moving grid, texel snapping, smooth cascade transitions and both fixes. Baked occlusion and contacts stay off on both sides.</p>
+    <p>Lower drift means less shimmer. It averages absolute shadow changes from 0 to 255 at the same centre-view surface points, even when hidden later. The crop shows the largest summed change on a fixed 96 × 90 grid. Edge F1 compares each moving frame to its own 1024² reference.</p>
+    <p>Times average three software map builds and screen lookups per frame, excluding the world-point check. Depth budgets are 3 MiB versus 12 MiB. The ZIP contains the selected frame, reference, masks, difference, worst crop and measurement JSON.</p>
+  </details>
   <details id="lightAbout">
     <summary>How to read the results<i data-i="down"></i></summary>
     <p>The reference uses three 1024² directional maps, baked ground occlusion and screen-space contacts. Choose a row to change map resolution. Switch off both effects to isolate the cascades, or choose Off to inspect the other effects alone.</p>
